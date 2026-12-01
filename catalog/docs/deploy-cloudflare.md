@@ -43,3 +43,4 @@ To roll back, find the previously working version using `npx wrangler deployment
 | 2026-11-24 | `0b07f33c-e95b-4509-ac94-b395438824fa` | Added Story Atlas, a field guide with 50 ideas for improving user stories. |
 | 2026-11-25 | `54032d19-38f9-432d-b78e-24bb9973ada4` | Added User Story Mapping to the available courses and verified the link to its public domain. |
 | 2026-11-25 | `fed5257e-7731-47c0-a626-df067b11ab5a` | User Story Mapping card updated for the nine-lesson, 45-minute rewrite. |
+| 2026-12-01 | `56cba74b-b139-439c-99ef-8afcce1d6b3f` | Added Gherkin and BDD with a plum cover, and verified the card links to its public domain. |

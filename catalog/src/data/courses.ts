@@ -42,6 +42,16 @@ export const availableCourses = [
     theme: 'navy',
   },
   {
+    id: 'gherkin-intro',
+    title: 'Gherkin and BDD',
+    format: 'Language course',
+    lessons: 25,
+    description: 'Turn agreed examples into feature files, bind them to Python with behave, and keep them passing. Everything runs in your browser.',
+    url: 'https://gherkin-intro.courses.bitshield.dev/',
+    cover: 'BDD',
+    theme: 'plum',
+  },
+  {
     id: 'agile-better-stories',
     title: 'Story Atlas',
     format: 'Agile field guide',
