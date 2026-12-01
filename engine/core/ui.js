@@ -1,4 +1,5 @@
-// Shared DOM helpers, the syntax highlighter (C, Lean, Python and Rust), and the code editor.
+// Shared DOM helpers, the syntax highlighter (C, Lean, Python, Rust, Gherkin and TOML), the code
+// editor, and file bundles: several files written as one string (splitFiles).
 window.CUI = (() => {
   'use strict';
 
@@ -113,7 +114,30 @@ window.CUI = (() => {
     'bool', 'char', 'str', 'f32', 'f64', 'i8', 'i16', 'i32', 'i64', 'i128', 'isize', 'u8', 'u16', 'u32', 'u64', 'u128', 'usize',
   ];
 
+  // Gherkin: title keywords take a colon and step keywords a space, both at the start of a line.
+  // English and the French the lessons show. A doc string is one token, so its text stays plain.
+  const gherkinTitles = ['Feature', 'Rule', 'Background', 'Scenario Outline', 'Scenario Template', 'Scenario', 'Examples', 'Example', 'Scenarios',
+    'Fonctionnalité', 'Règle', 'Contexte', 'Plan du scénario', 'Plan du Scénario', 'Scénario', 'Exemples', 'Exemple'];
+  const gherkinSteps = ['Given', 'When', 'Then', 'And', 'But', 'Soit', 'Sachant que', 'Étant donné', 'Quand', 'Lorsque', 'Alors', 'Donc', 'Et', 'Mais'];
+
   const grammars = {
+    gherkin: grammar([
+      ['comment', String.raw`^[\t ]*#[^\n]*`],
+      ['string', String.raw`^[\t ]*"""[^\n]*\n[\s\S]*?^[\t ]*"""|^[\t ]*\`\`\`[^\n]*\n[\s\S]*?^[\t ]*\`\`\`|"(?:\\.|[^"\\\n])*"`],
+      ['preprocessor', String.raw`(?<![^\s])@[^\s@#]+`],
+      ['keyword', String.raw`^[\t ]*(?:${gherkinTitles.join('|')})(?=:)`],
+      ['function', String.raw`^[\t ]*(?:${gherkinSteps.join('|')})(?= )|^[\t ]*\*(?= )`],
+      ['lifetime', String.raw`<[^<>\n]+>`],
+      ['comment', String.raw`\|`],
+      ['number', String.raw`(?<![\w.])\d+(?:[.:]\d+)?(?![\w.])`],
+    ]),
+    toml: grammar([
+      ['comment', String.raw`#[^\n]*`],
+      ['keyword', String.raw`^[\t ]*\[\[?[^\]\n]*\]\]?`],
+      ['string', String.raw`"(?:\\.|[^"\\\n])*"|'[^'\n]*'`],
+      ['number', String.raw`\b(?:true|false|\d+(?:\.\d+)?)\b`],
+      ['function', String.raw`^[\t ]*[A-Za-z0-9_.-]+(?=[\t ]*=)`],
+    ]),
     c: grammar([
       ['preprocessor', String.raw`^[\t ]*#[^\n]*`],
       ['comment', String.raw`\/\/[^\n]*|\/\*[\s\S]*?\*\/`],
@@ -168,6 +192,33 @@ window.CUI = (() => {
     if (cursor < source.length) emit(source.slice(cursor));
   }
 
+  // A file bundle is several files in one string, each after a line `=== path ===` (or
+  // `=== path (read-only) ===`). Lessons write multi-file programs this way, the editor shows
+  // them as tabs, and engine/python/ writes them to disk. A string without a first marker line
+  // is one file, named `fallback`.
+  const marker = /^=== (.+?)( \(read-only\))? ===$/;
+  function splitFiles(source, fallback = 'main') {
+    const text = String(source);
+    const lines = text.split('\n');
+    if (!marker.test(lines[0])) return [{ name: fallback, text, readonly: false }];
+    const files = [];
+    for (const line of lines) {
+      const found = marker.exec(line);
+      if (found) files.push({ name: found[1], readonly: Boolean(found[2]), lines: [] });
+      else files[files.length - 1].lines.push(line);
+    }
+    return files.map(({ name, readonly, lines: body }) => ({ name, readonly, text: body.join('\n') }));
+  }
+  function joinFiles(files) {
+    return files.map(file => `=== ${file.name}${file.readonly ? ' (read-only)' : ''} ===\n${file.text}`).join('\n');
+  }
+  const isBundle = source => marker.test(String(source).split('\n')[0]);
+  // The grammar for a file name, or undefined to use the page's language.
+  function langFor(name) {
+    const extension = /\.([A-Za-z0-9]+)$/.exec(String(name || ''))?.[1]?.toLowerCase();
+    return { feature: 'gherkin', py: 'python', toml: 'toml', ini: 'toml', cfg: 'toml', c: 'c', h: 'c', rs: 'rust', lean: 'lean', txt: 'text', json: 'text', xml: 'text', md: 'text' }[extension];
+  }
+
   function codeView(source, { numbered = false, block = false, lang } = {}) {
     const pre = element('pre', numbered || block ? 'code-view' : 'inline-code-block');
     if (numbered) pre.classList.add('has-line-numbers');
@@ -205,7 +256,7 @@ window.CUI = (() => {
   }
 
   // A textarea layered over a highlighted copy of its text.
-  function createEditor({ value, label, describedBy, onInput, onRun, minRows = 3, maxRows = 30 }) {
+  function createEditor({ value, label, describedBy, onInput, onRun, minRows = 3, maxRows = 30, lang, readOnly = false }) {
     const wrap = element('div', 'editor-wrap');
     const gutter = element('pre', 'editor-gutter');
     gutter.setAttribute('aria-hidden', 'true');
@@ -220,6 +271,7 @@ window.CUI = (() => {
     input.setAttribute('autocorrect', 'off');
     input.spellcheck = false;
     input.wrap = 'off';
+    input.readOnly = readOnly;
     input.value = value;
     surface.append(highlight, input);
     wrap.append(gutter, surface);
@@ -236,7 +288,7 @@ window.CUI = (() => {
       highlight.replaceChildren();
       tokenize(text, (fragment, token) => {
         highlight.append(token ? element('span', `token-${token}`, fragment) : document.createTextNode(fragment));
-      });
+      }, lang);
       highlight.append(document.createTextNode('\n'));
       const lines = text.split('\n').length;
       gutter.textContent = Array.from({ length: lines }, (_, index) => index + 1).join('\n');
@@ -311,6 +363,7 @@ window.CUI = (() => {
         releaseTab = true;
         return;
       }
+      if (input.readOnly) return;
       if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         if (releaseTab) return;
         event.preventDefault();
@@ -341,8 +394,98 @@ window.CUI = (() => {
         input.value = text;
         refresh();
       },
+      // Switch the file shown: its text, grammar and whether it may be edited.
+      show(text, options = {}) {
+        lang = options.lang;
+        input.readOnly = Boolean(options.readOnly);
+        wrap.classList.toggle('is-readonly', input.readOnly);
+        input.value = text;
+        input.scrollTop = 0;
+        input.scrollLeft = 0;
+        refresh();
+      },
       focus() { input.focus(); },
     };
+  }
+
+  // An editor for a file bundle: a tab per file above one editor. Its value is the whole bundle.
+  // A plain string (one file) gets a plain editor, highlighted for the file `name`.
+  function createFilesEditor({ value, name, label, onInput, ...options }) {
+    if (!isBundle(value)) {
+      const single = createEditor({ value, label, onInput, lang: langFor(name), ...options });
+      single.files = false;
+      return single;
+    }
+    let files = splitFiles(value);
+    let current = Math.max(0, files.findIndex(file => !file.readonly));
+    const node = element('div', 'files-editor');
+    const bar = element('div', 'file-tabs');
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Files');
+    const editor = createEditor({
+      value: files[current].text,
+      label: `${label}: ${files[current].name}`,
+      lang: langFor(files[current].name),
+      readOnly: files[current].readonly,
+      onInput(text) {
+        files[current].text = text;
+        onInput?.(joinFiles(files));
+      },
+      ...options,
+    });
+    editor.node.classList.toggle('is-readonly', files[current].readonly);
+    node.append(bar, editor.node);
+
+    function choose(index) {
+      current = index;
+      const file = files[index];
+      editor.show(file.text, { lang: langFor(file.name), readOnly: file.readonly });
+      editor.input.setAttribute('aria-label', `${label}: ${file.name}${file.readonly ? ' (read-only)' : ''}`);
+      tabs();
+    }
+
+    function tabs() {
+      bar.replaceChildren(...files.map((file, index) => {
+        const tab = element('button', 'file-tab');
+        tab.type = 'button';
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', String(index === current));
+        tab.append(element('span', '', file.name.split('/').pop()));
+        tab.title = file.name;
+        if (file.readonly) tab.append(element('span', 'file-tab-note', 'read-only'));
+        tab.addEventListener('click', () => {
+          if (index !== current) choose(index);
+        });
+        return tab;
+      }));
+    }
+
+    tabs();
+    return {
+      node,
+      input: editor.input,
+      files: true,
+      get value() { return joinFiles(files); },
+      set value(text) {
+        const name = files[current]?.name;
+        files = splitFiles(text);
+        const same = files.findIndex(file => file.name === name);
+        choose(same >= 0 ? same : Math.max(0, files.findIndex(file => !file.readonly)));
+      },
+      focus() { editor.focus(); },
+    };
+  }
+
+  // A read-only view of a file bundle: each file under its name. One file is a plain code view.
+  function filesView(source, { name, numbered = false } = {}) {
+    if (!isBundle(source)) return codeView(source, { numbered, lang: langFor(name) });
+    const box = element('div', 'files-view');
+    for (const file of splitFiles(source)) {
+      const part = element('div', 'named-code');
+      part.append(element('p', 'named-code-label', file.name), codeView(file.text, { numbered, lang: langFor(file.name) }));
+      box.append(part);
+    }
+    return box;
   }
 
   async function copyText(source, control) {
@@ -374,5 +517,5 @@ window.CUI = (() => {
     setTimeout(() => { label.textContent = original; }, 1500);
   }
 
-  return { element, inline, prose, icon, button, tokenize, codeView, createEditor, copyText };
+  return { element, inline, prose, icon, button, tokenize, codeView, createEditor, createFilesEditor, filesView, splitFiles, joinFiles, isBundle, langFor, copyText };
 })();

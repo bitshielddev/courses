@@ -1,12 +1,12 @@
 (() => {
   'use strict';
 
-  const { element, inline, prose, icon, button, codeView, createEditor, copyText } = window.CUI;
+  const { element, inline, prose, icon, button, codeView, createFilesEditor, filesView, isBundle, copyText } = window.CUI;
   const widgets = window.CWidgets;
   const driver = window.CTestDriver;
   // A test driver can name its language's files and wording (engine/rust/driver.js does). The defaults are C's.
   const info = driver?.info || {};
-  // Output recorded for run cells that are meant to fail, keyed by recordKey(source). tools/verify.cjs --record writes it.
+  // Output recorded for run cells that are meant to fail, keyed by recordKey(recordSource(cell)). tools/verify.cjs --record writes it.
   const recorded = window.C_RECORDED || {};
   const lessons = window.C_LESSONS || [];
   // Each course page sets these on <body>. See the course skill or README for the meanings.
@@ -386,7 +386,7 @@
     const outputText = joinOutput(stdout, result.stderr);
     if (result.unavailable) return { state: 'error', message: info.unavailable || 'Compiler unavailable', outputText };
     if (result.exitCode !== 0) {
-      const message = result.stage === 'compile' ? 'Compilation failed'
+      const message = result.stage === 'compile' ? info.compileFailed || 'Compilation failed'
         : result.exitCode === 124 ? 'Stopped: time limit reached'
           : info.exits?.[result.exitCode] || `Program exited with status ${result.exitCode}`;
       return { state: 'error', message, outputText };
@@ -455,6 +455,15 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
 
+  // What a recorded output is keyed by: the cell's source, and for a Python cell the options that
+  // change what runs, so that one file shown two ways (through two commands, say) keeps two
+  // recordings. tools/verify.cjs computes the same.
+  function recordSource(cell, source) {
+    const options = ['command', 'args', 'format', 'project', 'path'].filter(name => cell[name] !== undefined);
+    if (!options.length) return source;
+    return `${source}\u0000${JSON.stringify(Object.fromEntries(options.map(name => [name, cell[name]])))}`;
+  }
+
   // A cell can say that it is meant to fail: `fails` (it does not compile), `panics`, or
   // `exits: <status>`. This returns the status line for a run that did what the cell says.
   function intended(cell, result) {
@@ -469,10 +478,11 @@
   function runCell(key, source, filename = info.cellName || 'main.c', cell = {}) {
     // A cell that is meant to fail shows the output recorded when the course was checked,
     // so the compiler's message can be read before anything is run.
-    const record = cell.fails || cell.panics || cell.exits ? recorded[recordKey(source)] : undefined;
+    const record = cell.fails || cell.panics || cell.exits ? recorded[recordKey(recordSource(cell, source))] : undefined;
     let recordShown = Boolean(record);
-    const editor = createEditor({
+    const editor = createFilesEditor({
       value: cellDrafts.get(key) ?? source,
+      name: filename,
       label: `Edit ${filename}`,
       minRows: 1,
       maxRows: 34,
@@ -495,9 +505,9 @@
       start(key, program, result => {
         const expected = program === source ? intended(cell, result) : '';
         runs.set(key, { source: program, ...summarize(result), ...(expected ? { state: 'warning', message: expected } : {}) });
-      }, cell.release ? { release: true } : undefined);
+      }, { release: Boolean(cell.release), cell });
     }, 'play');
-    const card = codeCard(filename, [reset, run]);
+    const card = codeCard(isBundle(source) ? cell.title || 'Files' : filename, [reset, run]);
     card.classList.add('run-cell');
     const output = consoleView('Output', () => {
       if (runs.has(key)) runs.get(key).outputText = '';
@@ -509,7 +519,7 @@
     function update() {
       const running = active === key;
       const result = runs.get(key) || (recordShown && editor.value === source
-        ? { source, state: 'warning', message: 'Recorded output. Press Run to compile it yourself.', outputText: record }
+        ? { source, state: 'warning', message: info.recordedNote || 'Recorded output. Press Run to compile it yourself.', outputText: record }
         : undefined);
       const stale = result && result.source !== editor.value;
       run.disabled = Boolean(active);
@@ -517,7 +527,7 @@
       reset.hidden = editor.value === source && !runs.has(key);
       output.node.hidden = !running && !result;
       output.update({
-        message: running ? 'Compiling and running…' : stale ? `${result.message} (before your latest edit)` : result?.message || '',
+        message: running ? info.running || 'Compiling and running…' : stale ? `${result.message} (before your latest edit)` : result?.message || '',
         state: running ? 'running' : result?.state,
         outputText: running ? '' : result?.outputText,
         placeholder: running ? 'Waiting for output…' : 'No output.',
@@ -810,8 +820,9 @@
     const state = quizState(lesson, index);
     const key = `${lesson.id}:quiz.${index}`;
     const { card, badge, feedback, titleId } = questionShell(lesson, question, index);
-    const program = codeCard(info.predictName || 'predict.c');
-    program.append(codeView(question.code, { numbered: true }));
+    const predictName = question.name || info.predictName || 'predict.c';
+    const program = codeCard(isBundle(question.code) ? 'Files' : predictName);
+    program.append(filesView(question.code, { name: predictName, numbered: true }));
     const form = element('form', 'quiz-form');
     const lines = question.answer.split('\n').length;
     const input = element(lines > 1 ? 'textarea' : 'input', 'predict-input');
@@ -831,7 +842,7 @@
     const submit = element('button', 'button button-primary', 'Check answer');
     submit.type = 'submit';
     const run = button('Run it', 'secondary', () => {
-      start(key, question.code, result => runs.set(key, summarize(result)));
+      start(key, question.code, result => runs.set(key, summarize(result)), { cell: question });
     }, 'play');
     const actions = element('div', 'quiz-actions');
     actions.append(submit, run);
@@ -988,15 +999,16 @@
     const solution = element('details', 'hint-details solution-details');
     solution.append(element('summary', '', 'Reference solution'));
     if (challenge.solutionNote) solution.append(prose('p', 'solution-note', challenge.solutionNote));
-    solution.append(codeView(challenge.solution));
+    solution.append(filesView(challenge.solution, { name: challenge.file || info.solutionName }));
     panel.append(solution);
 
     const workspace = element('aside', 'workspace challenge-workspace');
     const help = element('p', 'workspace-note', info.help || 'Ctrl + Enter or ⌘ + Enter runs the tests. Tab indents; press Esc and then Tab to leave the editor. Anything you printf appears in the console.');
     help.id = 'editor-help';
-    const solutionName = info.solutionName || 'solution.c';
-    const editor = createEditor({
+    const solutionName = challenge.file || info.solutionName || 'solution.c';
+    const editor = createFilesEditor({
       value: typeof state.draft === 'string' ? state.draft : challenge.starter,
+      name: solutionName,
       label: `Edit ${solutionName}`,
       describedBy: 'editor-help',
       minRows: 12,
@@ -1019,7 +1031,7 @@
       editor.focus();
     }, 'reset');
     const run = button('Run tests', 'primary', () => runTests(lesson, challenge, key, editor.value), 'play');
-    const card = codeCard(solutionName, [reset, run]);
+    const card = codeCard(isBundle(challenge.starter) ? 'Files' : solutionName, [reset, run]);
     card.append(editor.node);
     const output = consoleView('Console', () => {
       runs.get(key).outputText = '';
@@ -1058,16 +1070,16 @@
       reset.disabled = running || (editor.value === challenge.starter && !previousDrafts.has(key));
       reset.querySelector('.button-label').textContent = previousDrafts.has(key) ? 'Undo reset' : 'Reset';
       run.querySelector('.button-label').textContent = running ? 'Running…' : 'Run tests';
-      let message = active ? 'Compiler busy' : 'Ready';
+      let message = active ? info.busy || 'Compiler busy' : 'Ready';
       if (state.passed) message = state.verified ? 'Challenge passed' : 'Passed earlier. Run the tests to check this draft.';
       if (result) message = current ? result.message : 'Code changed. Run the tests to check this draft.';
-      if (running) message = 'Compiling and running the tests…';
+      if (running) message = info.runningTests || 'Compiling and running the tests…';
       output.update({
         message,
         state: running ? 'running' : current ? result.state : state.verified ? 'success' : '',
         outputText: running || !current ? '' : result.outputText,
         placeholder: running ? 'Waiting for test results…'
-          : current || state.verified ? 'No compiler messages or program output.' : 'Compiler messages and program output appear here.',
+          : current || state.verified ? info.noOutput || 'No compiler messages or program output.' : info.outputHint || 'Compiler messages and program output appear here.',
       });
       const ranAny = current && result.tests?.some(test => test.passed !== undefined);
       rows.forEach(({ row, details, badge, report }, index) => {

@@ -924,5 +924,69 @@ window.CWidgets = (() => {
     return node;
   }
 
-  return { memory, trace, strip, borrows, pointerLab, bits, structLayout, cdecl, describeDeclaration, buildModel, stateAt, icon };
+  /* ---------- Example map ---------- */
+
+  // An example map (Matt Wynne's): the story on a yellow card, a blue card for each rule with
+  // its green examples underneath, and red questions. With `stages` (one caption each), the map
+  // is built up one stage at a time: a card appears at the stage given by its `step` (default 0).
+  // (Not `steps`: a block with `steps` is a numbered list.)
+  //   { widget: 'exampleMap', title, story, rules: [{ text, step, examples: [{ text, step }] }],
+  //     questions: [{ text, step }], stages?: ['…'], caption? }
+  function exampleMap(spec) {
+    const node = figure('figure-example-map', spec.title, 'Example map');
+    const board = element('div', 'example-map');
+    node.append(board);
+    const cards = [];
+    const card = (kind, item, label) => {
+      const text = typeof item === 'string' ? item : item.text;
+      const box = element('div', `map-card is-${kind}`);
+      box.append(element('span', 'map-card-kind', label), inline(element('span', 'map-card-text'), text));
+      cards.push({ box, step: typeof item === 'string' ? 0 : item.step || 0 });
+      return box;
+    };
+    board.append(card('story', spec.story, 'Story'));
+    const columns = element('div', 'map-rules');
+    for (const rule of spec.rules || []) {
+      const column = element('div', 'map-column');
+      column.append(card('rule', rule, 'Rule'));
+      for (const example of rule.examples || []) column.append(card('example', example, 'Example'));
+      columns.append(column);
+    }
+    board.append(columns);
+    if (spec.questions?.length) {
+      const questions = element('div', 'map-questions');
+      for (const question of spec.questions) questions.append(card('question', question, 'Question'));
+      board.append(questions);
+    }
+    if (spec.caption) node.append(prose('p', 'figure-caption', spec.caption));
+    if (!spec.stages?.length) return node;
+
+    const note = element('p', 'trace-note');
+    note.setAttribute('role', 'status');
+    const counter = element('span', 'trace-counter');
+    const back = button('Back', 'secondary', () => go(position - 1), 'back');
+    const next = button('Next', 'primary', () => go(position + 1), 'arrow', 'end');
+    const restart = button('Restart', 'quiet', () => go(0), 'reset');
+    const controls = element('div', 'trace-controls');
+    controls.append(back, next, counter, restart);
+    const footer = element('div', 'trace-footer');
+    footer.append(note, controls);
+    node.append(footer);
+    let position = 0;
+
+    function go(target) {
+      position = Math.max(0, Math.min(spec.stages.length - 1, target));
+      for (const { box, step } of cards) box.classList.toggle('is-hidden', step > position);
+      note.replaceChildren();
+      inline(note, spec.stages[position]);
+      counter.textContent = `Step ${position + 1} of ${spec.stages.length}`;
+      back.disabled = position === 0;
+      next.disabled = position === spec.stages.length - 1;
+      restart.disabled = position === 0;
+    }
+    go(0);
+    return node;
+  }
+
+  return { memory, trace, strip, borrows, pointerLab, bits, structLayout, cdecl, exampleMap, describeDeclaration, buildModel, stateAt, icon };
 })();

@@ -2,15 +2,17 @@
 // The sample lessons are tools/templates/<mode>-lesson.js.
 //
 //   node tools/new-course.mjs <id> --mode compiler|lab --title "Title" --summary "One sentence."
-//                             [--subtitle "Topbar subtitle"] [--tag "C17"] [--language rust] [--brand "Rust"]
+//                             [--subtitle "Topbar subtitle"] [--tag "C17"] [--language rust|python] [--brand "Rust"]
 //
 // <id> becomes the folder courses/<id>/, the Worker name and the hostname <id>.courses.bitshield.dev.
 // --mode compiler   lessons with C that runs in the browser, and graded challenges
 // --mode lab        lessons whose practical work happens on a Linux machine, with a notebook
 // --language rust   a compiler course in Rust: code runs through the Rust Playground (engine/rust/)
+// --language python a compiler course in Python: Pyodide runs behave in the page (engine/python/),
+//                   against files the course keeps in projects/
 // --brand "Rust"    the series name in the top bar and page title: "Rust / Field Manual" (default "C")
 // Nothing is deployed. Replace the sample lesson, then follow the course's README.md.
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import courses from './courses.cjs';
 
@@ -20,7 +22,7 @@ const id = args[0];
 const mode = option('--mode');
 const title = option('--title');
 const summary = option('--summary');
-const usage = 'Usage: node tools/new-course.mjs <id> --mode compiler|lab --title "Title" --summary "One sentence." [--subtitle "…"] [--tag "…"] [--language rust] [--brand "…"]';
+const usage = 'Usage: node tools/new-course.mjs <id> --mode compiler|lab --title "Title" --summary "One sentence." [--subtitle "…"] [--tag "…"] [--language rust|python] [--brand "…"]';
 if (!id || id.startsWith('--') || !courses.modes.includes(mode) || !title || !summary) {
   console.error(usage);
   process.exit(1);
@@ -38,13 +40,15 @@ if (existsSync(dir)) {
 const lab = mode === 'lab';
 const language = option('--language');
 const rust = language === 'rust';
-if (language !== undefined && (!rust || lab)) {
-  console.error('--language takes "rust", and only with --mode compiler. Leave it out for a C course.');
+const python = language === 'python';
+if (language !== undefined && (!(rust || python) || lab)) {
+  console.error('--language takes "rust" or "python", and only with --mode compiler. Leave it out for a C course.');
   process.exit(1);
 }
+const runtime = rust ? 'rust' : python ? 'python' : 'compiler';
 const brand = option('--brand') || 'C';
 const subtitle = option('--subtitle') || (lab ? 'Linux lab project' : 'Interactive programming course');
-const tag = option('--tag') || (lab ? 'Linux' : rust ? 'Rust 2024' : 'C17');
+const tag = option('--tag') || (lab ? 'Linux' : rust ? 'Rust 2024' : python ? 'Python 3.14' : 'C17');
 const url = `https://${id}.courses.bitshield.dev/`;
 const storageKey = `${id}-v1`;
 const today = new Date().toISOString().slice(0, 10);
@@ -52,9 +56,11 @@ const html = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2317211d'/%3E%3Cpath d='m9 13 7 7-7 7m12 0h10' fill='none' stroke='%23bff2cb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 const engineScripts = lab
   ? ['core/ui.js', 'core/widgets.js', 'lab/notebook.js', 'core/app.js']
-  : ['core/ui.js', 'core/widgets.js', `${rust ? 'rust' : 'compiler'}/driver.js`, `${rust ? 'rust' : 'compiler'}/runtime.js`, 'core/app.js'];
-// A Rust course keeps the compiler output of cells that are meant to fail in lessons/recorded.js.
-const lessonScripts = rust ? ['lessons/recorded.js', 'lessons/01-getting-started.js'] : ['lessons/01-getting-started.js'];
+  : ['core/ui.js', 'core/widgets.js', `${runtime}/driver.js`, `${runtime}/runtime.js`, 'core/app.js'];
+// Rust and Python courses keep the output of cells that are meant to fail in lessons/recorded.js.
+// A Python course's project files are packed into lessons/00-projects.js.
+const lessonScripts = rust ? ['lessons/recorded.js', 'lessons/01-getting-started.js']
+  : python ? ['lessons/recorded.js', 'lessons/00-projects.js', 'lessons/01-getting-started.js'] : ['lessons/01-getting-started.js'];
 const progress = lab ? 'Project progress' : 'Course progress';
 
 const page = `<!doctype html>
@@ -75,7 +81,7 @@ const page = `<!doctype html>
 ${lessonScripts.map(file => `    <script defer src="${file}"></script>`).join('\n')}
 ${engineScripts.map(file => `    <script defer src="../../engine/${file}"></script>`).join('\n')}
   </head>
-  <body data-mode="${mode}"${rust ? ' data-language="rust"' : ''} data-storage-key="${storageKey}">
+  <body data-mode="${mode}"${rust || python ? ` data-language="${language}"` : ''} data-storage-key="${storageKey}">
     <a class="skip-link" href="#lesson-title">Skip to the lesson</a>
     <header class="topbar">
       <a class="brand" href="#" aria-label="${html(title)}, first lesson">
@@ -161,7 +167,7 @@ const readme = `# ${title}
 
 ${summary}
 
-- Mode: **${mode}**${lab ? ' (lessons in the browser, practical work on Linux with a notebook)' : rust ? ' (Rust runs through the Rust Playground; graded challenges)' : ' (C compiles and runs in the browser; graded challenges)'}
+- Mode: **${mode}**${lab ? ' (lessons in the browser, practical work on Linux with a notebook)' : rust ? ' (Rust runs through the Rust Playground; graded challenges)' : python ? ' (Python runs in the browser with Pyodide; graded challenges)' : ' (C compiles and runs in the browser; graded challenges)'}
 - Live: ${url} (not deployed yet)
 - Local: open [index.html](index.html) straight from this folder.
 - Saved progress: \`localStorage["${storageKey}"]\`. Never change this key after the first deploy.
@@ -192,8 +198,13 @@ npm run deploy -- ${id}
 
 mkdirSync(path.join(dir, 'lessons'), { recursive: true });
 writeFileSync(path.join(dir, 'index.html'), page);
-copyFileSync(path.join(courses.root, 'tools', 'templates', `${rust ? 'rust' : mode}-lesson.js`), path.join(dir, 'lessons', '01-getting-started.js'));
-if (rust) copyFileSync(path.join(courses.root, 'tools', 'templates', 'rust-recorded.js'), path.join(dir, 'lessons', 'recorded.js'));
+copyFileSync(path.join(courses.root, 'tools', 'templates', `${rust ? 'rust' : python ? 'python' : mode}-lesson.js`), path.join(dir, 'lessons', '01-getting-started.js'));
+if (rust || python) copyFileSync(path.join(courses.root, 'tools', 'templates', `${language}-recorded.js`), path.join(dir, 'lessons', 'recorded.js'));
+if (python) {
+  cpSync(path.join(courses.root, 'tools', 'templates', 'python-projects'), path.join(dir, 'projects'), { recursive: true });
+  const { projectsScript } = await import('./python-projects.mjs');
+  writeFileSync(path.join(dir, 'lessons', '00-projects.js'), projectsScript(dir));
+}
 writeFileSync(path.join(dir, 'course.json'), `${JSON.stringify({ title, summary, publish: ['index.html', 'lessons'] }, null, 2)}\n`);
 writeFileSync(path.join(dir, 'wrangler.jsonc'), wrangler);
 writeFileSync(path.join(dir, 'README.md'), readme);

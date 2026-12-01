@@ -100,6 +100,7 @@ Values can be a number or string shown as written (`7`, `"'B'"`, `0.5`), `'&id'`
 - **`{ memory: { title, vars, set, show?, dead?, caption } }`** draws a still diagram.
 - **`{ trace: { title, code, vars, steps } }`** steps through numbered code. Each step is `{ line: 3 | [3, 4], say: 'prose', set?: {...}, show?: [ids], dead?: [ids], hide?: [ids or 'frame:<name>'] }`. `show` reveals an object that has no value yet, and `dead` marks storage as freed, so pointers to it are drawn as dangling. `hide` removes objects; `'frame:add_bonus'` removes a returned frame. A pointer to a hidden object is drawn as dangling.
 - **`{ strip: { title, cells, caption, start?, ghost?, address?: { base, step }, marks?: [{ at, span?, label }], dim?: [i], accent?: [i], kicker? } }`** draws adjacent elements, such as an array or a string, from left to right. Each cell always shows an index underneath, counting up from `start` (default 0). The numbering can't be hidden or reversed, so a strip suits arrays better than binary digits; use the `bits` widget or a `table` for those. `null` in `cells` shows as `?`. `ghost` adds an "end" slot after the last cell. `address` prints `base + step × i` under each cell. `marks` labels a span of cells above the row, `dim` greys the listed cells and `accent` highlights them. `kicker` replaces the small "Layout" label.
+- **`{ widget: 'exampleMap', title, story, rules: [{ text, step?, examples: [{ text, step? }] }], questions?: [{ text, step? }], stages?: ['…'], caption? }`** draws an example map: the story on a yellow card, a blue card per rule with its green examples under it, and red questions. With `stages`, one caption per stage, the map builds up with Back and Next, and each card appears at the stage numbered by its `step` (0 is the first). The field is `stages`, not `steps`, because a block with `steps` is a numbered list.
 - **`{ widget: 'bits' | 'pointerLab' | 'structLayout' | 'cdecl' }`** inserts a self-contained interactive figure written for `c-intro`: bit patterns, pointer arithmetic, struct padding and a declaration reader. A new widget goes in `engine/core/widgets.js`, and the whole block object is passed to it.
 
 ## Questions
@@ -247,6 +248,52 @@ node tools/rust-local.cjs                                    # the stand-in by i
 ```
 
 `--probe` works as for C. `--native` does nothing for Rust: the normal check already uses the native compiler. Results are cached in `node_modules/.cache/rust-playground`, so an unchanged program costs nothing on the next check.
+
+## Python courses
+
+A compiler course whose `<body>` has `data-language="python"` runs Python in the page. `courses/gherkin-intro` is the example. Everything in the C sections applies, with these differences.
+
+**How code runs.** The page loads `engine/python/driver.js` and `runtime.js`. Pyodide 314 (CPython 3.14 compiled to WebAssembly) starts in a Web Worker with behave 1.3.3 and the reference Gherkin parser (`gherkin-official` 43) installed; pytest 9 and pytest-bdd 9 load on first use. Nothing leaves the browser. Pyodide and the wheels are packed into `engine/python/pyodide/core.js` and `pytest.js` by `tools/python-bundle.mjs`, which pins every download by digest, so the page also works from disk. The first Run takes about two seconds while Python starts; later runs take tens of milliseconds. A run is stopped after 20 seconds.
+
+Everything runs in one interpreter, so `engine/python/fm.py` resets what a fresh process would have before every behave run: behave's step registry and matchers, the modules loaded from the work directory, the environment and the import caches. Without it a second run reuses the first run's step functions. The checks run each lesson's first solution again at the end of the lesson and fail if its result changed.
+
+**Files and projects.** A program is a **file bundle**: one string holding several files, each after a line `=== path ===`. `=== path (read-only) ===` marks a file the learner can read but not edit; the editor shows each file as a tab. A string with no first marker line is one file, named by the block's `name` (cells, questions) or `file` (challenges), defaulting to `features/example.feature`. The highlighter picks Gherkin, Python or TOML by file extension.
+
+Every run starts from a **project**: files the course keeps in `projects/`, such as the system under test and its step definitions. `projects/projects.json` names each project and the folders it merges; `node tools/python-projects.mjs <id>` packs them into `lessons/00-projects.js`, and the check fails if that file is out of date. A cell or challenge chooses one with `project: 'name'` (default `'default'`, `false` for none). The learner's files are written over the project's.
+
+**Lesson files** write Gherkin and Python with ``const g = String.raw;`` and ``g`…` ``, so backslashes stay as written. Avoid `${` inside a template.
+
+**Run cells.** A cell runs a **command** on its files:
+
+| Field | Meaning |
+| --- | --- |
+| `command` | `'behave'` (default): behave on `features/`; `'pickles'`, `'ast'` or `'tokens'`: what the reference parser makes of the file at `path` (default: the cell's first file); `'python'`: run `path` (default `main.py`) as a script; `'pytest'`. |
+| `args` | Extra command-line arguments, such as `['--tags', '@r2']` or `['--dry-run']`. |
+| `format` | behave's formatter: `'plain'` (default), `'pretty'`, `'progress'`, `'steps.catalog'`…, or two short views for questions: `'summary'` (the count lines) and `'scenarios'` (only the line counting scenarios). |
+| `project` | The project the cell's files are added to. |
+
+behave's own first line, `USING RUNNER: behave.runner:Runner`, and its `Took …` line are not shown; a lesson should say so once. A cell must exit 0 with no stderr and print exactly `expect`, unless it says otherwise: `exits: 1` for a run behave reports as failed, or `fails: 'ParserError'` (a phrase from the message) for files that do not parse or load. Those cells' output is recorded in `lessons/recorded.js` by `node tools/verify.cjs <id> --record` and shown before Run is pressed. Python output does not vary, so the check fails if a recorded output changes.
+
+**Questions.** A `predict` question runs its `code` with the same fields as a cell (`name`, `project`, `command`, `format`, `args`) and compares stdout with `answer`. Use `format: 'scenarios'` or `'summary'` to ask about a count line rather than a whole report. `exits: 1` allows a run that behave reports as failed.
+
+**Challenges.**
+
+- The learner's source (`starter`, `solution`) is a single file named by `file`, or a bundle. Read-only files in the bundle always come from `starter`, whatever an old draft holds, so tests can rely on them.
+- The console shows a run of the learner's files with the challenge's `command`, `args` and `format` (as on a cell; `command: 'none'` shows nothing).
+- A test `body` is Python, run as the body of a function. A failed `assert` fails the test with its message, so give every assertion a message that tells the learner what to change. Another exception fails it with its type, message and the line of the learner's file it came from.
+- Tests can use `engine/python/fm.py`: `behave(*args, setup=, env=)` returns a `Run` (`.ok`, `.passed`, `.failed`, `.errored`, `.undefined`, `.scenarios` with each scenario's `.status`, `.tags` and `.steps`, `.why()` for a failure message, `.stage`); `pickles(path)`, `document(path)` and `parse_error(path)` use the reference parser; `read(path)`. A project's `testPrelude` runs first in every test program, so a course can add its own helpers; `gherkin-intro`'s are in `projects/checks/checks.py` (faulty systems, `must_run`, `must_catch`, `must_have_same_pickles`, `scenarios`, `steps`, `rules`, `banned`).
+- `forbid: ['sleep']` lists names the learner's editable Python files may not use (comments and strings are ignored).
+- The starter must load and fail at least one test. The solution must pass every test with nothing on stderr; its console output (the run of the files) is expected.
+
+**Commands.**
+
+```bash
+node tools/verify.cjs gherkin-intro --only scenario-outlines            # one lesson
+node tools/verify.cjs gherkin-intro --only scenario-outlines --record   # and record its failing cells' output
+node tools/python-projects.mjs gherkin-intro                            # after editing projects/
+node tools/python-bundle.mjs --fm                                       # after editing engine/python/fm.py
+node tools/python-bundle.mjs                                            # after changing a pinned version
+```
 
 ## What the verifier enforces
 

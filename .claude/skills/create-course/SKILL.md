@@ -29,6 +29,8 @@ Settle these with the user. Propose sensible answers rather than asking open que
 
 The browser compiler is Clang 8 targeting 32-bit WebAssembly. It has no stdin, filesystem, network, threads or system calls, and a 2.5 s run limit. If a topic needs any of those, it is a lab course.
 
+A compiler course can also teach Python (`--language python`), as `gherkin-intro` does. Pyodide runs CPython 3.14 in a Web Worker with behave and the reference Gherkin parser installed (pytest and pytest-bdd load on first use), so nothing leaves the browser and the page works from disk. Programs are file bundles that run against a project the course keeps in `projects/`, and challenge tests are Python. The "Python courses" section of `references/lesson-format.md` has the details.
+
 A compiler course can teach Rust instead of C (`--language rust`), as `rust-intro` does. Rust is not compiled in the browser: Run and the challenge tests send the code to the Rust Playground, so the learner needs a network connection and the page must say that code leaves the browser. Programs run on a 64-bit machine, threads work, and a run is stopped after about 10 s. The checks never call the Playground; they use the `rustc` on this machine, so it must be installed.
 
 **Id.** Use lower-case words joined by hyphens. By convention, C courses start with `c-` (`c-intro`, `c-inotify`); the scaffold doesn't enforce it. The id becomes the folder, the Cloudflare Worker and `https://<id>.courses.bitshield.dev`. It is hard to change after the first deploy. For a throwaway or test course, use a `zz-` id, skip steps 6 and 7, and afterwards delete both `courses/<id>/` and `dist/<id>/`.
@@ -44,7 +46,7 @@ Then write an **outline**: parts, then lessons, and for each lesson its goal, ke
 ## 2. Scaffold
 
 ```bash
-npm run new-course -- <id> --mode compiler|lab --title "Title" --summary "One sentence for search results." [--subtitle "Top-bar subtitle"] [--tag "C17"] [--language rust] [--brand "Rust"]
+npm run new-course -- <id> --mode compiler|lab --title "Title" --summary "One sentence for search results." [--subtitle "Top-bar subtitle"] [--tag "C17"] [--language rust|python] [--brand "Rust"]
 npm run check -- <id>
 ```
 

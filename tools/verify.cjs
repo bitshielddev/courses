@@ -10,7 +10,7 @@
 //   --probe <file>         one compiler course: instead of checking, run sources against challenge tests.
 //                          The file is a JSON list of { name, lesson: <lesson id>, challenge: <challenge id>, source }
 //   --url <address>        test a served copy of one course, such as http://localhost:8787 or its live site
-//   --record               Rust courses: write the output of every cell that is meant to fail to lessons/recorded.js,
+//   --record               Rust and Python courses: write the output of every cell that is meant to fail to lessons/recorded.js,
 //                          which the page shows under the cell. With --only, other lessons' entries are kept
 //   --live                 Rust courses: send one cell and one solution per lesson to the real Rust Playground
 //                          instead of the local stand-in, to see that the two still agree. Use it sparingly
@@ -21,7 +21,9 @@
 //             the starter does not); render every tab and step through every trace.
 //             A C course runs in the bundled compiler. A Rust course (data-language="rust") runs
 //             through its page as a learner's code does, but against tools/rust-local.cjs, a
-//             stand-in for the Rust Playground that uses the rustc on this machine
+//             stand-in for the Rust Playground that uses the rustc on this machine. A Python
+//             course (data-language="python") runs in the page's own Pyodide, and its first
+//             solution in each lesson is run twice to catch state left between runs
 //   lab       lint; answer every question, fill in and tick every lab, reload, narrow layout
 // Both modes check that relative links in the lessons resolve. A course can add browser
 // checks of its own in courses/<course>/checks.cjs.
@@ -178,6 +180,14 @@ function buildNative(name, source, where) {
   return run;
 }
 
+// What a recorded output is keyed by, as recordSource in engine/core/app.js: the source, and for
+// a Python cell the options that change what runs.
+function recordSource(cell, source) {
+  const options = ['command', 'args', 'format', 'project', 'path'].filter(name => cell[name] !== undefined);
+  if (!options.length) return source;
+  return `${source}\u0000${JSON.stringify(Object.fromEntries(options.map(name => [name, cell[name]])))}`;
+}
+
 // The key engine/core/app.js keeps a cell's recorded output under (recordKey there).
 function recordKey(source) {
   let h1 = 0xdeadbeef;
@@ -262,11 +272,13 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
   const lessons = all.filter(lesson => !only || lesson.id.includes(only));
   console.log(`Loaded ${all.length} lessons; checking ${lessons.length}.`);
   const rust = course.language === 'rust';
+  const python = course.language === 'python';
   const run = (source, options) => browser((source, options) => window.CCompiler.run(source, options), source, options || {});
   const joinOutput = (stdout, stderr) => [stdout.trimEnd(), stderr.trimEnd()].filter(Boolean).join('\n\n');
-  const recordedNow = rust ? await browser(() => window.C_RECORDED || {}) : {};
+  const recordedNow = rust || python ? await browser(() => window.C_RECORDED || {}) : {};
   const recordings = {};
   let differing = 0;
+  const differingWhere = [];
   const runTests = (lessonId, challengeId, source) => browser(async (lessonId, challengeId, source) => {
     const challenge = window.C_LESSONS.find(lesson => lesson.id === lessonId).challenges.find(item => item.id === challengeId);
     const marker = 'FMVERIFY';
@@ -315,7 +327,7 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
       if (block.run !== undefined) cells.push({ ...block, where: `${lesson.id} section ${index + 1} ${block.name || 'cell'}` });
     }));
     for (const cell of live ? cells.slice(0, 1) : cells) {
-      const result = await run(cell.run, cell.release ? { release: true } : undefined);
+      const result = await run(cell.run, { release: Boolean(cell.release), cell });
       programs++;
       // undefined unless the cell says it is meant to fail (fails, panics or exits).
       const meant = intendedProblem(cell, result);
@@ -326,11 +338,14 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
       if (cell.expect === undefined && !cell.warns && !cell.varies && meant === undefined) fail(cell.where, `no expected output recorded; it printed ${JSON.stringify(result.stdout)}`);
       if (meant === '' && !live) {
         // The page shows this output under the cell before Run is pressed, so it has to be on file.
-        const key = recordKey(cell.run);
+        const key = recordKey(recordSource(cell, cell.run));
         const shown = joinOutput(result.stdout, result.stderr);
         recordings[key] = shown;
         if (!record && recordedNow[key] === undefined) fail(cell.where, `its output is not in lessons/recorded.js; run: node tools/verify.cjs ${course.id} --record`);
-        else if (!record && recordedNow[key] !== shown) differing++;
+        else if (!record && recordedNow[key] !== shown) {
+          differing++;
+          differingWhere.push(cell.where);
+        }
       }
       if (native && !rust && !cell.warns && result.exitCode === 0) {
         const local = buildNative('cell', cell.run, cell.where);
@@ -340,7 +355,7 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
     for (const [index, question] of lesson.quiz.entries()) {
       const where = `${lesson.id} question ${index + 1}`;
       if ((question.kind !== 'predict' && !question.verify) || live) continue;
-      const result = await run(question.code);
+      const result = await run(question.code, { cell: question });
       programs++;
       // A "does this compile?" question names the outcome: an error code or phrase, 'panics' or 'compiles'.
       if (question.kind !== 'predict' && typeof question.verify === 'string') {
@@ -353,14 +368,18 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
         continue;
       }
       const wanted = question.kind === 'predict' ? question.answer : question.options.find(option => option.ok).t.replace(/`/g, '');
-      if (result.exitCode !== 0 || (result.stderr.trim() && !question.warns)) fail(where, `exit ${result.exitCode}: ${result.stderr.slice(0, 600)}`);
+      // A question can show a run that is meant to end badly, such as behave reporting a failure: `exits: 1`.
+      if (result.exitCode !== (question.exits || 0) || (result.stderr.trim() && !question.warns)) fail(where, `exit ${result.exitCode}${question.exits ? ` (expected ${question.exits})` : ''}: ${result.stderr.slice(0, 600)}`);
       else if (trim(result.stdout) !== trim(wanted)) fail(where, `prints ${JSON.stringify(result.stdout)}, but the answer is ${JSON.stringify(wanted)}`);
     }
+    let firstSolved;
     for (const challenge of live ? lesson.challenges.slice(0, 1) : lesson.challenges) {
       const where = `${lesson.id} challenge ${challenge.id}`;
       const solved = await runTests(lesson.id, challenge.id, challenge.solution);
+      firstSolved ||= { challenge, solved };
       programs++;
-      const output = [solved.report.stdout.trim(), solved.stderr.trim()].filter(Boolean).join('\n');
+      // A Python challenge's console shows what behave prints for the learner's files, on stdout.
+      const output = [python ? '' : solved.report.stdout.trim(), solved.stderr.trim()].filter(Boolean).join('\n');
       if (solved.exitCode !== 0) fail(where, `solution: exit ${solved.exitCode} at ${solved.stage}: ${solved.stderr.slice(0, 900)}`);
       else if (!solved.report.tests.every(test => test.passed)) {
         fail(where, `solution fails: ${solved.report.tests.map((test, i) => test.passed ? '' : `#${i + 1} ${test.failures.concat(test.notes).join('; ')}`).filter(Boolean).join(' | ')}`);
@@ -383,10 +402,20 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
         fail(where, `starter: exit ${started.exitCode} at ${started.stage}: ${started.stderr.slice(0, 600)}`);
       } else if (passed === challenge.tests.length) {
         fail(where, 'starter passes every test');
-      } else if (started.stderr.trim() && !challenge.starterWarns && !rust) {
+      } else if (started.stderr.trim() && !challenge.starterWarns && !rust && !python) {
+        // A Python starter's console may show errors on stderr, such as a file that does not parse.
         // A Rust starter may warn: a stub that ignores its parameters gets "unused variable", as it would on the learner's machine.
         fail(where, `starter compiles with warnings: ${started.stderr.slice(0, 600)}`);
       }
+    }
+    // Python runs share one interpreter for the life of the page. Running the lesson's first
+    // solution again, after everything else, must give what it gave the first time; anything
+    // else means one run left state behind for the next.
+    if (python && firstSolved) {
+      const again = await runTests(lesson.id, firstSolved.challenge.id, firstSolved.challenge.solution);
+      programs++;
+      const shape = report => JSON.stringify(report.report.tests.map(test => [test.passed, test.failures]));
+      if (shape(again) !== shape(firstSolved.solved)) fail(`${lesson.id} challenge ${firstSolved.challenge.id}`, `a second run of the solution, after the rest of the lesson, gave a different result: ${shape(again)} against ${shape(firstSolved.solved)}`);
     }
     console.log(`${problems.length === before ? 'ok  ' : 'FAIL'} ${lesson.id}: ${cells.length} programs, ${lesson.quiz.length} questions, ${lesson.challenges.length} challenges (${((Date.now() - started) / 1000).toFixed(1)}s)`);
   }
@@ -396,6 +425,9 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
     const entries = only ? { ...readRecorded(course), ...recordings } : recordings;
     writeRecorded(course, entries);
     console.log(`Recorded the output of ${Object.keys(recordings).length} cells in ${path.relative(courses.root, recordedFile(course))}.`);
+  } else if (differing && python) {
+    // Python output does not change between machines, so a difference means the lesson changed.
+    fail('lessons/recorded.js', `${differing} recorded output${differing === 1 ? ' differs' : 's differ'} from what the page prints now (${differingWhere.join('; ')}); run: node tools/verify.cjs ${course.id} --record`);
   } else if (differing) {
     console.log(`note ${differing} recorded output${differing === 1 ? ' differs' : 's differ'} from what this compiler prints (a newer rustc rewords messages). --record refreshes them.`);
   }
@@ -542,6 +574,19 @@ async function checkLabCourse({ browser, cdp, screenshot }) {
   console.log(`${before === problems.length ? 'ok  ' : 'FAIL'} lab: ${lessons.length} lessons, quiz feedback, lab notes and checks, reload, mobile navigation`);
 }
 
+// A Python course's generated scripts must match their sources: engine/python/fm.js (from
+// fm.py) and the course's lessons/00-projects.js (from projects/).
+async function checkPythonFiles(course) {
+  const { fmScript } = await import('./python-bundle.mjs');
+  const fmFile = path.join(courses.engineDir, 'python', 'fm.js');
+  if (!fs.existsSync(fmFile) || fs.readFileSync(fmFile, 'utf8') !== fmScript()) fail('engine/python/fm.js', 'out of date with fm.py; run: node tools/python-bundle.mjs --fm');
+  if (fs.existsSync(path.join(course.dir, 'projects', 'projects.json'))) {
+    const { projectsScript } = await import('./python-projects.mjs');
+    const file = path.join(course.dir, 'lessons', '00-projects.js');
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== projectsScript(course.dir)) fail('lessons/00-projects.js', `out of date with projects/; run: node tools/python-projects.mjs ${course.id}`);
+  }
+}
+
 async function openChrome(page) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'c-manual-chrome-'));
   // A Rust course on its live https site sends code to the stand-in on 127.0.0.1. Chrome asks
@@ -630,6 +675,7 @@ async function verifyCourse(course) {
     await cdp('Page.reload');
     await until(() => browser(compiler => Boolean(window.C_LESSONS && (!compiler || (window.CCompiler && window.CTestDriver)) && document.querySelector('.chapter-item')), compiler), 'the course to load');
     const all = await browser(() => window.C_LESSONS);
+    if (compiler && course.language === 'python') await checkPythonFiles(course);
     // With --only, a compiler course is linted for the chosen lessons alone, so one part can be
     // written and checked while another is unfinished. Duplicate ids are found by a whole-course run.
     lint(only && course.mode === 'compiler' ? all.filter(lesson => lesson.id.includes(only)) : all, course.mode);

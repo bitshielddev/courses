@@ -108,11 +108,17 @@ function load(id) {
     }
   }
   if (!course.engine.includes('core')) problem('index.html does not load the engine (../../engine/core/)');
-  // A compiler course runs code with one engine module: engine/rust/ for Rust, engine/compiler/ (C) otherwise.
-  const runtime = course.language === 'rust' ? 'rust' : 'compiler';
-  if (course.mode === 'compiler' && !course.engine.includes(runtime)) problem(`a ${runtime === 'rust' ? 'Rust' : 'C'} compiler course must load ../../engine/${runtime}/driver.js and runtime.js`);
-  if (course.mode === 'compiler' && runtime === 'rust' && course.engine.includes('compiler')) problem('a Rust course should not load the 23 MB C compiler');
+  // A compiler course runs code with one engine module: engine/rust/ for Rust, engine/python/ for
+  // Python (Pyodide, with behave), engine/compiler/ (C) otherwise.
+  const runtime = { rust: 'rust', python: 'python' }[course.language] || 'compiler';
+  const runtimeName = { rust: 'Rust', python: 'Python', compiler: 'C' }[runtime];
+  if (course.mode === 'compiler' && !course.engine.includes(runtime)) problem(`a ${runtimeName} compiler course must load ../../engine/${runtime}/driver.js and runtime.js`);
+  if (course.mode === 'compiler' && runtime !== 'compiler' && course.engine.includes('compiler')) problem(`a ${runtimeName} course should not load the 23 MB C compiler`);
+  for (const other of ['rust', 'python']) {
+    if (course.mode === 'compiler' && other !== runtime && course.engine.includes(other)) problem(`a ${runtimeName} course should not load engine/${other}/`);
+  }
   if (course.mode === 'lab' && course.engine.includes('rust')) problem('a lab course should not load the Rust runtime');
+  if (course.mode === 'lab' && course.engine.includes('python')) problem('a lab course should not load the Python runtime');
   if (course.mode === 'lab' && !course.engine.includes('lab')) problem('a lab course must load ../../engine/lab/notebook.js');
   if (course.mode === 'lab' && course.engine.includes('compiler')) problem('a lab course should not load the 23 MB browser compiler');
 
