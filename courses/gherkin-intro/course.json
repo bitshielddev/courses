@@ -1,0 +1,8 @@
+{
+  "title": "Gherkin and behaviour-driven development",
+  "summary": "An interactive course on the Gherkin language and behaviour-driven development for engineers who know Python. Write feature files, bind them to Python with behave, and run everything in your browser.",
+  "publish": [
+    "index.html",
+    "lessons"
+  ]
+}

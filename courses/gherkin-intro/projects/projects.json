@@ -1,0 +1,5 @@
+{
+  "default": { "layers": ["cafe", "catalogue", "checks"], "testPrelude": "from checks import *" },
+  "bare": { "layers": ["cafe", "checks"], "testPrelude": "from checks import *" },
+  "drivers": { "layers": ["cafe", "drivers", "checks"], "testPrelude": "from checks import *" }
+}

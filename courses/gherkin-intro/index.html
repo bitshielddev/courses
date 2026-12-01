@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="An interactive course on the Gherkin language and behaviour-driven development for engineers who know Python. Write feature files, bind them to Python with behave, and run everything in your browser.">
+    <meta name="theme-color" content="#17211d">
+    <title>Gherkin and behaviour-driven development · Gherkin / Field Manual</title>
+    <link rel="canonical" href="https://gherkin-intro.courses.bitshield.dev/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Gherkin and behaviour-driven development · Gherkin / Field Manual">
+    <meta property="og:description" content="An interactive course on the Gherkin language and behaviour-driven development for engineers who know Python. Write feature files, bind them to Python with behave, and run everything in your browser.">
+    <meta property="og:url" content="https://gherkin-intro.courses.bitshield.dev/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2317211d'/%3E%3Cpath d='m9 13 7 7-7 7m12 0h10' fill='none' stroke='%23bff2cb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../../engine/core/styles.css">
+    <script defer src="lessons/recorded.js"></script>
+    <script defer src="lessons/00-projects.js"></script>
+    <script defer src="lessons/01-examples-before-syntax.js"></script>
+    <script defer src="lessons/02-anatomy-and-steps.js"></script>
+    <script defer src="lessons/03-tables-and-outlines.js"></script>
+    <script defer src="lessons/04-tags-and-compiling.js"></script>
+    <script defer src="lessons/05-writing-well.js"></script>
+    <script defer src="lessons/06-vocabulary-and-review.js"></script>
+    <script defer src="lessons/07-step-definitions.js"></script>
+    <script defer src="lessons/08-state-and-hooks.js"></script>
+    <script defer src="lessons/09-drivers-and-outcomes.js"></script>
+    <script defer src="lessons/10-time-and-outside-in.js"></script>
+    <script defer src="lessons/11-suites-and-runners.js"></script>
+    <script defer src="lessons/12-capstone.js"></script>
+    <script defer src="../../engine/core/ui.js"></script>
+    <script defer src="../../engine/core/widgets.js"></script>
+    <script defer src="../../engine/python/driver.js"></script>
+    <script defer src="../../engine/python/runtime.js"></script>
+    <script defer src="../../engine/core/app.js"></script>
+  </head>
+  <body data-mode="compiler" data-language="python" data-compare-label="Coming from pytest" data-storage-key="gherkin-intro-v1">
+    <a class="skip-link" href="#lesson-title">Skip to the lesson</a>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Gherkin and behaviour-driven development, first lesson">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Gherkin <span class="brand-divider">/</span> Field Manual</span>
+          <span class="brand-subtitle">Behaviour-driven development for engineers</span>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="version-tag"><span class="version-dot" aria-hidden="true"></span>Gherkin 43</span>
+        <div class="top-progress">
+          <span id="top-progress-label">0 lessons</span>
+          <span class="top-progress-track" aria-hidden="true"><span id="top-progress-fill" class="top-progress-fill"></span></span>
+        </div>
+        <button class="mobile-menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Contents</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-inner">
+          <div class="sidebar-heading">
+            <h2 id="contents-title" class="sidebar-title">Gherkin and behaviour-driven development</h2>
+            <span id="lesson-count" class="sidebar-eyebrow"></span>
+          </div>
+          <nav id="chapter-list" class="chapter-list" aria-labelledby="contents-title"></nav>
+          <a class="course-link" href="https://agile-user-mapping-stories.courses.bitshield.dev/">
+            <small>Where the stories come from</small>
+            <span>User Story Mapping <span aria-hidden="true">→</span></span>
+          </a>
+          <div class="sidebar-progress">
+            <div class="sidebar-progress-heading">
+              <span>Course progress</span>
+              <span id="sidebar-progress-label">0%</span>
+            </div>
+            <div id="sidebar-progress-bar" class="sidebar-progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <span id="sidebar-progress-fill" class="sidebar-progress-fill"></span>
+            </div>
+            <p class="progress-caption" id="progress-caption"></p>
+          </div>
+        </div>
+      </aside>
+
+      <main id="main-content" class="main-content">
+        <header class="lesson-header" id="lesson-header">
+          <div class="lesson-breadcrumb">
+            <span id="lesson-category"></span>
+            <span aria-hidden="true">/</span>
+            <span id="lesson-kicker" class="lesson-kicker"></span>
+          </div>
+          <h1 class="lesson-title" tabindex="-1" id="lesson-title">Gherkin and behaviour-driven development</h1>
+          <p id="lesson-summary" class="lesson-summary"></p>
+          <div id="lesson-meta" class="lesson-meta"></div>
+        </header>
+        <div class="lesson-tabs" role="tablist" aria-label="Lesson activities" id="lesson-tabs"></div>
+        <div id="lesson-stage" class="lesson-layout" role="tabpanel" tabindex="-1"></div>
+        <footer id="lesson-footer" class="lesson-footer"></footer>
+        <noscript><p>Enable JavaScript in your browser to take the interactive course.</p></noscript>
+      </main>
+    </div>
+  </body>
+</html>
