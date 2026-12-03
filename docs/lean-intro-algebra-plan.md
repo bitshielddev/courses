@@ -2,7 +2,7 @@
 
 Content plan and syllabus for a course that teaches algebra from arithmetic to the quadratic formula, with Lean 4 and Mathlib as the workbook. Every lesson moves through **compute, explain, prove**: run examples and look for a pattern, say why it holds in ordinary language, then complete a Lean proof that it holds for every input the claim covers. The plan follows the `create-course` skill (`.claude/skills/create-course/SKILL.md`) as far as its step 1: the brief and the outline.
 
-**Status, 2026-12-02.** The pacing review of Parts 1–3 was accepted. All eight parts are implemented in `lean-intro-algebra`, ending with the independent quadratic capstone in lesson 44. The six-lesson pilot, which reached derivatives too early, is preserved in [the pilot archive](held/lean-maths-pilot/).
+**Status, 2026-12-03.** All eight parts are published, from the first workbook calculation to the independent quadratic capstone in lesson 44. [Open the course](https://lean-intro-algebra.courses.bitshield.dev/). The six-lesson pilot, which reached derivatives too early, is preserved in [the pilot archive](held/lean-maths-pilot/).
 
 Contents: [Decisions](#1-decisions) · [Brief](#2-brief) · [What was tested](#3-what-was-tested-before-planning) · [Teaching approach](#4-teaching-approach) · [Running threads](#5-running-threads) · [Syllabus at a glance](#6-syllabus-at-a-glance) · [Lesson plans](#7-lesson-plans) · [Delivery](#8-delivery) · [Sources](#9-sources) · [Risks](#10-risks) · [Out of scope](#11-out-of-scope-for-this-course) · [Later courses](#12-later-courses) · [Appendix: the first plan's later lessons](#appendix-the-first-plans-later-lessons)
 
@@ -354,7 +354,7 @@ The course has no story the way the repair café runs through the Gherkin course
 
 ## 7. Lesson plans
 
-Every lesson has 5 questions. Lab levels: **w** warm-up, **c** core, **s** stretch. Lab exercise kinds: **E** evaluate and record, **P** prove, **R** repair a false statement, **X** explain in the notebook. "Again" exercises practise the lesson before. Lab ids are `lab-NN-` followed by the lesson id. "From the pilot" names the pilot lesson whose prose, Lean and figures the lesson starts from; a lesson without that line is new. Every Lean name below was run in the tests of section 3, except the three listed there as not yet run.
+Every lesson has 5 questions. Lab levels: **w** warm-up, **c** core, **s** stretch. Lab exercise kinds: **E** evaluate and record, **P** prove, **R** repair a false statement, **X** explain in the notebook. "Again" exercises practise the lesson before. Lab ids are `lab-NN-` followed by the lesson id. "From the pilot" names the pilot lesson whose prose, Lean and figures the lesson starts from; a lesson without that line is new. Section 3 records the planning checks and the three examples verified in the completed lesson sources.
 
 ### Part 1 · Numbers and claims
 
@@ -1046,7 +1046,7 @@ Twenty-four lessons have no pilot source and are new writing: 10, 16, 18 to 23, 
 | E · Parts 6 and 7 | Implemented lessons 28 to 36 | As for D |
 | F · Part 8 | Implemented lessons 37 to 44, including the final independent investigation | As for D, and the quadratic's eight appearances read as one argument |
 
-All six phases are complete locally. The first 18 lessons keep their identifiers and notebook fields so existing learners can carry their work into the capstone. The full course is available on the LAN preview for review before public deployment.
+All six phases are complete. The first 18 lessons keep their identifiers and notebook fields so learners can carry their work into the capstone. The public release is listed in the [course catalog](https://courses.bitshield.dev/).
 
 ### Keeping the versions together
 

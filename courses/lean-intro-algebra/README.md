@@ -4,7 +4,7 @@ Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain
 
 ## Work through the course
 
-Open [the first lesson](index.html#setup/learn) in a browser. Each lesson includes reading, five questions with feedback, and a downloadable lab. Work in the same local Mathlib project throughout. The **Lean workbook** tab holds the starter, hints, solution and notebook. Quiz progress and notes are saved in that browser under `lean-intro-algebra-v1`.
+Start with [the first lesson online](https://lean-intro-algebra.courses.bitshield.dev/#setup), or [open it from disk](index.html#setup/learn). Each lesson includes reading, five questions with feedback, and a downloadable lab. Work in the same local Mathlib project throughout. The **Lean workbook** tab holds the starter, hints, solution and notebook. Quiz progress and notes are saved in that browser under `lean-intro-algebra-v1`.
 
 The 44 lessons include 220 questions and 294 lab exercises. Allow 20–25 minutes per lesson for the reading and questions, 30 minutes for the capstone, and additional time for each lab.
 
@@ -103,9 +103,11 @@ npm run deploy:dry-run -- lean-intro-algebra
 npm run deploy -- lean-intro-algebra
 ```
 
-For LAN review, open the host computer’s LAN address on port 8788. Wrangler serves the build in `dist/lean-intro-algebra/`, including the shared engine, fonts and labs. Both the download links and the equivalent terminal commands fetch the copy you are reading. The full course is available locally for review before its first public deployment.
+For LAN review, open the host computer’s LAN address on port 8788. Wrangler serves the build in `dist/lean-intro-algebra/`, including the shared engine, fonts and labs. Both the download links and the equivalent terminal commands fetch the copy you are reading.
 
 ## Deployment history
 
 | Date | Version ID | Notes |
 | --- | --- | --- |
+| 2026-12-03 | `c4fb7abd-2868-480b-ad84-0cc221e1024a` | First release of all eight parts, with 44 lessons, 220 questions and 294 lab exercises. |
+| 2026-12-03 | `3530246f-d61a-4b61-876f-0f2f0b751846` | Included the SIL Open Font License alongside the bundled KaTeX fonts. |

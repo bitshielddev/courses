@@ -42,6 +42,16 @@ export const availableCourses = [
     theme: 'navy',
   },
   {
+    id: 'lean-intro-algebra',
+    title: 'Introduction to Algebra with Lean',
+    format: 'Mathematics course',
+    lessons: 44,
+    description: 'Work from exact fractions to the quadratic formula. Explore graphs, solve equations, and check your proofs in a local Lean workbook.',
+    url: 'https://lean-intro-algebra.courses.bitshield.dev/',
+    cover: 'x²',
+    theme: 'navy',
+  },
+  {
     id: 'gherkin-intro',
     title: 'Gherkin and BDD',
     format: 'Language course',
