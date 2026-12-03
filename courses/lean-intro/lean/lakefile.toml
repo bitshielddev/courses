@@ -8,7 +8,7 @@ defaultTargets = ["Reading", "Labs"]
 name = "Reading"
 globs = ["Reading.+"]
 
-# Labs/LabNN.lean is lesson NN's lab with its solutions. labs.cjs turns it into the two
+# Labs/LabNN.lean is lesson NN's lab with its solutions. tools/lean/labs.cjs turns it into the two
 # published files: ../lab/LabNN.lean (holes) and ../lab/solutions/LabNN.lean.
 [[lean_lib]]
 name = "Labs"

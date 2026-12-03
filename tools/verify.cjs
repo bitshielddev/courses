@@ -88,20 +88,55 @@ function lessonBlocks(lesson) {
   return found;
 }
 
-function lint(lessons, mode) {
+// On a page that loads engine/math/, prose may hold $formulas$ and lessons may use { math } blocks.
+// Each formula is typeset here by the same KaTeX, with the page's settings, so none can break.
+function mathChecker(course) {
+  if (!course?.engine.includes('math')) return null;
+  const katex = require(path.join(__dirname, '..', 'engine', 'math', 'katex.min.js'));
+  const options = display => ({ displayMode: display, throwOnError: true, strict: 'error', trust: false });
+  const typeset = (where, tex, display) => {
+    try {
+      katex.renderToString(tex, options(display));
+    } catch (error) {
+      fail(where, `KaTeX cannot typeset ${JSON.stringify(tex.slice(0, 50))}: ${error.message.replace(/^KaTeX parse error: /, '')}`);
+    }
+  };
+  // Prose outside code spans, with `\$` (a literal dollar sign) removed.
+  const outsideCode = text => text.split(/`[^`]*`/).join(' ').replace(/\\\$/g, '');
+  return {
+    prose(where, text) {
+      const plain = outsideCode(text);
+      const dollars = (plain.match(/\$/g) || []).length;
+      if (dollars % 2) return fail(where, `unbalanced $ (write \\$ for a dollar sign): ${text.slice(0, 60)}`);
+      for (const match of plain.matchAll(/\$([^$]*)\$/g)) {
+        if (!match[1].trim()) fail(where, 'an empty $$ formula');
+        else typeset(where, match[1], false);
+      }
+    },
+    plain(where, text) {
+      if (typeof text === 'string' && /\$[^$]+\$/.test(outsideCode(text))) fail(where, 'formulas are not typeset in titles, summaries and placeholders; write them in words or Unicode');
+    },
+    block(where, tex) { typeset(where, tex, true); },
+  };
+}
+
+function lint(lessons, mode, course) {
   const ids = new Set();
   const challengeIds = new Set();
+  const math = mathChecker(course);
   const badText = (where, text) => {
     if (typeof text !== 'string') return fail(where, 'expected a string');
     if (/[\u0000-\u0008\u000a-\u001f]/.test(text)) fail(where, `control character in prose (unescaped backslash?): ${JSON.stringify(text.slice(0, 60))}`);
     if ((text.match(/`/g) || []).length % 2) fail(where, `unbalanced backticks: ${text.slice(0, 60)}`);
     if ((text.match(/\*\*/g) || []).length % 2 && !/`[^`]*\*\*[^`]*`/.test(text)) fail(where, `unbalanced ** markers: ${text.slice(0, 60)}`);
+    if (math) math.prose(where, text);
   };
   for (const lesson of lessons) {
     const at = lesson.id;
     if (ids.has(lesson.id)) fail(at, 'duplicate lesson id');
     ids.add(lesson.id);
     for (const field of ['title', 'category', 'summary']) badText(`${at} ${field}`, lesson[field]);
+    if (math) for (const field of ['title', 'summary']) math.plain(`${at} ${field}`, lesson[field]);
     if (!Number.isFinite(lesson.minutes) || !Array.isArray(lesson.topics)) fail(at, 'needs minutes and a topics list');
     if (!lesson.sections?.length || !lesson.takeaways?.length || !lesson.quiz?.length || !lesson.challenges?.length) {
       fail(at, `missing sections, takeaways, quiz or ${mode === 'lab' ? 'a lab' : 'challenges'}`);
@@ -116,6 +151,17 @@ function lint(lessons, mode) {
       if (block.trace) block.trace.steps.forEach(step => badText(`${where} trace "${block.trace.title}"`, step.say));
       if (block.borrows) (block.borrows.marks || []).forEach(mark => badText(`${where} borrows "${block.borrows.title}"`, mark.label));
       if (mode === 'lab' && block.run !== undefined) fail(where, 'a lab course has no compiler, so it cannot have run cells; use code or shell');
+      if (block.math !== undefined) {
+        if (!math) fail(where, 'a math block needs the page to load engine/math/ (katex.min.js, then math.js)');
+        else if (typeof block.math !== 'string') fail(where, 'a math block holds its formula as a string');
+        else math.block(where, block.math);
+        if (block.caption !== undefined) badText(`${where} math caption`, block.caption);
+        if (block.theorem !== undefined && typeof block.theorem !== 'string') fail(where, 'a math block names its theorem as a string');
+      }
+      if (block.widget === 'plot') {
+        if (block.caption !== undefined) badText(`${where} plot caption`, block.caption);
+        if (block.title !== undefined) badText(`${where} plot title`, block.title);
+      }
     }
     lesson.quiz.forEach((question, index) => {
       const where = `${at} question ${index + 1}`;
@@ -146,7 +192,10 @@ function lint(lessons, mode) {
       if (!lab.checks?.length) fail(where, 'needs at least one check for the learner to tick');
       (lab.checks || []).forEach(check => badText(`${where} check`, check));
       (lab.hints || []).forEach(hint => badText(`${where} hint`, hint));
-      (lab.notes || []).forEach(note => { if (!note.label) fail(where, 'every note needs a label'); });
+      (lab.notes || []).forEach(note => {
+        if (!note.label) fail(where, 'every note needs a label');
+        if (math) math.plain(`${where} note`, note.placeholder);
+      });
       continue;
     }
     lesson.challenges.forEach(challenge => {
@@ -497,13 +546,19 @@ async function checkLabCourse({ browser, cdp, screenshot }) {
     const view = await browser(tab => ({
       title: document.querySelector('#lesson-title').textContent,
       selected: document.querySelector('#tab-' + tab).getAttribute('aria-selected'),
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       editor: Boolean(document.querySelector('.run-cell, .challenge-workspace .editor-input')),
+      broken: [...document.querySelectorAll('#lesson-stage .is-broken')].map(node => node.textContent.slice(0, 40)),
     }), tab);
     expect(view.title === lesson.title && view.selected === 'true', lesson.title + ' did not open on ' + tab);
+    expect(!view.broken.length, lesson.title + ' ' + tab + ' shows a formula KaTeX could not typeset: ' + view.broken.join(', '));
     expect(view.overflow <= 1 && !view.editor, lesson.title + ' ' + tab + ' overflows or shows an in-browser runner');
   };
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  for (const width of [320, 360, 390]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+    const overflow = await browser(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow <= 1, `course home overflows the ${width}px viewport by ${overflow}px`);
+  }
   await click('.mobile-menu-toggle');
   await click('.chapter-item');
   expect(await browser(() => document.querySelector('.mobile-menu-toggle').getAttribute('aria-expanded') === 'false'), 'narrow contents menu did not close after selecting a lesson');
@@ -678,7 +733,7 @@ async function verifyCourse(course) {
     if (compiler && course.language === 'python') await checkPythonFiles(course);
     // With --only, a compiler course is linted for the chosen lessons alone, so one part can be
     // written and checked while another is unfinished. Duplicate ids are found by a whole-course run.
-    lint(only && course.mode === 'compiler' ? all.filter(lesson => lesson.id.includes(only)) : all, course.mode);
+    lint(only && course.mode === 'compiler' ? all.filter(lesson => lesson.id.includes(only)) : all, course.mode, course);
     const links = await checkLinks(all, page);
     const context = { course, page, served, browser, cdp, until, delay, fail, screenshot, all, links, readLink, standIn };
 

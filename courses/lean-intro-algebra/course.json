@@ -1,0 +1,9 @@
+{
+  "title": "Algebra / Field Manual",
+  "summary": "An introduction to algebra for programmers who know Python, with Lean 4 and Mathlib as the workbook: compute, explain, then prove.",
+  "publish": [
+    "index.html",
+    "lessons",
+    "lab"
+  ]
+}

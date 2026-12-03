@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Turns each lab source, Labs/LabNN.lean, into the two files a learner downloads:
+// Turns each lab source of a Lean course, courses/<id>/lean/Labs/LabNN.lean, into the two files a
+// learner downloads:
 //
-//   ../lab/LabNN.lean             the starter, with each solution replaced by a hole
-//   ../lab/solutions/LabNN.lean   the same file with the solutions left in
+//   courses/<id>/lab/LabNN.lean             the starter, with each solution replaced by a hole
+//   courses/<id>/lab/solutions/LabNN.lean   the same file with the solutions left in
 //
-//   node courses/lean-intro/lean/labs.cjs          write both folders
+//   node tools/lean/labs.cjs <course-id>    write both folders
 //
 // A solution is marked in the source by comment lines, so the source itself is checked by Lean:
 //
@@ -25,13 +26,14 @@
 //         --! end solution
 //
 // Lines outside the markers appear in both files. Anything in Labs/static/ is published
-// unchanged, for the few files that are not Lean. ../checks.cjs fails when the published
+// unchanged, for the few files that are not Lean. tools/lean/checks.cjs fails when the published
 // files differ from what this produces.
 const fs = require('node:fs');
 const path = require('node:path');
 
-const sourceDir = path.join(__dirname, 'Labs');
-const labDir = path.join(__dirname, '..', 'lab');
+const coursesDir = path.join(__dirname, '..', '..', 'courses');
+const sourceDirOf = courseDir => path.join(courseDir, 'lean', 'Labs');
+const labDirOf = courseDir => path.join(courseDir, 'lab');
 
 function split(name, source) {
   const starter = [];
@@ -75,8 +77,9 @@ function split(name, source) {
 }
 
 // Every published file, as { 'LabNN.lean': text, 'solutions/LabNN.lean': text, 'name.py': text }.
-function generate() {
+function generate(courseDir) {
   const files = {};
+  const sourceDir = sourceDirOf(courseDir);
   const staticDir = path.join(sourceDir, 'static');
   for (const name of fs.existsSync(staticDir) ? fs.readdirSync(staticDir).sort() : []) {
     files[name] = fs.readFileSync(path.join(staticDir, name), 'utf8');
@@ -89,14 +92,36 @@ function generate() {
   return files;
 }
 
-module.exports = { generate, labDir };
+// Writes only the files whose text changed and removes files nothing produces, so two people
+// regenerating at once (each after editing a different lab) never see the folder half empty.
+function write(courseDir) {
+  const files = generate(courseDir);
+  const labDir = labDirOf(courseDir);
+  for (const [name, text] of Object.entries(files)) {
+    const target = path.join(labDir, name);
+    if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === text) continue;
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text);
+  }
+  const stale = dir => fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? stale(full) : [full];
+  }) : [];
+  for (const full of stale(labDir)) {
+    if (!(path.relative(labDir, full).split(path.sep).join('/') in files)) fs.rmSync(full);
+  }
+  return files;
+}
+
+module.exports = { split, generate, write, labDirOf, sourceDirOf };
 
 if (require.main === module) {
-  const files = generate();
-  fs.rmSync(labDir, { recursive: true, force: true });
-  for (const [name, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(labDir, name)), { recursive: true });
-    fs.writeFileSync(path.join(labDir, name), text);
+  const id = process.argv[2];
+  const courseDir = id && path.join(coursesDir, id);
+  if (!courseDir || !fs.existsSync(sourceDirOf(courseDir))) {
+    console.error('Usage: node tools/lean/labs.cjs <course-id>   (the course needs lean/Labs/)');
+    process.exit(2);
   }
-  console.log(`Wrote ${Object.keys(files).length} files to ${path.relative(process.cwd(), labDir)}/`);
+  const files = write(courseDir);
+  console.log(`Wrote ${Object.keys(files).length} files to ${path.relative(process.cwd(), labDirOf(courseDir))}/`);
 }

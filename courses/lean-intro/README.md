@@ -37,16 +37,16 @@ Lesson ids and lab ids (`lab-NN-…`) are progress keys. Keep them once the cour
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
 | `lean/Labs/static/` | Files published into `lab/` unchanged. | no |
 | `lean/Reading/LNN.lean` | Every piece of Lean that lesson NN quotes, and every message and goal, pinned with `#guard_msgs`. | no |
-| `lean/labs.cjs` | Writes `lab/` from `lean/Labs/`. | no |
-| `lean/fill-guards.cjs` | Fills `/-- ?? -/` placeholders in a reading file with what Lean prints. | no |
-| `checks.cjs` | This course's checks, run by `npm run check`. | no |
+| `checks.cjs` | This course's settings for the shared Lean checks in `tools/lean/checks.cjs`, run by `npm run check`. | no |
+
+The tools are shared with `lean-intro-algebra`: `tools/lean/labs.cjs` writes `lab/` from `lean/Labs/`, and `tools/lean/fill-guards.cjs` fills `/-- ?? -/` placeholders in a reading file with what Lean prints.
 
 ## Nothing reaches a learner unless Lean accepted it
 
-The lessons quote Lean code, Lean's error messages and goal states, and hand out Lean files. A model writing those from memory will get some of them wrong, so none of them is written from memory. `checks.cjs` enforces five things:
+The lessons quote Lean code, Lean's error messages and goal states, and hand out Lean files. A model writing those from memory will get some of them wrong, so none of them is written from memory. `checks.cjs` enforces five things, through `tools/lean/checks.cjs`:
 
 1. `lean/Reading/` and `lean/Labs/` build with no warnings (`lake build --wfail`).
-2. `lab/` is exactly what `lean/labs.cjs` produces.
+2. `lab/` is exactly what `tools/lean/labs.cjs` produces.
 3. Each starter reports nothing but its holes. Lab 14 plants one failing test on purpose, which is listed in `planted`. Each solution that prints its axioms prints only the standard ones.
 4. Every `code` and `text` block in lesson NN, and every question's `code`, is found in `Reading/LNN.lean` or that lesson's lab files. Code is compared a paragraph at a time, ignoring comments and spacing. A `text` block (a message or a goal) must appear whole.
 5. Each lesson links to its own lab and solution, and a served copy matches the source.
@@ -59,7 +59,7 @@ The checks need Lean on the machine: install [elan](https://lean-lang.org/instal
 
 Write the Lean first.
 
-1. Add the code the lesson will quote to `lean/Reading/LNN.lean`. Above a command whose message or goal the lesson shows, write `/-- ?? -/` and `#guard_msgs in`, with `trace_state` inside a proof where a goal is wanted. Then run `node courses/lean-intro/lean/fill-guards.cjs Reading/LNN.lean`, which replaces each placeholder with Lean's real output.
+1. Add the code the lesson will quote to `lean/Reading/LNN.lean`. Above a command whose message or goal the lesson shows, write `/-- ?? -/` and `#guard_msgs in`, with `trace_state` inside a proof where a goal is wanted. Then run `node tools/lean/fill-guards.cjs lean-intro Reading/LNN.lean`, which replaces each placeholder with Lean's real output.
 2. Write the lab in `lean/Labs/LabNN.lean` as a complete, proved file. Mark each part the learner writes:
 
    ```lean
@@ -70,8 +70,8 @@ Write the Lean first.
      --! end solution
    ```
 
-   The starter gets `sorry` there. To give the starter something else, such as a false statement to repair, add a `--! starter` section of `--! |` lines. `lean/labs.cjs` documents the markers.
-3. `node courses/lean-intro/lean/labs.cjs` regenerates `lab/`.
+   The starter gets `sorry` there. To give the starter something else, such as a false statement to repair, add a `--! starter` section of `--! |` lines. `tools/lean/labs.cjs` documents the markers.
+3. `node tools/lean/labs.cjs lean-intro` regenerates `lab/`.
 4. Copy code and messages into the lesson from the reading file, never from memory, and run `npm run check -- lean-intro`.
 
 Lesson summaries, lesson titles and notebook placeholders are shown as plain text, so they take no backticks.

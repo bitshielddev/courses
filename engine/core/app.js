@@ -575,6 +575,15 @@
       return file;
     }
     if (item.text !== undefined) return element('pre', 'inline-code-block is-plain', item.text);
+    if (item.math !== undefined) {
+      // A displayed formula; `theorem` names the Lean statement of the same fact.
+      if (!window.CMath) throw new Error('A math block needs the page to load engine/math/');
+      const block = element('div', 'math-block');
+      block.append(window.CMath.render(item.math, true));
+      if (item.theorem) block.append(prose('p', 'math-lean', `In Lean: \`${item.theorem}\``));
+      if (item.caption) block.append(prose('p', 'math-caption', item.caption));
+      return block;
+    }
     if (item.run !== undefined) return runCell(key, item.run, item.name, item);
     if (item.list || item.steps) {
       const list = element(item.steps ? 'ol' : 'ul', 'section-list');

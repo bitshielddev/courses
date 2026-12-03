@@ -988,5 +988,160 @@ window.CWidgets = (() => {
     return node;
   }
 
-  return { memory, trace, strip, borrows, pointerLab, bits, structLayout, cdecl, exampleMap, describeDeclaration, buildModel, stateAt, icon };
+  /* ---------- Graphs of functions ---------- */
+
+  // { widget: 'plot', title, caption?, kicker?, x: [min, max], y: [min, max],
+  //   curves: [{ f: x => …, label?, from?, to? }],
+  //   points?, segments?, boxes?, slider?: { label, values: [...], names?: [...], start? }, readout? }
+  // points: [{ x, y, label?, dot?, open? }] (dot: false for a label alone or open: true for an excluded endpoint); segments: [{ from: [x, y], to: [x, y], label?, extend?, dashed? }];
+  // boxes: [{ x, y, w, h }] in graph units, y the bottom edge. Each of points, segments, boxes and
+  // curves may instead be a function of the slider's value, and readout(value) returns prose shown
+  // under the graph (with $formulas$ on a page that loads engine/math/).
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = (tag, attributes = {}) => {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  };
+
+  function niceStep(span) {
+    const rough = span / 6;
+    const power = 10 ** Math.floor(Math.log10(rough));
+    return [1, 2, 5, 10].map(factor => factor * power).find(step => step >= rough) || power * 10;
+  }
+
+  function tickLabel(value, step) {
+    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    return Number(value.toFixed(digits)).toString().replace('-', '−');
+  }
+
+  function plot(spec) {
+    const node = figure('figure-plot', spec.title, spec.kicker || 'Graph');
+    const width = 560;
+    const height = spec.height || 320;
+    const margin = { left: 40, right: 14, top: 12, bottom: 28 };
+    const [x0, x1] = spec.x;
+    const [y0, y1] = spec.y;
+    const sx = x => margin.left + ((x - x0) / (x1 - x0)) * (width - margin.left - margin.right);
+    const sy = y => height - margin.bottom - ((y - y0) / (y1 - y0)) * (height - margin.top - margin.bottom);
+    const graph = svg('svg', { viewBox: `0 0 ${width} ${height}`, class: 'plot', role: 'img', 'aria-label': spec.title || 'Graph' });
+    const clipId = `plot-clip-${Math.random().toString(36).slice(2, 9)}`;
+    const clip = svg('clipPath', { id: clipId });
+    clip.append(svg('rect', { x: margin.left, y: margin.top, width: width - margin.left - margin.right, height: height - margin.top - margin.bottom }));
+    const defs = svg('defs');
+    defs.append(clip);
+    graph.append(defs);
+
+    // Grid, axes and tick labels.
+    const grid = svg('g', { class: 'plot-grid' });
+    const xStep = spec.xStep || niceStep(x1 - x0);
+    const yStep = spec.yStep || niceStep(y1 - y0);
+    for (let x = Math.ceil(x0 / xStep) * xStep; x <= x1 + 1e-9; x += xStep) {
+      grid.append(svg('line', { x1: sx(x), x2: sx(x), y1: margin.top, y2: height - margin.bottom, class: Math.abs(x) < 1e-9 ? 'plot-axis' : '' }));
+      const label = svg('text', { x: sx(x), y: height - margin.bottom + 17, 'text-anchor': 'middle', class: 'plot-tick' });
+      label.textContent = tickLabel(x, xStep);
+      grid.append(label);
+    }
+    for (let y = Math.ceil(y0 / yStep) * yStep; y <= y1 + 1e-9; y += yStep) {
+      grid.append(svg('line', { x1: margin.left, x2: width - margin.right, y1: sy(y), y2: sy(y), class: Math.abs(y) < 1e-9 ? 'plot-axis' : '' }));
+      const label = svg('text', { x: margin.left - 6, y: sy(y) + 4, 'text-anchor': 'end', class: 'plot-tick' });
+      label.textContent = tickLabel(y, yStep);
+      grid.append(label);
+    }
+    graph.append(grid);
+    const layer = svg('g', { 'clip-path': `url(#${clipId})` });
+    const labels = svg('g', { class: 'plot-labels' });
+    graph.append(layer, labels);
+
+    const resolve = (value, current) => (typeof value === 'function' ? value(current) : value) || [];
+    const text = (x, y, content, className = 'plot-label') => {
+      const label = svg('text', { x, y, class: className });
+      label.textContent = content;
+      labels.append(label);
+    };
+
+    function draw(current) {
+      layer.replaceChildren();
+      labels.replaceChildren();
+      for (const box of resolve(spec.boxes, current)) {
+        layer.append(svg('rect', { x: sx(Math.min(box.x, box.x + box.w)), y: sy(Math.max(box.y, box.y + box.h)), width: Math.abs(sx(box.x + box.w) - sx(box.x)), height: Math.abs(sy(box.y) - sy(box.y + box.h)), class: 'plot-box' }));
+      }
+      resolve(spec.curves, current).forEach((curve, index) => {
+        const from = curve.from ?? x0;
+        const to = curve.to ?? x1;
+        const samples = 360;
+        let path = '';
+        let pen = false;
+        for (let step = 0; step <= samples; step++) {
+          const x = from + ((to - from) * step) / samples;
+          const y = curve.f(x);
+          const visible = Number.isFinite(y) && y > y0 - 4 * (y1 - y0) && y < y1 + 4 * (y1 - y0);
+          if (!visible) { pen = false; continue; }
+          path += `${pen ? 'L' : 'M'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`;
+          pen = true;
+        }
+        layer.append(svg('path', { d: path, class: `plot-curve is-${index % 3}` }));
+        if (curve.label) {
+          const at = curve.labelAt ?? (from + (to - from) * 0.86);
+          const y = Math.min(y1, Math.max(y0, curve.f(at)));
+          text(sx(at) + 6, sy(y) - 6, curve.label, `plot-label is-curve-${index % 3}`);
+        }
+      });
+      for (const segment of resolve(spec.segments, current)) {
+        let [ax, ay] = segment.from;
+        let [bx, by] = segment.to;
+        if (segment.extend && bx !== ax) {
+          const slope = (by - ay) / (bx - ax);
+          [ax, ay, bx, by] = [x0, ay + slope * (x0 - ax), x1, ay + slope * (x1 - ax)];
+        }
+        layer.append(svg('line', { x1: sx(ax), y1: sy(ay), x2: sx(bx), y2: sy(by), class: `plot-segment${segment.dashed ? ' is-dashed' : ''}` }));
+        if (segment.label) {
+          const [lx, ly] = segment.labelAt || segment.to;
+          text(sx(lx) + 6, sy(ly) + 14, segment.label, 'plot-label is-segment');
+        }
+      }
+      for (const point of resolve(spec.points, current)) {
+        // A point with `dot: false` is a label placed at (x, y), centred there.
+        if (point.dot === false) {
+          if (point.label) {
+            text(sx(point.x), sy(point.y) + 4, point.label);
+            labels.lastChild.setAttribute('text-anchor', 'middle');
+          }
+          continue;
+        }
+        layer.append(svg('circle', { cx: sx(point.x), cy: sy(point.y), r: 4.2, class: point.open ? 'plot-point is-open' : 'plot-point' }));
+        if (point.label) text(sx(point.x) + 7, sy(point.y) - 7, point.label);
+      }
+      if (spec.readout) readout.replaceChildren(...inline(element('span'), spec.readout(current)).childNodes);
+    }
+
+    const holder = element('div', 'plot-frame');
+    holder.append(graph);
+    node.append(holder);
+    const readout = element('p', 'plot-readout');
+    if (spec.slider) {
+      const { label, values, names, start = 0 } = spec.slider;
+      const row = element('label', 'plot-slider');
+      const input = element('input');
+      Object.assign(input, { type: 'range', min: 0, max: values.length - 1, step: 1, value: start });
+      const shown = element('output', 'plot-slider-value');
+      const update = () => {
+        const index = Number(input.value);
+        shown.textContent = names ? names[index] : String(values[index]);
+        draw(values[index]);
+      };
+      input.addEventListener('input', update);
+      row.append(element('span', 'plot-slider-label', label), input, shown);
+      node.append(row);
+      if (spec.readout) node.append(readout);
+      update();
+    } else {
+      if (spec.readout) node.append(readout);
+      draw(undefined);
+    }
+    if (spec.caption) node.append(prose('p', 'figure-caption', spec.caption));
+    return node;
+  }
+
+  return { memory, trace, strip, borrows, pointerLab, bits, structLayout, cdecl, exampleMap, plot, describeDeclaration, buildModel, stateAt, icon };
 })();

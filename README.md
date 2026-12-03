@@ -11,6 +11,7 @@ Browse the [course catalog](https://courses.bitshield.dev/) for live courses and
 | [Rust / Field Manual](courses/rust-intro/README.md): Rust for programmers who know Python, PHP or TypeScript. 24 lessons on ownership, borrowing and the rest of the language, with questions and graded challenges. | compiler (Rust) | https://rust-intro.courses.bitshield.dev | [index.html](courses/rust-intro/index.html) |
 | [Gherkin / Field Manual](courses/gherkin-intro/README.md): the Gherkin language and behaviour-driven development, for engineers who know Python. 25 lessons with questions and graded challenges; behave and the reference Gherkin parser run in the browser. | compiler (Python) | https://gherkin-intro.courses.bitshield.dev | [index.html](courses/gherkin-intro/index.html) |
 | [Lean / Field Manual](courses/lean-intro/README.md): proving programs correct in Lean 4, for programmers who know Python. 16 lessons, each with a lab that Lean itself checks. | lab | https://lean-intro.courses.bitshield.dev | [index.html](courses/lean-intro/index.html) |
+| [Introduction to Algebra with Lean](courses/lean-intro-algebra/README.md) uses Lean and Mathlib to teach algebra from exact arithmetic through the quadratic formula. Its 44 lessons include 220 questions and 44 local labs. [Full syllabus](docs/lean-intro-algebra-plan.md) | lab | in development | [index.html](courses/lean-intro-algebra/index.html) |
 | [Story Atlas](courses/agile-better-stories/README.md) is an interactive field guide to 50 ideas for writing, discussing and splitting user stories. | Astro field guide | https://agile-better-stories.courses.bitshield.dev | [Local setup](courses/agile-better-stories/README.md) |
 | [User Story Mapping](courses/agile-user-story-mapping/README.md) takes a team from a one-line request to a story map, a first release and a build plan in nine lessons, with a cheat sheet and a team workshop. | Astro short course | https://agile-user-mapping-stories.courses.bitshield.dev | [Local setup](courses/agile-user-story-mapping/README.md#local-development) |
 
@@ -36,6 +37,7 @@ engine/                the shared lesson engine; each course publishes the modul
   rust/                Rust Playground client and challenge test driver (Rust compiler courses)
   python/              Pyodide in a worker, behave, and the challenge test driver (Python compiler courses)
   lab/                 Linux lab notebook (lab courses)
+  math/                typeset formulas with KaTeX, for pages that load it (lean-intro-algebra)
 public/                404 page, headers, health check and robots.txt, copied into every course
 tools/
   courses.cjs          finds courses and checks their settings agree
@@ -47,6 +49,7 @@ tools/
   build.mjs            copies courses into dist/<id>/
   cloudflare.mjs       runs Wrangler for one course: preview, dry run or deploy
   templates/           the sample lessons new-course.mjs starts from
+  lean/                lab generator, output filler and shared checks for Lean courses
 docs/                  deployment guide
 dist/<id>/             build output (not committed)
 ```
@@ -63,6 +66,7 @@ npm run check -- c-inotify             # one course
 node tools/verify.cjs c-intro --native # also build each program with the system clang under ASan and UBSan
 npm run build -- c-intro               # dist/c-intro/
 npm run preview -- c-intro             # served by Wrangler on http://localhost:8787
+npm run preview -- c-intro --ip 0.0.0.0 --port 8788  # the same, reachable from other devices on the LAN
 npm run deploy:dry-run -- c-intro      # validate the upload; publishes nothing
 npm run deploy -- c-intro              # publish (see docs/deploy-cloudflare.md)
 ```

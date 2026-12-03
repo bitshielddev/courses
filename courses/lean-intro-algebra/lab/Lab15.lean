@@ -1,0 +1,104 @@
+module
+
+public import Mathlib
+
+/-!
+# Lab 15 · Linear steps, all at once
+
+Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
+
+    lake lean Lab15.lean
+
+You are done when it prints nothing at all: no errors, and no warning about `sorry`.
+-/
+
+public section
+
+namespace Lab15
+
+/-! ## Again · from lesson 14
+
+### 1. Three reasons (warm-up)
+
+Any solution of 2x − 7 = 5 is 6. The chain is written and its reasons are not. Each is `ring`,
+`rw [h]` or `norm_num`. Do not use `linarith` in this section: these two exercises are practice
+at the chain. -/
+
+theorem only_six (x : ℝ) (h : 2 * x - 7 = 5) : x = 6 := by
+  calc x = ((2 * x - 7) + 7) / 2 := by sorry
+    _ = (5 + 7) / 2 := by sorry
+    _ = 6 := by sorry
+
+/-!
+### 2. The whole chain (core)
+
+Any solution of x/3 + 2 = 6 is 12. Write the chain: x with `x / 3 + 2` inside it, then the
+equation, then arithmetic. -/
+
+theorem only_twelve (x : ℝ) (h : x / 3 + 2 = 6) : x = 12 := by
+  sorry
+
+/-! ## Prove
+
+### 3. One line (warm-up)
+
+Any solution of 5x + 2 = 17 is 3. Every step from the equation to the answer is linear. -/
+
+theorem only_three (x : ℝ) (h : 5 * x + 2 = 17) : x = 3 := by
+  sorry
+
+/-!
+### 4. A minus sign (warm-up)
+
+Any solution of 10 − 3x = 4 is 2. -/
+
+theorem only_two (x : ℝ) (h : 10 - 3 * x = 4) : x = 2 := by
+  sorry
+
+/-! In exercises 5 to 7 the answer is yours to find. Solve the equation on paper, replace the
+`sorry` in the statement with your answer, and then replace the last `sorry` with the proof. If
+`linarith` fails, every step here is linear, so suspect your answer before you suspect the
+command.
+
+### 5. The unknown on both sides (core)
+
+5x − 3 = 2x + 9. -/
+
+theorem on_both_sides (x : ℝ) (h : 5 * x - 3 = 2 * x + 9) : x = sorry := by
+  sorry
+
+/-!
+### 6. A bracket (core)
+
+2(x + 5) = 5x − 11. -/
+
+theorem with_a_bracket (x : ℝ) (h : 2 * (x + 5) = 5 * x - 11) : x = sorry := by
+  sorry
+
+/-!
+### 7. Two fractions (core)
+
+x/2 + x/3 = 10. -/
+
+theorem two_fractions (x : ℝ) (h : x / 2 + x / 3 = 10) : x = sorry := by
+  sorry
+
+/-!
+### 8. A false claim to diagnose and repair (core)
+
+Someone solved 4(x − 1) = 2x + 6 on paper like this:
+
+    4(x − 1) = 2x + 6
+    4x − 1   = 2x + 6
+    2x       = 7
+    x        = 7/2
+
+The statement below claims their answer. First replace the `sorry` with `linarith` and read what
+Lean says. Then decide which kind of failure it is: is a step not linear, or is the claim false?
+Find the line of the working that does not follow from the line above it, solve the equation
+again, correct the answer in the statement, and prove it. -/
+
+theorem repaired (x : ℝ) (h : 4 * (x - 1) = 2 * x + 6) : x = 7 / 2 := by
+  sorry
+
+end Lab15

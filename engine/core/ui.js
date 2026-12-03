@@ -33,8 +33,35 @@ window.CUI = (() => {
     return node;
   }
 
-  // Inline markup: `code` and **strong**. Everything else is literal text.
+  // Inline markup: `code` and **strong**, and $formulas$ on a page that loads engine/math/.
+  // Everything else is literal text.
   function inline(node, text) {
+    // Text that may hold formulas, appended to `target`.
+    // Punctuation right after a formula stays on the formula's line.
+    const formulas = (target, part) => {
+      if (!window.CMath) {
+        target.append(document.createTextNode(part));
+        return;
+      }
+      const pieces = window.CMath.split(part);
+      pieces.forEach((piece, index) => {
+        if (piece.math === undefined) {
+          if (piece.text) target.append(document.createTextNode(piece.text));
+          return;
+        }
+        const formula = window.CMath.render(piece.math);
+        const next = pieces[index + 1];
+        const stuck = next?.math === undefined && next?.text.match(/^[,.;:!?)\]’”]+/);
+        if (!stuck) {
+          target.append(formula);
+          return;
+        }
+        const keep = element('span', 'math-nowrap');
+        keep.append(formula, document.createTextNode(stuck[0]));
+        target.append(keep);
+        next.text = next.text.slice(stuck[0].length);
+      });
+    };
     String(text).split(/`([^`]+)`/).forEach((part, index) => {
       if (!part) return;
       if (index % 2) {
@@ -42,7 +69,14 @@ window.CUI = (() => {
         return;
       }
       part.split(/\*\*([^*]+)\*\*/).forEach((piece, position) => {
-        if (piece) node.append(position % 2 ? element('strong', '', piece) : document.createTextNode(piece));
+        if (!piece) return;
+        if (position % 2) {
+          const strong = element('strong');
+          formulas(strong, piece);
+          node.append(strong);
+        } else {
+          formulas(node, piece);
+        }
       });
     });
     return node;

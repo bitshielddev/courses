@@ -2,7 +2,7 @@
 
 What `engine/core/app.js` renders and `tools/verify.cjs` checks. Almost every field here is used by an existing lesson. To see one in context, search for it, for example `grep -n "track: true" courses/c-intro/lessons/*.js`.
 
-Contents: [Lesson files](#lesson-files) · [Lesson](#lesson) · [Blocks](#blocks) · [Page settings](#page-settings) · [Figures](#figures) · [Questions](#questions) · [Challenges (compiler mode)](#challenges-compiler-mode) · [Labs (lab mode)](#labs-lab-mode) · [The browser compiler](#the-browser-compiler) · [Rust courses](#rust-courses) · [What the verifier enforces](#what-the-verifier-enforces)
+Contents: [Lesson files](#lesson-files) · [Lesson](#lesson) · [Blocks](#blocks) · [Page settings](#page-settings) · [Typeset mathematics](#typeset-mathematics) · [Figures](#figures) · [Questions](#questions) · [Challenges (compiler mode)](#challenges-compiler-mode) · [Labs (lab mode)](#labs-lab-mode) · [The browser compiler](#the-browser-compiler) · [Rust courses](#rust-courses) · [What the verifier enforces](#what-the-verifier-enforces)
 
 ## Lesson files
 
@@ -65,7 +65,8 @@ A lesson is complete when every question is answered correctly and every non-str
 | `{ native: … }` | Callout "On your machine". |
 | `{ details: 'Summary', body: [...] }` | A collapsed section. |
 | `{ link: 'url', label: 'Text', download: 'name.c' }` | A link paragraph. `download` is optional and sets the saved file name. The verifier checks that relative links resolve, both on disk and when served. |
-| `{ trace }`, `{ memory }`, `{ strip }`, `{ widget }` | Figures, described in the next section. |
+| `{ math: '…', theorem?, caption? }` | **Pages that load `engine/math/` only.** A displayed formula, typeset by KaTeX. `theorem` names the Lean statement of the same fact and is shown under it. See [Typeset mathematics](#typeset-mathematics). |
+| `{ trace }`, `{ memory }`, `{ strip }`, `{ widget }` | Figures, described under [Figures](#figures). |
 
 A callout's value is a string or an array of blocks, and it takes an optional `title` that replaces the default label. Use `tip: ['Text', { shell: '…', name: '…' }]` to put a command inside a callout.
 
@@ -79,6 +80,24 @@ A course whose subject is not C on Linux sets these on its page's `<body>`, besi
 | `data-lab-title` | The name of a lab course's third tab, and of the button that opens it. | `Linux lab` |
 | `data-compare-label` | The heading of every `compare` callout. | `Coming from Python, PHP or TypeScript` |
 | `data-finished-label` | The note shown when every lesson is complete. | `Project complete` in a lab course, `Course complete` otherwise |
+
+## Typeset mathematics
+
+A page that loads `engine/math/` can show formulas. Put these lines in its `<head>`, the stylesheets after `engine/core/styles.css` and the scripts after the lesson files and before `engine/core/ui.js`. `courses/lean-intro-algebra/index.html` is the example.
+
+```html
+<link rel="stylesheet" href="../../engine/math/katex.min.css">
+<link rel="stylesheet" href="../../engine/math/math.css">
+<script defer src="../../engine/math/katex.min.js"></script>
+<script defer src="../../engine/math/math.js"></script>
+```
+
+- **Inline formulas** go in prose between dollar signs: `'The slope of $x^2$ at $x$ is $2x$.'` They work wherever prose does, including inside `**bold**`, but not in a lesson's `title` or `summary` or a note's `placeholder`, which are plain text. Write `\$` for a dollar sign that is not a formula. On a page without `engine/math/`, a dollar sign is just a dollar sign.
+- **Displayed formulas** are blocks: `{ math: tex\`\frac{a}{b}\` }`, with `const tex = String.raw;` so backslashes stay as written. In an ordinary string, double each backslash (`'$\\tfrac{1}{2}$'`).
+- Formulas are LaTeX as KaTeX 0.19.1 reads it. Use ASCII inside them: `-` and `\times`, not `−` and `×`, and `x^2`, not `x²`. KaTeX's strict mode rejects Unicode text in a formula.
+- The verifier typesets every inline and displayed formula with the page's own settings and fails on any that KaTeX rejects, on an unbalanced `$`, and on a formula in a plain-text field. A formula drawn at run time (a figure's `readout`) is checked in the browser instead: a formula KaTeX rejects on any tab fails the walk-through.
+
+KaTeX and its woff2 fonts are bundled in `engine/math/` (MIT, see its `LICENSE`), so the page still opens from disk and asks no other site for anything.
 
 ## Figures
 
@@ -101,6 +120,7 @@ Values can be a number or string shown as written (`7`, `"'B'"`, `0.5`), `'&id'`
 - **`{ trace: { title, code, vars, steps } }`** steps through numbered code. Each step is `{ line: 3 | [3, 4], say: 'prose', set?: {...}, show?: [ids], dead?: [ids], hide?: [ids or 'frame:<name>'] }`. `show` reveals an object that has no value yet, and `dead` marks storage as freed, so pointers to it are drawn as dangling. `hide` removes objects; `'frame:add_bonus'` removes a returned frame. A pointer to a hidden object is drawn as dangling.
 - **`{ strip: { title, cells, caption, start?, ghost?, address?: { base, step }, marks?: [{ at, span?, label }], dim?: [i], accent?: [i], kicker? } }`** draws adjacent elements, such as an array or a string, from left to right. Each cell always shows an index underneath, counting up from `start` (default 0). The numbering can't be hidden or reversed, so a strip suits arrays better than binary digits; use the `bits` widget or a `table` for those. `null` in `cells` shows as `?`. `ghost` adds an "end" slot after the last cell. `address` prints `base + step × i` under each cell. `marks` labels a span of cells above the row, `dim` greys the listed cells and `accent` highlights them. `kicker` replaces the small "Layout" label.
 - **`{ widget: 'exampleMap', title, story, rules: [{ text, step?, examples: [{ text, step? }] }], questions?: [{ text, step? }], stages?: ['…'], caption? }`** draws an example map: the story on a yellow card, a blue card per rule with its green examples under it, and red questions. With `stages`, one caption per stage, the map builds up with Back and Next, and each card appears at the stage numbered by its `step` (0 is the first). The field is `stages`, not `steps`, because a block with `steps` is a numbered list.
+- **`{ widget: 'plot', title, x: [min, max], y: [min, max], curves, points?, segments?, boxes?, slider?, readout?, caption?, xStep?, yStep?, height? }`** draws graphs of functions on a grid, as SVG that scales to the column. `curves` is `[{ f: x => …, label?, labelAt?, from?, to? }]`, sampled across the range; values that are not finite break the line. `points` is `[{ x, y, label?, dot?, open? }]` (`dot: false` places the label alone, centred on the point, and `open: true` draws a hollow endpoint), `segments` is `[{ from: [x, y], to: [x, y], label?, extend?, dashed? }]` (`extend` draws the whole line through both points), and `boxes` is `[{ x, y, w, h }]` with `y` the bottom edge, for areas and rectangles under a curve. `slider: { label, values: [...], names?: [...], start? }` adds one slider; then `curves`, `points`, `segments` and `boxes` may each be a function of the slider's value, and `readout(value)` returns a line of prose shown under the graph (with `$formulas$` when the page loads `engine/math/`). Labels inside the graph are plain text. A number a figure shows as a fact should be one the lesson's checked sources print; `courses/lean-intro-algebra/lessons/07-expressions.js` keeps such values in a table next to the figure.
 - **`{ widget: 'bits' | 'pointerLab' | 'structLayout' | 'cdecl' }`** inserts a self-contained interactive figure written for `c-intro`: bit patterns, pointer arithmetic, struct padding and a declaration reader. A new widget goes in `engine/core/widgets.js`, and the whole block object is passed to it.
 
 ## Questions
