@@ -1,6 +1,12 @@
 {
   "title": "Gherkin and behaviour-driven development",
   "summary": "An interactive course on the Gherkin language and behaviour-driven development for engineers who know Python. Write feature files, bind them to Python with behave, and run everything in your browser.",
+  "seo": {
+    "title": "Gherkin and BDD Course with Python and behave | Bitshield",
+    "description": "Write Given-When-Then scenarios, connect Gherkin steps to Python and run tests with behave in your browser. Practise BDD in 25 interactive lessons.",
+    "heading": "Learn Gherkin and behaviour-driven development in Python",
+    "overview": "Turn the booking rules for a repair café into examples your team can discuss. Write those examples as Gherkin feature files, implement the steps in Python and run them with behave in your browser. If you already use pytest, see how the same scenarios work in pytest-bdd."
+  },
   "publish": [
     "index.html",
     "lessons"

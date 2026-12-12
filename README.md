@@ -26,7 +26,7 @@ A course using the shared lesson engine is in one of two **modes**, set by `data
 courses/<id>/          one folder per course; <id> is also its Worker name and subdomain
   index.html           the page: loads its lessons, then the engine from ../../engine/
   lessons/NN-*.js      one script per part, each pushing lessons onto window.C_LESSONS
-  course.json          title, summary and the files the build publishes
+  course.json          title, summary, search metadata and the files the build publishes
   wrangler.jsonc       the Worker and its custom domain
   checks.cjs           optional browser checks that only this course needs
   README.md            notes and deployment history (not published)
@@ -46,7 +46,7 @@ tools/
   rust-local.cjs       stands in for the Rust Playground during checks, using the local rustc
   python-bundle.mjs    packs Pyodide and pinned wheels into engine/python/pyodide/, and fm.py into fm.js
   python-projects.mjs  packs a Python course's projects/ into its lessons/00-projects.js
-  build.mjs            copies courses into dist/<id>/
+  build.mjs            publishes lesson pages and assets into dist/<id>/
   cloudflare.mjs       runs Wrangler for one course: preview, dry run or deploy
   templates/           the sample lessons new-course.mjs starts from
   lean/                lab generator, output filler and shared checks for Lean courses
@@ -79,6 +79,12 @@ npm run check -- c-sockets
 ```
 
 This creates `courses/c-sockets/` with one sample lesson that already passes the checks. Replace that lesson with real ones. Claude Code has a project skill for the whole process, from planning the lessons to the first deploy: [.claude/skills/create-course](.claude/skills/create-course/SKILL.md).
+
+## Search and analytics
+
+[Open the nine GA4 reports and sitemaps](docs/search-and-analytics.md). The shared engine publishes a readable HTML page per lesson and supports previous bookmarks. Google Analytics loads on the production domains after a visitor opts in.
+
+Run `node tools/check-sites.mjs` after building the courses and the three Astro sites. Add `--live` to verify the public sites after a release.
 
 ## Deploying
 

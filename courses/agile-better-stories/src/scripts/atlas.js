@@ -1,4 +1,4 @@
-import { topics } from '../data/topics.js';
+import { topics, topicHref } from '../data/topics.js';
 
 const byId = id => document.getElementById(id);
 const ideas = JSON.parse(byId('ideas').textContent);
@@ -114,7 +114,7 @@ function decorativeSpan(className, text = '') {
 function relatedLink(id) {
   const other = ideaById.get(id);
   const link = document.createElement('a');
-  link.href = '#idea-' + other.id;
+  link.href = topicHref(other.topic) + '#idea-' + other.id;
   link.dataset.topic = other.topic;
   link.append(other.title, decorativeSpan('related-arrow', '↗'));
   return link;
@@ -155,6 +155,7 @@ function renderRoute() {
   byId('example').textContent = idea.example;
   byId('prompt').textContent = idea.prompt;
   byId('related').replaceChildren(...idea.related.map(relatedLink));
+  byId('guide-link').href = topicHref(idea.topic) + '#idea-' + idea.id;
   byId('copy').textContent = 'Copy link to this idea';
   byId('copy-status').textContent = '';
   byId('copy-fallback').hidden = true;
@@ -166,7 +167,9 @@ function renderRoute() {
 
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const link = event.target.closest('a[href^="#idea-"]');
+  // Keep the dialog on ordinary clicks. New tabs and no-JS visits follow
+  // the link to the example in the complete, print-friendly topic guide.
+  const link = event.target.closest('a.idea-card, #related a');
   if (!link) return;
   event.preventDefault();
   openIdea(ideaById.get(Number(link.hash.slice('#idea-'.length))), link);

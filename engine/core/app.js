@@ -39,8 +39,19 @@
   };
 
   const byId = id => document.getElementById(id);
+  // The static build supplies links and metadata. Files opened from disk
+  // retain the original fragment-only navigation.
+  const course = JSON.parse(byId('course-info')?.textContent || 'null');
   const pad = number => String(number).padStart(2, '0');
 
+  const chapterButtons = [...byId('chapter-list').querySelectorAll('.chapter-item')];
+  // A failed or stale lesson script must not bind a different lesson to a
+  // published link or save over progress. Leave the static reading in place.
+  if (course && (typeof coursePage !== 'function' || chapterButtons.length !== lessons.length ||
+      lessons.some((lesson, i) => chapterButtons[i].pathname !== coursePage(course, lesson, i).path))) {
+    byId('lesson-tabs').textContent = 'Reload to try the interactive exercises again.';
+    return;
+  }
   if (!lessons.length) {
     byId('lesson-summary').textContent = 'The lesson files could not be loaded. Keep the tutorial files together and reopen index.html.';
     return;
@@ -60,7 +71,6 @@
   const selectedChallenge = new Map();
   const listeners = new Set();
   const cleanups = [];
-  const chapterButtons = [];
   const tabButtons = [];
   const sidebar = byId('sidebar');
   const menuToggle = document.querySelector('.mobile-menu-toggle');
@@ -140,6 +150,16 @@
   /* ---------- Contents and progress ---------- */
 
   function renderContents() {
+    if (course) {
+      chapterButtons.forEach((chapter, index) => {
+        chapter.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          navigate(index);
+        });
+      });
+      return;
+    }
     let category = '';
     for (const [index, lesson] of lessons.entries()) {
       if (lesson.category !== category) {
@@ -242,37 +262,62 @@
 
   /* ---------- Navigation ---------- */
 
-  function readHash() {
+  function readRoute() {
     const [id, tab] = window.location.hash.slice(1).split('/');
-    return { index: lessons.findIndex(lesson => lesson.id === id), tab: tabs.some(item => item.id === tab) ? tab : 'learn' };
+    // Existing bookmarks (#lesson-id/quiz) take precedence over the path.
+    let index = lessons.findIndex(lesson => lesson.id === id);
+    if (course && index < 0) index = chapterButtons.findIndex(link => link.pathname === location.pathname);
+    return { index, tab: tabs.some(item => item.id === tab) ? tab : 'learn' };
   }
 
-  function writeHash(push) {
+  function writeRoute(push) {
     const hash = `#${lessons[currentIndex].id}${currentTab === 'learn' ? '' : `/${currentTab}`}`;
-    if (window.location.hash === hash) return;
+    const url = new URL(location.href);
+    if (course) url.pathname = chapterButtons[currentIndex].pathname;
+    url.hash = course && currentTab === 'learn' ? '' : hash;
+    if (url.href === location.href) return;
     try {
-      if (push) window.history.pushState(null, '', hash);
-      else window.history.replaceState(null, '', hash);
+      if (push) window.history.pushState(null, '', url);
+      else window.history.replaceState(null, '', url);
     } catch {
       window.location.hash = hash;
     }
   }
 
-  function navigate(index, { tab = 'learn', updateHash = true, focus = true } = {}) {
+  function updatePage(lesson, index) {
+    if (!course) {
+      document.title = `${lesson.title} · ${siteName}`;
+      return;
+    }
+    const page = coursePage(course, lesson, index);
+    document.title = page.title;
+    document.querySelector('link[rel="canonical"]').href = page.url;
+    document.querySelector('meta[name="description"]').content = page.description;
+    for (const field of ['title', 'description', 'url']) {
+      document.querySelector(`meta[property="og:${field}"]`).content = page[field];
+    }
+    byId('page-schema').textContent = JSON.stringify(page.schema);
+    byId('course-heading').textContent = index === 0 ? course.heading : '';
+    byId('course-intro').textContent = index === 0 ? course.overview : '';
+    byId('course-intro').hidden = index !== 0;
+    window.dispatchEvent(new Event('lessonchange'));
+  }
+
+  function navigate(index, { tab = 'learn', push = true, focus = true } = {}) {
     const lesson = lessons[index];
     if (!lesson) return;
     currentIndex = index;
     currentTab = tab;
     save.last = { lesson: lesson.id };
     persist();
-    if (updateHash) writeHash(true);
+    if (push || course) writeRoute(push);
     openMenu(false);
 
     byId('lesson-category').textContent = lesson.category;
     byId('lesson-kicker').textContent = `Lesson ${pad(index + 1)}`;
     byId('lesson-title').textContent = lesson.title;
     byId('lesson-summary').textContent = lesson.summary;
-    document.title = `${lesson.title} · ${siteName}`;
+    updatePage(lesson, index);
     const duration = element('span', 'lesson-duration');
     duration.append(icon('clock'), element('span', '', `${lesson.minutes} min`));
     byId('lesson-meta').replaceChildren(duration, ...lesson.topics.map(topic => element('span', 'topic-tag', topic)));
@@ -292,7 +337,7 @@
   function selectTab(id, focus = false) {
     if (currentTab !== id) {
       currentTab = id;
-      writeHash(false);
+      writeRoute(false);
       renderTab();
     }
     if (focus) {
@@ -311,6 +356,7 @@
       tab.tabIndex = selected ? 0 : -1;
     }
     const stage = byId('lesson-stage');
+    stage.setAttribute('role', 'tabpanel');
     stage.setAttribute('aria-labelledby', `tab-${currentTab}`);
     stage.className = `lesson-layout is-${currentTab}`;
     stage.replaceChildren();
@@ -551,7 +597,7 @@
     }
     if (item.link) {
       const link = element('a', 'resource-link', item.label);
-      link.href = item.link;
+      link.href = course ? new URL(item.link, location.origin + '/') : item.link;
       if (item.download) link.download = item.download;
       const paragraph = element('p', 'section-body');
       paragraph.append(link);
@@ -1163,12 +1209,13 @@
       menuToggle.focus();
     }
   });
-  const followHash = () => {
-    const { index, tab } = readHash();
-    if (index >= 0 && (index !== currentIndex || tab !== currentTab)) navigate(index, { tab, updateHash: false, focus: index !== currentIndex });
+  const followRoute = () => {
+    if (location.hash === '#lesson-title') return;
+    const { index, tab } = readRoute();
+    if (index >= 0 && (index !== currentIndex || tab !== currentTab)) navigate(index, { tab, push: false, focus: index !== currentIndex });
   };
-  window.addEventListener('hashchange', followHash);
-  window.addEventListener('popstate', followHash);
+  window.addEventListener('hashchange', followRoute);
+  window.addEventListener('popstate', followRoute);
   document.querySelector('.brand').addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -1177,8 +1224,9 @@
 
   renderContents();
   buildTabs();
-  const initial = readHash();
-  navigate(initial.index >= 0 ? initial.index : currentIndex, { tab: initial.index >= 0 ? initial.tab : 'learn', updateHash: false, focus: false });
+  const initial = readRoute();
+  const resume = initial.index < 0 || (course && location.pathname === '/' && !location.hash);
+  navigate(resume ? currentIndex : initial.index, { tab: initial.tab, push: false, focus: false });
 
   // Load the compiler in the background so the first Run responds quickly.
   if (window.CCompiler) {

@@ -9,6 +9,6 @@ npm ci
 npm run dev
 ```
 
-Edit the entries in [src/data/ideas.json](src/data/ideas.json). Keep each idea's numeric ID stable so shared links such as `/#idea-31` continue to work. Astro prerenders the index and bundles the client-side interactions for an assets-only Cloudflare Worker.
+Edit the entries in [src/data/ideas.json](src/data/ideas.json) and the guide introductions in [src/data/topics.js](src/data/topics.js). Astro builds the index, one full guide per topic and the sitemap from this data. Keep numeric IDs and topic keys stable so both dialog links such as `/#idea-31` and direct links such as `/splitting-user-stories/#idea-31` keep working. Opening an idea in another tab or browsing without JavaScript takes readers straight to the example in its guide.
 
 See [Cloudflare deployment](docs/deploy-cloudflare.md) for production commands and the live URL.

@@ -29,7 +29,7 @@ a { color: inherit; }
 .brand { gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.055em; text-decoration: none; white-space: nowrap; }
 .brand-slash { margin-inline: 7px; font-weight: 400; color: #899184; }
 .brand-section { font-size: .85em; font-weight: 500; letter-spacing: -.04em; }
-nav { gap: clamp(18px, 3vw, 42px); }
+nav { flex-wrap: wrap; gap: clamp(18px, 3vw, 42px); }
 nav a, .footer a { font-size: 14px; font-weight: 600; text-decoration: none; }
 nav a, .footer a, .brand { padding-block: 8px; }
 nav a:hover, .footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -53,6 +53,7 @@ nav a:hover, .footer a:hover { text-decoration: underline; text-underline-offset
 .eyebrow > span { width: 24px; height: 3px; background: var(--orange); }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; }
 h1 { margin-block: 14px 17px; font-size: clamp(68px, 7.6vw, 112px); letter-spacing: -.035em; line-height: .91; }
+.hero h1 { font-size: clamp(50px, 7.45vw, 101px); }
 .period { color: var(--orange); }
 .intro { max-width: 39ch; color: var(--muted); font-size: clamp(16px, 1.35vw, 20px); line-height: 1.5; }
 .button {
@@ -100,7 +101,7 @@ h1 { margin-block: 14px 17px; font-size: clamp(68px, 7.6vw, 112px); letter-spaci
 .course a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .course:focus-within { outline: 3px solid #97602d; outline-offset: 4px; }
 .course a:focus-visible { outline: none; }
-.course-description, .upcoming-course p { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.course-description, .note p { color: var(--muted); font-size: 15px; line-height: 1.5; }
 .open-course {
   display: inline-flex;
   align-items: center;
@@ -187,10 +188,12 @@ h1 { margin-block: 14px 17px; font-size: clamp(68px, 7.6vw, 112px); letter-spaci
 .contours i:nth-child(3) { --inset: 26%; }
 .contours i:nth-child(4) { --inset: 39%; }
 
-.upcoming { padding-top: clamp(38px, 4vw, 60px); }
-.upcoming-course { padding: 1px 0 3px 17px; border-left: 3px solid #b0b5a6; }
-.upcoming-course h3 { margin-bottom: 6px; font-size: 28px; line-height: 1.12; letter-spacing: -.015em; }
-.upcoming-course p { max-width: 49ch; }
+.more { padding-top: clamp(38px, 4vw, 60px); }
+.paths { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.note { padding: 1px 0 3px 17px; border-left: 3px solid #b0b5a6; }
+.note h3 { margin-bottom: 6px; font-size: 28px; line-height: 1.12; letter-spacing: -.015em; }
+.note p { max-width: 49ch; }
+.note a { color: var(--forest); font-weight: 650; text-underline-offset: 3px; }
 .footer { margin-top: clamp(40px, 5vw, 72px); padding-block: 22px; border-top: 1px solid var(--rule); justify-content: space-between; gap: 20px; color: var(--muted); }
 .footer-brand { gap: 8px; font-size: 13px; font-weight: 650; }
 .footer a { font-size: 13px; }
@@ -213,7 +216,7 @@ h1 { margin-block: 14px 17px; font-size: clamp(68px, 7.6vw, 112px); letter-spaci
   .course h3 { font-size: 32px; }
   .cover-mark { font-size: 46px; }
   .cover:is(.ochre, .navy, .parchment, .plum) .cover-mark { font-size: 39px; }
-  .upcoming .course-grid { gap: 22px; }
+  .more .course-grid { gap: 22px; }
 }
 @media (max-width: 680px) {
   .masthead-inner { min-height: 60px; }
@@ -225,6 +228,7 @@ h1 { margin-block: 14px 17px; font-size: clamp(68px, 7.6vw, 112px); letter-spaci
   .hero { grid-template-columns: 1fr; padding-block: 34px; gap: 26px; }
   .hero-copy { padding: 0; }
   h1 { font-size: clamp(64px, 13.5vw, 87px); }
+  .hero h1 { font-size: clamp(48px, 16vw, 87px); }
   .intro { max-width: 42ch; }
   .button { margin-top: 18px; }
   .hero-photo img { aspect-ratio: 2.12; object-position: 50% 23%; }

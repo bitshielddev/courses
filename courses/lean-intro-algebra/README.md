@@ -111,3 +111,4 @@ For LAN review, open the host computer’s LAN address on port 8788. Wrangler se
 | --- | --- | --- |
 | 2026-12-03 | `c4fb7abd-2868-480b-ad84-0cc221e1024a` | First release of all eight parts, with 44 lessons, 220 questions and 294 lab exercises. |
 | 2026-12-03 | `3530246f-d61a-4b61-876f-0f2f0b751846` | Included the SIL Open Font License alongside the bundled KaTeX fonts. |
+| 2026-12-12 | `a2494808-a43d-4ecb-826d-898e5532ef83` | Published 44 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

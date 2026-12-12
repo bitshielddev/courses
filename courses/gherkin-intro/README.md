@@ -2,7 +2,7 @@
 
 An interactive course on the Gherkin language and behaviour-driven development for engineers who know Python. Write feature files, bind them to Python with behave, and run everything in your browser.
 
-- Mode: **compiler**, with `data-language="python"`: Python 3.14 (Pyodide 314) runs in the page with behave 1.3.3 and the reference Gherkin parser (`gherkin-official` 43); pytest 9 and pytest-bdd 9 load when a lesson needs them. Nothing leaves the browser.
+- Mode: **compiler**, with `data-language="python"`: Python 3.14 (Pyodide 314) runs in the page with behave 1.3.3 and the reference Gherkin parser (`gherkin-official` 43); pytest 9 and pytest-bdd 9 load when a lesson needs them. The course runs the learner’s feature files and Python code locally.
 - Live: https://gherkin-intro.courses.bitshield.dev/ (checking copy: https://gherkin-intro.nixprivacy.workers.dev)
 - Local: open [index.html](index.html) straight from this folder. It works from disk.
 - Saved progress: `localStorage["gherkin-intro-v1"]`. Never change this key after the first deploy.
@@ -80,3 +80,4 @@ npm run deploy -- gherkin-intro
 | Date | Version ID | Notes |
 | --- | --- | --- |
 | 2026-12-01 | `894b3fc8-ce60-48dd-8b32-57369f1f17b9` | First deploy: 25 lessons. Full suite (484 programs) passed live, on the course address and on the `workers.dev` copy. |
+| 2026-12-12 | `8933c1c1-ec35-4349-ae6a-bb30dd92caf1` | Published 25 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

@@ -1,6 +1,8 @@
 ---
+import Analytics from '../../../../shared/Analytics.astro';
 import '../styles/course.css';
 import licence from '../assets/fonts/OFL.txt?url';
+import { lessons, lessonHref, totalMinutes } from '../data/lessons';
 
 interface Props {
   title: string;
@@ -10,6 +12,38 @@ interface Props {
 }
 const { title, description, section, missing = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const course = {
+  '@type': 'Course',
+  '@id': new URL('/#course', Astro.site),
+  name: 'User Story Mapping',
+  url: Astro.site,
+};
+const resource = section ? {
+  '@type': 'LearningResource',
+  name: title,
+  url: canonical,
+  learningResourceType: { lessons: 'Lesson', workshop: 'Workshop', cheat: 'Cheat sheet' }[section],
+  isPartOf: course,
+} : {
+  ...course,
+  provider: { '@type': 'Organization', name: 'Bitshield', url: 'https://courses.bitshield.dev/' },
+  timeRequired: `PT${totalMinutes}M`,
+  hasPart: lessons.map((lesson, index) => ({
+    '@type': 'LearningResource',
+    name: lesson.title,
+    position: index + 1,
+    url: new URL(lessonHref(lesson.slug), Astro.site),
+    timeRequired: `PT${lesson.minutes}M`,
+  })),
+};
+const structuredData = {
+  '@context': 'https://schema.org',
+  ...resource,
+  description,
+  inLanguage: 'en-GB',
+  isAccessibleForFree: true,
+  image: new URL('/story-mapping.png', Astro.site),
+};
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -17,7 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f5ec" />
-    <title>{title} · Bitshield Courses</title>
+    <title>{section === 'lessons' ? title : `${title} · Bitshield Courses`}</title>
     <meta name="description" content={description} />
     {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
@@ -30,7 +64,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="User Story Mapping field manual, showing a story map of a repair café visit with a first release marked across it." />
     <meta name="twitter:card" content="summary_large_image" />
+    {!missing && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />}
     <link rel="icon" href="/terminal.svg" type="image/svg+xml" />
+    {!missing && <Analytics />}
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>

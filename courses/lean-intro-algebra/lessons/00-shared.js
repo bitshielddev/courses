@@ -19,7 +19,7 @@ window.ALGEBRA = (() => {
     const file = `Lab${number}.lean`;
     const link = `lab/${file}`;
     // Use the same copy as the download link, including in a LAN preview or on disk.
-    const url = new URL(link, window.location.href).href.replaceAll("'", '%27');
+    const url = new URL(window.location.href.startsWith('file:') ? link : '/' + link, window.location.href).href.replaceAll("'", '%27');
     return [
       { link, label: `Download ${file}`, download: file },
       { shell: `curl -fLO '${url}'`, name: 'Terminal · or fetch it from inside the maths_workbook folder' },

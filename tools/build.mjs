@@ -12,6 +12,7 @@
 import { cpSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import courses from './courses.cjs';
+import { publishPages } from './course-pages.mjs';
 
 const all = courses.loadAll();
 const wanted = process.argv.slice(2);
@@ -39,10 +40,7 @@ for (const course of all.filter(item => !wanted.length || wanted.includes(item.i
   for (const module of course.engine) {
     cpSync(path.join(courses.engineDir, module), path.join(dist, 'engine', module), { recursive: true });
   }
-  const html = course.html
-    .replaceAll('"../../engine/', '"engine/')
-    .replace(/href="[^"]*" data-published-href="([^"]+)"/g, 'href="$1"');
-  writeFileSync(path.join(dist, 'index.html'), html);
+  publishPages(course, dist);
 
   let files = 0;
   let bytes = 0;

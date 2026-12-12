@@ -3,13 +3,13 @@ import CourseLayout from '../layouts/CourseLayout.astro';
 import StoryMap from '../components/StoryMap.astro';
 import { lessons, parts, steps, totalMinutes, lessonHref } from '../data/lessons';
 ---
-<CourseLayout title="User Story Mapping" description="Learn user story mapping in nine short lessons. Follow one repair café visit from a one-line request to a story map, a first release and a build plan.">
+<CourseLayout title="User Story Mapping Course and Example" description="Build a user story map in nine interactive lessons. Plan a repair café’s first release, then use the printable cheat sheet and workshop with your team.">
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="course-title">
       <div class="hero-copy">
         <p class="kicker"><span class="note-mark" aria-hidden="true"></span> Agile field manual</p>
         <h1 id="course-title">User story <em>mapping.</em></h1>
-        <p class="lede">The main ideas of Jeff Patton’s book in nine short lessons. You follow one team as it turns a one-line request into a story map, a first release and a build plan.</p>
+        <p class="lede">Learn Jeff Patton’s user story mapping method in nine short lessons. Turn a repair café’s request for a booking calendar into a story map, a first release and a build plan.</p>
         <div class="hero-actions">
           <a class="primary" href={lessonHref(lessons[0].slug)} data-start><span>Start the course</span><span aria-hidden="true">→</span></a>
           <span class="duration"><span class="clock" aria-hidden="true"></span> About {totalMinutes} min</span>
@@ -20,12 +20,12 @@ import { lessons, parts, steps, totalMinutes, lessonHref } from '../data/lessons
 
     <section class="premise" aria-labelledby="premise-title">
       <div>
-        <p class="kicker short-rule">The example</p>
-        <h2 id="premise-title">One request, followed all the way</h2>
+        <p class="kicker short-rule">The repair café example</p>
+        <h2 id="premise-title">How does a user story map work?</h2>
       </div>
       <div class="premise-copy">
         <p>A volunteer-run repair café has a problem. Visitors carry broken lamps and toasters across town, queue, and find that nobody on duty can fix them. The coordinator asks your team for a booking calendar.</p>
-        <p>Every lesson works on that one request and the same story map, which is shown above. You watch the map gain a backbone and a body, then cut it into releases.</p>
+        <p>A user story map lays out a person’s tasks from left to right. Different ways to do each task sit underneath it. On the café map, a visitor can choose a time by phone or online. Which option belongs in the <a href={lessonHref('slice-a-release')}>first release</a>?</p>
       </div>
       <ol class="step-list" aria-label="The six steps of story mapping">
         {steps.map((step, index) => <li><span class="lesson-num">{index + 1}</span><span><strong>{step.long}.</strong> {step.gist}</span></li>)}
@@ -35,7 +35,7 @@ import { lessons, parts, steps, totalMinutes, lessonHref } from '../data/lessons
     <section class="syllabus" id="lessons" aria-labelledby="lesson-list">
       <div class="syllabus-intro">
         <p class="kicker short-rule">Course outline</p>
-        <h2 id="lesson-list">The lessons</h2>
+        <h2 id="lesson-list">Build a story map in six steps</h2>
         <p>Each lesson takes four to seven minutes. It explains one idea, shows it on the café’s map, and gives you an exercise and a check question.</p>
         <p class="progress-text" data-progress hidden></p>
       </div>

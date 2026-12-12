@@ -32,8 +32,8 @@ An interactive Rust course for programmers who know Python, PHP or TypeScript an
 
 ## How code runs
 
-- **In the page**, Run and the challenge tests send the code in the editor to the Rust Playground (`https://play.rust-lang.org`), and the page says so in lesson 1 and beside every challenge editor. No other request leaves the page.
-- **In the checks**, nothing is sent anywhere. `tools/verify.cjs` starts `tools/rust-local.cjs`, which answers in the Playground's format using the `rustc` on this machine. The lessons were last checked with **rustc 1.99.0** (2026-09-28).
+- **In the page**, Run and the challenge tests send the code in the editor to the Rust Playground (`https://play.rust-lang.org`), and the page says so in lesson 1 and beside every challenge editor.
+- **In the default checks**, the code runs locally. `tools/verify.cjs` starts `tools/rust-local.cjs`, which answers in the Playground's format using the `rustc` on this machine. The lessons were last checked with **rustc 1.99.0** (2026-09-28).
 - On 2026-11-23 `--live` passed against the real Playground (one cell and one solution from each lesson, plus `checks.cjs`), which was running rustc 1.100.0. It passed from the local files before the deploy and from the live site after it.
 - The Playground's stable compiler is usually newer than the local one. The checks match error codes, not wording, so recorded output can differ slightly from what a learner sees live. Update the local toolchain and run `--record` before a deploy when that matters.
 
@@ -55,3 +55,4 @@ npm run deploy -- rust-intro
 | Date | Version ID | Notes |
 | --- | --- | --- |
 | 2026-11-23 | `ddb67f51-cfb8-41a2-83e0-c0ec5ca6dff0` | First deploy: 24 lessons. Full suite passed live, and `--live` passed from the live site against the real Playground. The first attempt uploaded version `7b68fcfa-5f8d-4d13-a265-1fe34011e784` and stopped before attaching the domain (see [the deploy guide](../../docs/deploy-cloudflare.md#2-deploy)); a second run finished it with the same files. |
+| 2026-12-12 | `be835ff7-c971-48ac-acf1-d7c9bfb1f558` | Published 24 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

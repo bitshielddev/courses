@@ -34,3 +34,4 @@ npm run deploy -- c-intro
 | 2026-11-18 | `39c7d7d7-fc45-48c8-a2fd-65aa9c8f627f` | Predict questions: note that the final `\n` needs no typing, leading spaces now count, spacing mistakes shown with dots. |
 | 2026-11-18 | `15aafe41-4adb-4886-a700-8c36596acb77` | Linked the first systems project from the foundation course sidebar. |
 | 2026-11-23 | `08abb819-dd28-43fc-b68b-11f221e0c159` | Linked the Rust course from the sidebar. Carries the shared engine changes made for the Rust and Lean courses. Full suite passed live. |
+| 2026-12-12 | `99f00717-56bd-46cd-8c81-762bdb81e7c4` | Published 20 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

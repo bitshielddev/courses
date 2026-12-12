@@ -2,13 +2,15 @@
 
 Each course is its own assets-only Worker, named after its folder, on its own custom domain: `courses/<id>/` deploys as the Worker `<id>` at `https://<id>.courses.bitshield.dev`, with a checking copy at `https://<id>.nixprivacy.workers.dev`. There is no Worker script, binding, KV namespace or R2 bucket. Each course's `README.md` records its deployments.
 
-The site needs no compiling. `npm run build -- <id>` (`tools/build.mjs`) copies the course into `dist/<id>/`:
+Run `npm run build -- <id>` to render the lesson pages and copy the following files into `dist/<id>/`.
 
 - everything in `public/`
 - the course's `publish` list from `course.json`, which overrides a `public/` file of the same name
 - each `engine/<module>/` that the course's `index.html` loads. Only compiler courses carry the 22.7 MiB compiler bundle, `engine/compiler/toolchain/toolchain.js`.
 
-The copied `index.html` loads `engine/` instead of `../../engine/`, and cross-course links point to the other course's `data-published-href`. The build fails if any file is over Cloudflare's 25 MiB limit, or if `tools/courses.cjs` finds conflicting settings. `courses/<id>/wrangler.jsonc` points Wrangler at `../../dist/<id>`. `tools/`, `docs/`, `node_modules/` and a course's `README.md`, `checks.cjs`, `course.json` and `wrangler.jsonc` are never uploaded.
+Each lesson gets static HTML with a canonical URL, reading material, navigation and structured data. The introduction stays at `/` and later lessons use `/learn/<lesson-id>/`. Pages load `/engine/` and `/lessons/` from the course root. Cross-course links point to the other course’s `data-published-href`. The build adds the sitemap to `robots.txt` and includes the [consent and analytics script](search-and-analytics.md) for configured hosts.
+
+The build fails if any file is over Cloudflare's 25 MiB limit, or if `tools/courses.cjs` finds conflicting settings. `courses/<id>/wrangler.jsonc` points Wrangler at `../../dist/<id>`. `tools/`, `docs/`, `node_modules/` and a course's `README.md`, `checks.cjs`, `course.json` and `wrangler.jsonc` are never uploaded.
 
 `public/` holds what only hosted copies need:
 

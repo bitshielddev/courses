@@ -4,17 +4,47 @@ import Layout from '../layouts/Layout.astro';
 import CourseCard from '../components/CourseCard.astro';
 import { availableCourses, upcomingCourses } from '../data/courses';
 import fieldManuals from '../assets/field-manuals.webp';
+
+const title = 'Free programming and Agile courses | Bitshield';
+const description = 'Learn C, Rust and Gherkin in your browser, work through Lean 4 proofs and algebra labs, or plan a release with user story mapping. Study at your own pace.';
+const courseUrl = (id: (typeof availableCourses)[number]['id']) =>
+  availableCourses.find(course => course.id === id)!.url;
+const catalog = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: Astro.site,
+  inLanguage: 'en',
+  mainEntity: {
+    '@type': 'ItemList',
+    name: 'Available courses',
+    numberOfItems: availableCourses.length,
+    itemListElement: availableCourses.map((course, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'ideas' in course ? 'LearningResource' : 'Course',
+        '@id': course.url + ('ideas' in course ? '#guide' : '#course'),
+        url: course.url,
+        name: course.title,
+        description: course.description,
+        provider: { '@type': 'Organization', name: 'Bitshield', url: Astro.site },
+        isAccessibleForFree: true,
+        inLanguage: 'en',
+      },
+    })),
+  },
+};
 ---
-<Layout
-  title="Bitshield Courses | Developer field manuals"
-  description="Explore Bitshield’s self-paced courses, systems labs and guides. Learn C, Rust and Lean, trace a Neovim save on Linux or write better user stories."
->
+<Layout {title} {description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(catalog).replace(/</g, '\\u003c')} />
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true"></span>Self-paced courses, labs &amp; guides</p>
-        <h1 id="hero-title">Developer<br />field manuals<span class="period">.</span></h1>
-        <p class="intro">Explore how programs work and how teams decide what to build.</p>
+        <p class="eyebrow"><span aria-hidden="true"></span>Free, self-paced field manuals</p>
+        <h1 id="hero-title">Programming<br /> &amp; Agile courses<span class="period">.</span></h1>
+        <p class="intro">Run C and Rust in your browser, prove a theorem in Lean 4 or map a first release with your team.</p>
         <a class="button" href="#available">Browse courses <span aria-hidden="true">↓</span></a>
       </div>
       <div class="hero-photo">
@@ -27,12 +57,41 @@ import fieldManuals from '../assets/field-manuals.webp';
         {availableCourses.map(course => <CourseCard course={course} />)}
       </div>
     </section>
+    <section class="catalog-section more" id="start" aria-labelledby="start-title">
+      <h2 class="section-heading" id="start-title">Where to start</h2>
+      <div class="course-grid paths">
+        <div class="note">
+          <h3>Systems programming</h3>
+          <p>
+            If you know Python, PHP or TypeScript, try <a href={courseUrl('c-intro')}>C</a> to manage memory by hand
+            or <a href={courseUrl('rust-intro')}>Rust</a> to see how the compiler checks borrowing.
+            Once you know C, try the <a href={courseUrl('c-inotify')}>Linux file monitoring lab</a>.
+          </p>
+        </div>
+        <div class="note">
+          <h3>Proofs in Lean</h3>
+          <p>
+            Choose <a href={courseUrl('lean-intro')}>Introduction to Lean 4</a> to verify a program,
+            or start with <a href={courseUrl('lean-intro-algebra')}>algebra</a> to prove why a formula works.
+            Both courses walk you through setting up Lean on your machine.
+          </p>
+        </div>
+        <div class="note">
+          <h3>From user stories to tests</h3>
+          <p>
+            Plan a repair café’s booking system in <a href={courseUrl('agile-user-story-mapping')}>User Story Mapping</a>.
+            Look up ways to split stories in <a href={courseUrl('agile-better-stories')}>Story Atlas</a>, then turn
+            the café’s booking rules into tests with <a href={courseUrl('gherkin-intro')}>Gherkin and Python</a>.
+          </p>
+        </div>
+      </div>
+    </section>
     {upcomingCourses.length > 0 && (
-      <section class="catalog-section upcoming" id="in-development" aria-labelledby="upcoming-title">
+      <section class="catalog-section more" id="in-development" aria-labelledby="upcoming-title">
         <h2 class="section-heading" id="upcoming-title">In development</h2>
         <div class="course-grid">
           {upcomingCourses.map(course => (
-            <article class="upcoming-course">
+            <article class="note">
               <h3>{course.title}</h3>
               <p>{course.description}</p>
             </article>

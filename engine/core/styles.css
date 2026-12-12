@@ -266,6 +266,7 @@ svg { flex: none; vertical-align: middle; }
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+a.chapter-item { color: inherit; text-decoration: none; }
 .chapter-item:hover { background: #e5eae0; }
 
 .chapter-item:is([aria-current='step'], [aria-current='true'], .is-active) {
@@ -360,9 +361,9 @@ svg { flex: none; vertical-align: middle; }
 
 .lesson-header { padding-bottom: 25px; }
 
-.lesson-title, .lesson-tabs { scroll-margin-top: calc(var(--topbar-height) + 12px); }
+#lesson-title, .lesson-tabs { scroll-margin-top: calc(var(--topbar-height) + 12px); }
 
-.lesson-title:focus { outline: none; }
+#lesson-title:focus { outline: none; }
 
 .lesson-breadcrumb {
   display: flex;
@@ -415,6 +416,22 @@ svg { flex: none; vertical-align: middle; }
   color: var(--muted);
   font-size: clamp(.92rem, 1.1vw, 1.02rem);
   line-height: 1.65;
+}
+
+#course-intro {
+  max-width: 75ch;
+  margin-top: 16px;
+  padding-left: 14px;
+  border-left: 3px solid #9dc9ae;
+  color: var(--muted);
+  font-size: .91rem;
+}
+#course-heading:not(:empty) {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--forest);
+  font: 650 1rem/1.4 var(--sans);
+  letter-spacing: -.01em;
 }
 
 .lesson-meta {

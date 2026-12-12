@@ -20,3 +20,4 @@ Check that the live home page displays the atlas, `/#idea-31` opens **Borrow the
 | Date | Version | Release |
 | --- | --- | --- |
 | 2026-11-24 | `42f564cb-e964-4ca9-bc41-d7fa0879c620` | Initial Story Atlas release with 50 ideas across five topics. |
+| 2026-12-12 | `c9748915-e130-4068-9621-8a4e3c6b55c7` | Published five topic guides with 50 worked examples, internal links, a sitemap, structured data and opt-in GA4. |

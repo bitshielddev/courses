@@ -1,5 +1,11 @@
 {
   "title": "C / Field Manual",
   "summary": "An interactive C17 course for programmers who know Python, PHP or TypeScript, with a C compiler that runs in the browser.",
+  "seo": {
+    "title": "Interactive C Programming Course with Clang | Bitshield",
+    "description": "Learn C17 in 20 interactive lessons. Compile C in your browser, trace pointers through arrays and linked lists, and solve 93 graded coding challenges.",
+    "heading": "Learn C programming in your browser",
+    "overview": "If you already write Python, PHP or TypeScript, start by compiling a small C program with the built-in Clang compiler. Trace what happens in memory as you join two strings, grow an array and reverse a linked list. Run the tests after each change to see which cases your code handles."
+  },
   "publish": ["index.html", "lessons"]
 }

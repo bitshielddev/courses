@@ -1,0 +1,85 @@
+---
+import Analytics from '../../../../shared/Analytics.astro';
+import '../styles/atlas.css';
+import favicon from '../assets/atlas-mark.svg?url';
+import fontLicence from '../assets/fonts/OFL.txt?url';
+import { topics, topicHref } from '../data/topics.js';
+
+interface Props {
+  title: string;
+  description: string;
+  topic?: (typeof topics)[number];
+}
+const { title, description, topic } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL('/story-atlas.png', Astro.site);
+const book = 'https://leanpub.com/50quickideas';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': topic ? 'LearningResource' : ['CollectionPage', 'LearningResource'],
+  '@id': new URL('#guide', canonical),
+  name: title,
+  description,
+  url: canonical,
+  image: socialImage,
+  inLanguage: 'en-GB',
+  isBasedOn: { '@type': 'Book', name: 'Fifty Quick Ideas to Improve Your User Stories', url: book },
+  ...(topic
+    ? { isPartOf: { '@id': new URL('#guide', Astro.site), name: 'Story Atlas', url: Astro.site } }
+    : { hasPart: topics.map(entry => ({
+        '@type': 'LearningResource', '@id': new URL(topicHref(entry.key) + '#guide', Astro.site),
+        name: entry.title, url: new URL(topicHref(entry.key), Astro.site),
+      })) }),
+};
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f6ed" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Agile Better Stories" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={socialImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Story Atlas and its illustrated map of five ways to explore user stories." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
+    <link rel="icon" href={favicon} type="image/svg+xml" />
+    <Analytics />
+  </head>
+  <body>
+    <a class="skip" href={topic ? "#guide" : "#index"}>Skip to ideas</a>
+    <div class="page">
+      <header class="mast">
+        <a class="brand" href="/"><span class="brandmark" aria-hidden="true"></span>Agile Better Stories</a>
+        <a class="source-link" href={book}>Source book<span aria-hidden="true">↗</span></a>
+      </header>
+      <slot />
+      <nav class="guides" aria-label="User story guides">
+        <h2>Read the guides by topic</h2>
+        <ul>
+          {topics.map(entry => (
+            <li><a href={topicHref(entry.key)} aria-current={entry.key === topic?.key ? 'page' : undefined}>{entry.title}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <footer>
+        <p>Continue with the <a href="https://agile-user-mapping-stories.courses.bitshield.dev/">user story mapping course</a> or explore <a href="https://courses.bitshield.dev/">all Bitshield courses</a>.</p>
+        Based on <a href={book}><cite>Fifty Quick Ideas to Improve Your User Stories</cite></a> by Gojko Adzic and David Evans.
+        <a class="font-licence" href={fontLicence}>Font licences</a>
+      </footer>
+    </div>
+    <slot name="reader" />
+  </body>
+</html>

@@ -106,3 +106,4 @@ The lab commands in the lessons fetch files from `https://lean-intro.courses.bit
 | --- | --- | --- |
 | 2026-11-23 | `6e501ee8-0744-438a-bf00-cdfd058839b7` | First deploy: 16 lessons. Full suite passed live, on the course address and on the `workers.dev` copy. |
 | 2026-12-03 | `54801faf-bd30-42f3-8c90-3bbb6aaeea62` | Added a sidebar link to Introduction to Algebra with Lean and updated the mobile lesson tabs. |
+| 2026-12-12 | `77c5fc63-f3aa-4373-a8cd-b0ae3768aaf5` | Published 16 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

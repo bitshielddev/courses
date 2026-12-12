@@ -16,7 +16,7 @@
           title: 'How this manual works',
           body: [
             "Each lesson has three tabs. **Learn** explains the ideas, **Questions** checks that they landed, and **Challenges** has you write C against a set of tests. You already program, so the lessons skip what a loop is and spend their time on what C does differently.",
-            "Every dark code block with a **Run** button is live. It is compiled by a real copy of Clang that runs inside this page, and nothing leaves your machine. Edit the code, break it, run it again. Try it now: change the message, or delete a semicolon and see what the compiler says.",
+            "Every dark code block with a **Run** button is live. Clang compiles your code inside the browser, so the course never uploads it to a build server. Edit the code, break it, run it again. Try it now: change the message, or delete a semicolon and see what the compiler says.",
             { run: c`#include <stdio.h>
 
 int main(void) {

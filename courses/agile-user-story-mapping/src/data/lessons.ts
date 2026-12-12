@@ -43,7 +43,7 @@ export const lessons: Lesson[] = [
     part: 'why',
     step: null,
     minutes: 4,
-    summary: 'A story is a reason to talk until everyone pictures the same thing. Writing it down comes second.',
+    summary: 'Learn the three parts of a user story by working through one request for a booking calendar. What goes on the card, and what needs a conversation?',
     bridge: 'Start here. Before any map, this lesson covers what a story is for. It also introduces the repair café that you will follow for the rest of the course.',
     keyPoints: [
       'A shared document does not give people a shared understanding. Talking it through, with something to point at, does.',
@@ -67,7 +67,7 @@ export const lessons: Lesson[] = [
     part: 'why',
     step: 'frame',
     minutes: 4,
-    summary: 'Frame the idea before you map it: who it is for, what should change for them and why the café cares.',
+    summary: 'Sort the café’s goals into outputs, outcomes and impacts. Decide what should change for visitors and how the team will know it helped.',
     bridge: 'Lesson 1 showed that one request can hide three different pictures. Before the team can agree on a picture, it has to agree on a purpose. This is step 1 of mapping: frame the problem.',
     keyPoints: [
       'Output is what you build. Outcome is what people do differently. Impact is what the organisation gains over time.',
@@ -91,7 +91,7 @@ export const lessons: Lesson[] = [
     part: 'why',
     step: 'map',
     minutes: 4,
-    summary: 'See why a ranked list hides the big picture, and what a story map shows that a list cannot.',
+    summary: 'Turn a flat product backlog into a user story map. Arrange cards in the order of a café visit and see which step the team missed.',
     bridge: 'The team has framed the idea: fewer wasted trips for visitors. Next it has to decide what to build. This lesson looks at the usual way of organising that work and where it goes wrong.',
     keyPoints: [
       'A flat backlog ranks stories and loses the journey that connects them.',
@@ -115,7 +115,7 @@ export const lessons: Lesson[] = [
     part: 'make',
     step: 'map',
     minutes: 5,
-    summary: 'Tell one visit a step at a time, then group the steps into the few activities that carry the whole story.',
+    summary: 'Build the backbone of a story map. Walk through a café visit, put eight tasks in order and group them into four activities.',
     bridge: 'Lesson 3 showed what a map reveals. Now you build one from nothing, the way Patton teaches it, by telling the story first. This is step 2: map the big picture.',
     keyPoints: [
       'A task is a short verb phrase for something a person does. Tasks sit from left to right in narrative flow, the order in which you would tell the story.',
@@ -139,7 +139,7 @@ export const lessons: Lesson[] = [
     part: 'make',
     step: 'explore',
     minutes: 6,
-    summary: 'Go down from each task into the details, the alternatives and the things that go wrong. This gives the map its depth.',
+    summary: 'Add detail to a story map with the What-About exercise. Look for other users, alternative ways to complete each task and things that can go wrong.',
     bridge: 'You have a backbone and eight tasks, which describe the visit when everything goes well. Step 3 is to explore: go beneath each task and ask what else could happen there.',
     keyPoints: [
       'The body of the map holds details, alternatives, variations and exceptions beneath each task.',
@@ -163,7 +163,7 @@ export const lessons: Lesson[] = [
     part: 'slice',
     step: 'release',
     minutes: 7,
-    summary: 'Cut across the map to find the smallest release that produces the outcome you framed.',
+    summary: 'Slice a story map into releases. Choose the smallest set of cards that lets a café visitor book ahead and see a repairer.',
     bridge: 'The map now holds far more than the café can build, which is normal for a healthy map. Step 4 turns it into a plan by slicing it.',
     keyPoints: [
       'A slice cuts across the whole map, so every release is a complete journey for someone.',
@@ -187,7 +187,7 @@ export const lessons: Lesson[] = [
     part: 'slice',
     step: 'learn',
     minutes: 5,
-    summary: 'Treat the first release as a guess. Find the assumption most likely to sink it and test that as cheaply as you can.',
+    summary: 'Use the story map to test a risky assumption. Choose a small experiment that could change your release plan before you build anything.',
     bridge: 'The team has a first slice it believes in, and belief is not evidence. Step 5 is a learning strategy: work out what you are assuming, and test it before you build around it.',
     keyPoints: [
       'A release plan is a hypothesis. Name the assumptions beneath it and find the one that is both uncertain and fatal.',
@@ -211,7 +211,7 @@ export const lessons: Lesson[] = [
     part: 'slice',
     step: 'build',
     minutes: 5,
-    summary: 'Once you know what to release, slice it again to decide what to build first, so that you finish on time.',
+    summary: 'Turn a release slice into a development plan. Sort the café’s online booking work into three stages and decide which risks to tackle first.',
     bridge: 'The poster test worked. Most electrical visitors booked ahead, and more of them were seen. Noor now wants release 2, online booking for every bench, ready for the café’s Big Fix day in ten weeks. The date cannot move. Step 6 is a development strategy.',
     keyPoints: [
       'Slice a release again into a build order. These slices are checkpoints for the team, and you do not ship them.',
@@ -235,7 +235,7 @@ export const lessons: Lesson[] = [
     part: 'use',
     step: null,
     minutes: 5,
-    summary: 'Take one card off the map, talk it into something buildable, then check what you built against the outcome you started with.',
+    summary: 'Follow a user story from the map to a team discussion. Agree on examples that show the story is done, then measure what changes for visitors.',
     bridge: 'The map has done its planning work. You know what to release, what to test and what to build first. This last lesson follows a single card from the map into working software, and back again.',
     keyPoints: [
       'Break stories down progressively: need-sized for users, outcome-sized for a release and a few days of work for the team.',

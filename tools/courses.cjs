@@ -44,6 +44,7 @@ function load(id) {
     const meta = JSON.parse(fs.readFileSync(path.join(dir, 'course.json'), 'utf8'));
     course.title = meta.title;
     course.summary = meta.summary;
+    course.seo = meta.seo;
     course.publish = meta.publish;
   } catch (error) {
     problem(`course.json: ${error.message}`);

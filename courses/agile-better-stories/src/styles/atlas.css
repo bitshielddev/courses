@@ -103,6 +103,7 @@ textarea:focus-visible {
 }
 .brand {
   display: flex;
+  text-decoration: none;
   align-items: center;
   gap: 0.72rem;
   font-weight: 700;
@@ -517,6 +518,35 @@ textarea:focus-visible {
   text-underline-offset: 0.22em;
   padding: 7px 1px;
 }
+.guides {
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+  margin-top: 35px;
+}
+.guides h2 {
+  font: 400 2rem/1.1 var(--serif);
+}
+.guides ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.guides a, .reader-tools a {
+  text-underline-offset: .22em;
+}
+.guides a[aria-current] {
+  font-weight: 700;
+}
+@media (scripting: none) {
+  .draw#draw, .map, .search-wrap, .topics {
+    display: none;
+  }
+  .hero {
+    display: block;
+  }
+}
 footer {
   margin-top: 35px;
   padding: 18px 0 24px;
@@ -526,6 +556,10 @@ footer {
 }
 footer a {
   text-underline-offset: 3px;
+}
+footer p {
+  margin-bottom: .75rem;
+  font-size: .95rem;
 }
 .sr {
   position: absolute;

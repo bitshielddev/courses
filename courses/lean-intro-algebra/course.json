@@ -1,6 +1,12 @@
 {
   "title": "Algebra / Field Manual",
   "summary": "An introduction to algebra for programmers who know Python, with Lean 4 and Mathlib as the workbook: compute, explain, then prove.",
+  "seo": {
+    "title": "Introduction to Algebra with Lean 4 and Mathlib | Bitshield",
+    "description": "Learn algebra in 44 lessons, from exact fractions to the quadratic formula. Solve equations, explore graphs and check your proofs with Lean 4 and Mathlib.",
+    "heading": "Learn algebra with Lean 4 and Mathlib",
+    "overview": "Bring your knowledge of Python, fractions and negative numbers. Set up a Lean workbook on your machine, then use calculations and graphs to spot patterns and turn them into proofs. In the final lab, find the roots of one quadratic two ways and prove its lowest possible value."
+  },
   "publish": [
     "index.html",
     "lessons",

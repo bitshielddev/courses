@@ -1,0 +1,9 @@
+---
+import script from './analytics.js?url&no-inline';
+import ids from './analytics.json';
+
+const host = Astro.site!.hostname;
+const id = ids[host as keyof typeof ids];
+if (!id) throw new Error(`Missing Google Analytics ID for ${host}`);
+---
+<script is:inline defer src={script} data-measurement-id={id} data-host={host}></script>

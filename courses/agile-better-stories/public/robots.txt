@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://agile-better-stories.courses.bitshield.dev/sitemap.xml

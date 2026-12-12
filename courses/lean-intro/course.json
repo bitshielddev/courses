@@ -1,6 +1,12 @@
 {
   "title": "Lean / Field Manual",
   "summary": "An interactive Lean 4 course for programmers who know Python. Write programs, state what correct means as a theorem, and prove it.",
+  "seo": {
+    "title": "Lean 4 Course for Python Programmers | Program Verification",
+    "description": "Learn to prove programs correct in Lean 4. Explore induction, binary search and loop invariants in 16 lessons with proofs you can check on your machine.",
+    "heading": "Prove programs correct with Lean 4",
+    "overview": "A function that always returns an empty list can pass a test for sorted output. What else should a sorting algorithm guarantee? Start with familiar Python ideas, write a precise specification in Lean and use the downloadable labs to check your proofs."
+  },
   "publish": [
     "index.html",
     "lessons",

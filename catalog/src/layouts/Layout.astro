@@ -1,4 +1,5 @@
 ---
+import Analytics from '../../../shared/Analytics.astro';
 import '@fontsource-variable/dm-sans/wght.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
@@ -25,13 +26,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bitshield Courses" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!missing && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL(fieldManuals.src, Astro.site)} />
+    <meta property="og:image:width" content={String(fieldManuals.width)} />
+    <meta property="og:image:height" content={String(fieldManuals.height)} />
     <meta property="og:image:alt" content="Green and orange computing field manuals stacked on a desk" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/terminal.svg" type="image/svg+xml" />
+    <slot name="head" />
+    {!missing && <Analytics />}
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +48,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <span>Bitshield<span class="brand-slash">/</span><span class="brand-section">Courses</span></span>
         </a>
         <nav aria-label="Course catalog">
-          <a href="/#available">Available courses</a>
+          <a href="/#available">Courses</a>
+          <a href="/#start">Where to start</a>
           {upcomingCourses.length > 0 && <a href="/#in-development">In development</a>}
         </nav>
       </div>

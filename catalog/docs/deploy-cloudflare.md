@@ -45,3 +45,4 @@ To roll back, find the previously working version using `npx wrangler deployment
 | 2026-11-25 | `fed5257e-7731-47c0-a626-df067b11ab5a` | User Story Mapping card updated for the nine-lesson, 45-minute rewrite. |
 | 2026-12-01 | `56cba74b-b139-439c-99ef-8afcce1d6b3f` | Added Gherkin and BDD with a plum cover, and verified the card links to its public domain. |
 | 2026-12-03 | `6c90cdcc-609b-47f6-a535-1517cac35f2a` | Listed Introduction to Algebra with Lean with its 44 lessons and public course link. |
+| 2026-12-12 | `01880545-f35f-4f64-a426-93b617a09b36` | Updated course descriptions and study paths. Added a sitemap, structured course list and opt-in GA4. |

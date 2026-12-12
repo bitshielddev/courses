@@ -40,7 +40,7 @@ Then the booking is refused because {reason}`;
           title: 'How this manual works',
           body: [
             'Each lesson has three tabs. **Learn** is the reading. **Questions** checks it, with feedback on every answer, right or wrong. **Challenges** gives you a feature file or some Python to write, and grades it with tests when you press Run tests.',
-            'Everything runs in this page. Python 3.14, compiled to WebAssembly, starts the first time you press Run, which takes a couple of seconds. After that a run takes a fraction of a second. The tools are the real ones: behave 1.3, the most widely used Python runner for Gherkin, and the reference Gherkin parser that the Cucumber project maintains. Nothing you type is sent anywhere.',
+            'Your feature files and Python code run locally in your browser. Python 3.14, compiled to WebAssembly, starts the first time you press Run, which takes a couple of seconds. After that a run takes a fraction of a second. The tools are the real ones: behave 1.3, the most widely used Python runner for Gherkin, and the reference Gherkin parser that the Cucumber project maintains.',
             'The examples are all about one place: a community repair café. On Saturday mornings volunteers fix what visitors bring in, such as lamps, kettles, jackets and bikes. Visitors book a 30-minute slot at the bench that repairs their item. If you took the User Story Mapping course, it is the same café, and this course specifies the booking system that course planned. If you did not, everything you need is here.',
           ],
         },

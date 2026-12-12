@@ -31,3 +31,4 @@ node tools/verify.cjs c-inotify --url https://c-inotify.courses.bitshield.dev/
 | Date | Version ID | Notes |
 | --- | --- | --- |
 | 2026-11-18 | `6f44809d-a718-46d2-b3f5-94c7c5ab00c3` | Five lessons, ten questions, native C starter, reference monitor and self-test. |
+| 2026-12-12 | `50e32297-638a-444d-a3be-8df8c8429009` | Published 5 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |

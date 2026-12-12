@@ -1,5 +1,11 @@
 {
   "title": "Anatomy of a Neovim save",
   "summary": "Systems project 01: build a Linux file-change monitor in C on NixOS and use it to investigate what Neovim does when you save.",
+  "seo": {
+    "title": "Linux inotify Tutorial in C | Anatomy of a Neovim Save",
+    "description": "Build a Linux file watcher in C with inotify. In five NixOS labs, compare a shell append, a file replacement and a Neovim save using events and inode numbers.",
+    "heading": "Track a Neovim save with Linux inotify and C",
+    "overview": "When you save in Neovim, does the filename still point to the same file? Compile a C17 directory monitor in a NixOS terminal and record what happens when you append text or rename a file over another. Compare those traces with your own Neovim save and check the inode numbers for evidence."
+  },
   "publish": ["index.html", "lessons", "lab"]
 }

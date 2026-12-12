@@ -1,6 +1,12 @@
 {
   "title": "Rust / Field Manual",
   "summary": "An interactive Rust course for programmers who know Python, PHP or TypeScript. Read, run and write Rust in your browser.",
+  "seo": {
+    "title": "Rust Course with Interactive Exercises | Bitshield",
+    "description": "Learn Rust in 24 lessons with 130 graded challenges. Explore ownership, borrowing, lifetimes and error handling with examples you can run in Rust Playground.",
+    "heading": "Learn Rust with interactive coding challenges",
+    "overview": "Start with what you know from Python, PHP or TypeScript and follow a string as it moves between Rust functions. Use the compiler’s feedback to fix borrow errors, then write a function that returns part of a string without copying it. The exercises run through Rust Playground, so you only need a browser and an internet connection."
+  },
   "publish": [
     "index.html",
     "lessons"
