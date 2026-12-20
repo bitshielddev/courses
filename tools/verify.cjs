@@ -728,7 +728,9 @@ async function verifyCourse(course) {
       console.log(`Rust runs on this machine: ${standIn.version}.`);
     }
     await cdp('Page.reload');
-    await until(() => browser(compiler => Boolean(window.C_LESSONS && (!compiler || (window.CCompiler && window.CTestDriver)) && document.querySelector('.chapter-item')), compiler), 'the course to load');
+    // The app makes the tabs once every lesson has loaded. A published page's lesson list is there
+    // from the start, so it does not show that.
+    await until(() => browser(compiler => Boolean(window.C_LESSONS && (!compiler || (window.CCompiler && window.CTestDriver)) && document.querySelector('.tab-button')), compiler), 'the course to load');
     const all = await browser(() => window.C_LESSONS);
     if (compiler && course.language === 'python') await checkPythonFiles(course);
     // With --only, a compiler course is linted for the chosen lessons alone, so one part can be
