@@ -59,23 +59,53 @@ def render (xs : List Nat) : String :=
 #guard_msgs in
 #eval render [2, 3, 10]
 
+def sortText (args : List String) : Option String :=
+  (parseNumbers args).map fun xs => render (insertionSort xs)
+
 def main (args : List String) : IO UInt32 := do
-  match parseNumbers args with
+  match sortText args with
   | none =>
-    IO.eprintln "usage: sorter NUMBER..."
+    IO.println "Expected natural numbers"
     return 1
-  | some xs =>
-    IO.println (render (insertionSort xs))
+  | some line =>
+    IO.println line
     return 0
 
 /--
-info: 2 3 10
+info: 4 17 30
 ---
 info: 0
 -/
 #guard_msgs in
-#eval main ["3", "10", "2"]
+#eval main ["30", "4", "17"]
+
+/--
+info: Expected natural numbers
+---
+info: 1
+-/
+#guard_msgs in
+#eval main ["30", "x", "17"]
 
 -- A fact about the unverified part that is worth having.
 theorem render_single (n : Nat) : render [n] = toString n := by
   simp [render]
+
+-- Compare the whole pure pipeline against the library on a finite set.
+def samples : Nat → List (List Nat)
+  | 0 => [[]]
+  | n + 1 =>
+    [] :: (samples n).flatMap fun xs => [0, 2, 10].map fun x => x :: xs
+
+def agrees (xs : List Nat) : Bool :=
+  sortText (xs.map toString) == some (" ".intercalate (xs.mergeSort.map toString))
+
+/-- info: 121 -/
+#guard_msgs in
+#eval (samples 4).length
+
+/-- info: none -/
+#guard_msgs in
+#eval (samples 4).find? fun xs => !agrees xs
+
+#guard (samples 4).all agrees

@@ -1,6 +1,6 @@
 // Lesson 43: Two, one or none.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "how-many-solutions",
     category: parts[8],
@@ -13,7 +13,7 @@
         title: "Three equations, three pictures",
         body: [
           "Lesson 42 found individual roots by giving the quadratic formula a square witness. Suppose you only need the number of distinct real roots. Predict that count for $x^2+2x+5$, $x^2-4x+4$ and the course quadratic $x^2-4x+3$. Compute their discriminants in that order.",
-          { code: "#eval [(2 : ℚ)^2 - 4 * 1 * 5, (-4 : ℚ)^2 - 4 * 1 * 4, (-4 : ℚ)^2 - 4 * 1 * 3]", name: "Scratch.lean" },
+          { code: "#eval [(2 : ℚ)^2 - 4 * 1 * 5, (-4 : ℚ)^2 - 4 * 1 * 4, (-4 : ℚ)^2 - 4 * 1 * 3]", name: "Lean example" },
           { text: "[-16, 0, 4]" },
           {
             widget: "plot",
@@ -40,7 +40,7 @@
             caption: "The first vertex is above the horizontal axis. The second is on it. The third curve has its vertex one unit below the axis.",
           },
           "Check the vertex heights at x equal to minus one for the first curve and two for the other two.",
-          { code: "#eval [((-1 : ℚ)^2 + 2 * (-1) + 5), (2 : ℚ)^2 - 4 * 2 + 4, (2 : ℚ)^2 - 4 * 2 + 3]", name: "Scratch.lean" },
+          { code: "#eval [((-1 : ℚ)^2 + 2 * (-1) + 5), (2 : ℚ)^2 - 4 * 2 + 4, (2 : ℚ)^2 - 4 * 2 + 3]", name: "Lean example" },
           { text: "[4, 0, -1]" },
           "Imagine increasing the screen resolution until you can see every shallow bend. That would still be a picture over a bounded interval. A proof needs to cover all real inputs. The three discriminants tell you which proof to expect.",
         ],
@@ -54,7 +54,7 @@
   intro h
   have hs := sq_nonneg (x + 1)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The goal `x^2 + 2 * x + 5 ≠ 0` is a way of saying “this input cannot be a solution”. The input is arbitrary. With `intro h` you temporarily suppose its output is zero. The nonnegative square and the alleged zero would force four to be at most zero, and `linarith` detects that contradiction.",
           "The general reason is the identity from lesson 42. At any root, $(2ax+b)^2=D$. A real square cannot equal a negative D. This also explains why using Lean’s default value for a square root of a negative number cannot create a root of the equation. The witness premise of the formula would fail.",
@@ -76,7 +76,7 @@
   · intro h
     rw [h]
     norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "This is what “a repeated root” counts. The factor occurs twice, while the set of input values contains just one member. The formula tells the same story: when $D=0$, choose $s=0$. Adding or subtracting zero leaves identical numerators, and both denominators are $2a$.",
         ],
@@ -92,7 +92,7 @@
   have form : x^2 - 4 * x + 3 = 1 * (x * x) + (-4) * x + 3 := by ring
   rw [form, quadratic_eq_zero_iff ha hd]
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "In general, if $D>0$, take $s=\\sqrt D$. Since $s^2=D>0$, s cannot be zero. Switching from $-b+s$ to $-b-s$ changes the numerator by $2s$, a nonzero quantity. Both are divided by the same nonzero $2a$, so the resulting real numbers stay distinct. This final point matters: a formula listing two expressions need not always list two different numbers.",
           {
@@ -165,8 +165,6 @@
         level: "core",
         title: "Count the roots and justify the count",
         prompt: [
-          "Save Lab43.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('43'),
           "Use the formula in exercise 1. For the four classifications, record the sign as well as the count. Then use each completed square to prove a claim about every real input.",
           "Before writing your final explanation, compare the example with negative discriminant to the one with zero discriminant. Say where each proof uses strict positivity or equality.",
           {
@@ -175,8 +173,6 @@
               "Mention the nonzero leading coefficient. For negative D explain why no real witness exists, for zero explain why both answers coincide, and for positive D explain why they differ.",
             ],
           },
-          checkLab('43'),
-          solution('43'),
         ],
         hints: [
           "If you can write an expression as a nonnegative square plus a positive number, it cannot equal zero.",

@@ -1,7 +1,7 @@
 // Lesson 27 · Equations with fractions
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'fraction-equations', category: parts[5],
@@ -13,7 +13,7 @@
         title: "An equation about a rate",
         body: [
           "Lesson 26 cleared denominators on both sides of an identity. Imagine a transfer of 6 gigabytes that takes x minutes. Its average rate is 3 gigabytes per minute. Before solving anything, write what x measures, why it must be positive in this story, and which consequence of positivity lets you divide.",
-          { code: lean`#eval [(6 / 1 : ℚ), 6 / 2, 6 / 3, 6 / 0]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(6 / 1 : ℚ), 6 / 2, 6 / 3, 6 / 0]`, name: 'Lean example' },
           { text: "[6, 3, 2, 0]" },
           "Only one of these sample times gives 3. The zero in the last position comes from Lean’s convention for division; a zero duration is outside the story. The physical model asks for a positive time. The algebraic argument below works on the slightly larger domain of all nonzero reals, which contains every possible duration.",
           "On paper, start with $6/x=3$. Multiply both sides by the nonzero x to get $6=3x$. Dividing by 3 gives $x=2$. Finally, two minutes fits the story and $6/2=3$. Notice the two different divisors: the first depends on the unknown and needs a condition; the second is a fixed nonzero number.",
@@ -30,8 +30,8 @@
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
-          "Place the cursor after `field_simp at h` in the forward branch. Compare the line labelled h to the goal below the turnstile:",
+    norm_num`, name: 'Lean example' },
+          "With **Show goals**, inspect the `linarith` line below `field_simp at h` in the forward branch. Compare the line labelled h to the goal below the turnstile:",
           { text: "x : ℝ\nhx : x ≠ 0\nh : 6 = x * 3\n⊢ x = 2" },
           "You now have an ordinary linear equation. `linarith` can finish the forward direction. Read the proof from the second bullet as well. Its h has a different type: `x = 2`. Replacing x by 2 in the original quotient leads to a numerical equality. That is the check you made in words.",
           { tip: "Before typing a command, point to its target on the screen. If the goal contains no denominator and one of your hypotheses does, write the name of that hypothesis after `at`." },
@@ -47,11 +47,11 @@
   intro h
   have hd : x - 1 ≠ 0 := sub_ne_zero.mpr hx
   field_simp at h
-  exact hx (by linarith)`, name: 'Scratch.lean' },
+  exact hx (by linarith)`, name: 'Lean example' },
           "The line with `have` makes the nonzero denominator explicit. The inner proof `by linarith` supplies `x = 1` from the cleared equation. Feeding that equality into `hx` finishes the contradiction. This is the “nothing else works” half from lesson 16 taken to its conclusion: nothing in the domain works at all.",
           "There is a subtlety if you type the bare quotients without any domain. Compare the pair at 1 with the pair at 2.",
           { code: lean`#eval [[((1 + 2) / (1 - 1) : ℚ), 3 / (1 - 1)],
-  [((2 + 2) / (2 - 1)), 3 / (2 - 1)]]`, name: 'Scratch.lean' },
+  [((2 + 2) / (2 - 1)), 3 / (2 - 1)]]`, name: 'Lean example' },
           { text: "[[0, 0], [4, 3]]" },
           "The first pair agrees because Lean assigns zero to both divisions by zero. The restricted theorem never said otherwise. The second pair is an allowed test and its two values differ. When writing down a school fraction equation in Lean, include the domain if the original problem only permits denominators different from zero.",
         ],
@@ -116,12 +116,9 @@
       id: 'lab-27-fraction-equations', kind: 'lab', level: 'core',
       title: "Solve two equations and reject a candidate",
       prompt: [
-        ...fetchLab('27'),
-        "Save the file in your project. Exercise 1 revisits a subtraction of fractions. For exercises 2 and 3 choose the root yourself and prove both directions. Work exercises 4 and 5 together: one is a Lean proof, the other explains the exact step a careless paper argument might skip.",
+        "Exercise 1 revisits a subtraction of fractions. For exercises 2 and 3 choose the root yourself and prove both directions. Work exercises 4 and 5 together: one is a Lean proof, the other explains the exact step a careless paper argument might skip.",
         "Keep a separate line in the notebook for each domain. An input can solve a cleared equation while being outside that line. Exercise 6 is optional.",
-        checkLab('27'),
         { details: "Compare your explanation with the rubric", body: ["State the original domain, name the multiplier and say why the cleared equation follows on that domain. Check the candidate against the domain before claiming a solution."] },
-        solution('27'),
       ],
       hints: [
         "For exercise 3 the factor you need to clear is the entire expression $x-1$. Read the given hypothesis before inventing a new one.",

@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 16 · Checking the answer is half the proof
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab16.lean
-
-You are done when it prints nothing at all: no errors, and no warning about `sorry`. The Stretch
-section has nothing for Lean to check: its answer goes in the notebook, and you may leave it for
-later.
+Check the two directions separately. In the notebook, distinguish an equation that no number
+solves from one that every number solves.
+Finish with no errors and no holes left.
 -/
 
 public section

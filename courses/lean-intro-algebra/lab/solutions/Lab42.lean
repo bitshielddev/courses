@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 42 · The quadratic formula
 
-Run `lake lean Lab42.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+Predict the discriminants, press Check and read the list on your `#eval` line. Use the
+coefficients and a square witness to prove the roots.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

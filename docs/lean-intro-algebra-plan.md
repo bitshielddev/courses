@@ -10,7 +10,7 @@ Contents: [Decisions](#1-decisions) · [Brief](#2-brief) · [What was tested](#3
 
 | # | Decision | Recommendation | Status |
 | --- | --- | --- | --- |
-| 1 | Where learners practise | **A local install, the same way as `lean-intro`.** The course is in lab mode. Lesson 1 installs elan and VS Code with the Lean 4 extension and creates one Mathlib project; each lab is a file the learner downloads into it and checks with `lake lean`. The cost is about 10.8 GB of disk and a download of a few minutes (section 3), and lesson 1 says so before the learner starts. The same project serves the later courses, which keep the same pin | **Confirmed 2026-12-01** |
+| 1 | Where learners practise | **In the course page.** The Lean workbook opens the exercises, sends checks to the course service and shows results beside the code. The first lesson compares two ways to price an order. | Revised 2026-12-20 |
 | 2 | Size and scope | **One course now: an introduction to algebra, 44 short lessons in 8 parts, built and released a part at a time.** It starts at exact arithmetic and ends at the quadratic formula. It contains no limits and no derivatives. The rest of the first plan's material moves to later courses (section 12), which are outlined and not built | **Changed 2026-12-02** after the pilot review. The first plan was 30 lessons to calculus |
 | 3 | Relationship to `lean-intro` | **Stands alone.** No Lean is assumed. `lean-intro` proves programs correct with core Lean; this course proves mathematics with Mathlib's tactics. Neither is a prerequisite for the other. Sidebar links run both ways | Stands at the recommendation |
 | 4 | Id and brand | **`lean-intro-algebra`**, brand "Algebra / Field Manual", catalog title "Introduction to Algebra with Lean". The id is the folder, the Worker and `https://lean-intro-algebra.courses.bitshield.dev`, and is hard to change after a deploy. It follows the library's other first courses (`c-intro`, `rust-intro`, `lean-intro`). The later course is to be `lean-advanced-algebra`, "Advanced Algebra / Field Manual" (section 12) | **Confirmed 2026-12-02**, and renamed that day from `lean-maths`, which was never deployed |
@@ -18,7 +18,7 @@ Contents: [Decisions](#1-decisions) · [Brief](#2-brief) · [What was tested](#3
 | 6 | Typeset mathematics | **In the engine.** Built on 2026-12-01 as `engine/math/`: `$…$` in prose and a `{ math }` block, bundled so pages still open from disk | Done |
 | 7 | Versions | **Lean 4.36.0 with Mathlib `v4.36.0`**, the toolchain `lean-intro` already pins, so one elan toolchain serves both. The pin moves only on purpose (section 8) | Stands at the recommendation |
 | 8 | Spelling | **"maths"** in prose and "mathematics" in titles, with the house `-ize` endings. Lesson ids avoid the word | Stands at the recommendation |
-| 9 | Pace | **One mathematical idea a lesson, and at most one new proof command.** Allow 20 to 25 minutes for a lesson’s reading and questions, or 30 for the capstone. Each lesson has 5 questions and a lab of about 7 exercises. The course teaches 17 proof commands in 44 lessons, where the pilot taught 12 in 5, and 29 of the 44 lessons introduce none. Labs begin with work from the previous lesson, except for setup and the final independent investigation. The rules are in section 4 | **From the review of 2026-12-02.** This applies to the maths courses only; the other courses keep their density |
+| 9 | Pace | **One mathematical idea a lesson, and at most one new proof command.** Allow 15 minutes for the opening lesson, 20 to 25 minutes for most readings and questions, and 30 for the capstone. Each lesson has 5 questions and a lab of about 7 exercises. The course teaches 17 proof commands in 44 lessons, where the pilot taught 12 in 5, and 29 of the 44 lessons introduce none. Labs begin with work from the previous lesson, except for the first lesson and the final independent investigation. The rules are in section 4 | **From the review of 2026-12-02.** This applies to the maths courses only; the other courses keep their density |
 
 ## 2. Brief
 
@@ -30,7 +30,7 @@ Contents: [Decisions](#1-decisions) · [Brief](#2-brief) · [What was tested](#3
 | Subject | Algebra as a first course teaches it: kinds of number, expressions and identities, linear equations, inequalities, division and fractions, powers and roots, functions and lines, and quadratics. Each is something the learner computes, explains and proves |
 | Angle | Lean is the workbook, not the subject. A lesson starts from something the learner can run and ends with a theorem Lean has checked. The mathematics and the Lean never get harder in the same lesson |
 | Versions | Lean 4.36.0, Mathlib `v4.36.0` |
-| Mode | Lab mode: reading and questions in the page, the workbook in a local Lean project with Mathlib, edited in VS Code |
+| Mode | Lab mode with an in-page Lean workspace, a [hosted checker](lean-check-api.md) and a browser notebook |
 | Size | 44 lessons in 8 parts, 220 questions and 44 labs holding 294 exercises. About 17 hours of reading and questions, and roughly as long again in the labs |
 | Presentation | Brand "Algebra / Field Manual", subtitle "An introduction, with Lean as the workbook", version tag "Lean 4 · Mathlib", lab tab "Lean workbook", `compare` callouts headed "Coming from Python", finished note "Course complete", sidebar links both ways with `lean-intro` |
 | Storage key | `lean-intro-algebra-v1` |
@@ -45,7 +45,7 @@ Lean 4.36.0 (the toolchain installed for `lean-intro`) in a scratch project outs
 
 **The sample lesson from the discussion runs unchanged.** `#eval [averageSlope 3 1, averageSlope 3 (1 / 10), averageSlope 3 (1 / 100)]` prints `[7, 61 / 10, 601 / 100]`, and `ring` proves `(x + h)^2 - x^2 = h * (2 * x + h)` over ℝ.
 
-**What the local route costs.**
+**Measurements for the original development environment.** These are relevant to maintainers who verify the sources. Learners only need the course page and an internet connection.
 
 | Measured | Result |
 | --- | --- |
@@ -53,7 +53,7 @@ Lean 4.36.0 (the toolchain installed for `lean-intro`) in a scratch project outs
 | Disk for the project's `.lake` | 7.3 GB, of which Mathlib is 6.9 GB |
 | Disk for the Lean toolchain | 3.0 GB |
 | Download cache left in `~/.cache/mathlib` | 457 MB |
-| Total for a learner who installs locally | About 10.8 GB |
+| Total for that machine | About 10.8 GB |
 | First `lean` run of a file that imports Mathlib | 37 s |
 | Later runs: a file that only says `import Mathlib` | 6.9 s |
 | Later runs: `import Mathlib.Tactic` and one `ring` | 3.9 s |
@@ -124,13 +124,13 @@ Not rerun here. Each is re-checked when the part that depends on it is built.
 
 ### Not tested
 
-- **The web editor in a browser**, before decision 1 settled on a local install. Its terms rule out an automated visit. This link opens the discussion's sample in the stable Mathlib project; it should show `[7, 61 / 10, 601 / 100]` and no errors: [open the sample in the Lean web editor](https://live.lean-lang.org/#project=mathlib-stable&code=import%20Mathlib%0A%0Adef%20averageSlope%20%28x%20h%20%3A%20%E2%84%9A%29%20%3A%20%E2%84%9A%20%3A%3D%0A%20%20%28%28x%20%2B%20h%29%5E2%20-%20x%5E2%29%20%2F%20h%0A%0A%23eval%20%5BaverageSlope%203%201%2C%20averageSlope%203%20%281%20%2F%2010%29%2C%20averageSlope%203%20%281%20%2F%20100%29%5D%0A%0Aexample%20%28x%20h%20%3A%20%E2%84%9D%29%20%3A%0A%20%20%20%20%28x%20%2B%20h%29%5E2%20-%20x%5E2%20%3D%20h%20*%20%282%20*%20x%20%2B%20h%29%20%3A%3D%20by%0A%20%20ring%0A). How long the editor takes to respond, and how it behaves on a phone, are unknown.
+- **The web editor in a browser**, during the original planning work. Its terms rule out an automated visit. This link opens the discussion's sample in the stable Mathlib project; it should show `[7, 61 / 10, 601 / 100]` and no errors: [open the sample in the Lean web editor](https://live.lean-lang.org/#project=mathlib-stable&code=import%20Mathlib%0A%0Adef%20averageSlope%20%28x%20h%20%3A%20%E2%84%9A%29%20%3A%20%E2%84%9A%20%3A%3D%0A%20%20%28%28x%20%2B%20h%29%5E2%20-%20x%5E2%29%20%2F%20h%0A%0A%23eval%20%5BaverageSlope%203%201%2C%20averageSlope%203%20%281%20%2F%2010%29%2C%20averageSlope%203%20%281%20%2F%20100%29%5D%0A%0Aexample%20%28x%20h%20%3A%20%E2%84%9D%29%20%3A%0A%20%20%20%20%28x%20%2B%20h%29%5E2%20-%20x%5E2%20%3D%20h%20*%20%282%20*%20x%20%2B%20h%29%20%3A%3D%20by%0A%20%20ring%0A). How long the editor takes to respond, and how it behaves on a phone, are unknown.
 - **The `goals` figure** in section 8. Typeset mathematics and the `plot` figure were built on 2026-12-01; the pilot's lesson 3 shows goal states as text blocks instead.
 
 ### Found while building the pilot, 2026-12-01
 
 - **Every lab and reading file starts with `module`, `public import Mathlib` and `public section`.** Without `module`, Lake warns on every check that Mathlib is designed for the module system, and for a file outside a library no setting turns that off. With a plain `import`, public statements cannot mention ℝ. Details in `courses/lean-intro-algebra/README.md`.
-- **Learners check files with `lake lean`,** which applies the `[leanOptions]` that Lake's `math` template writes (Mathlib's style linters, `fun x ↦ …`), as VS Code does. `lake env lean` does not, and plain `lean` cannot find Mathlib. The checking project copies those options.
+- **Maintainers verify files with `lake lean`** to apply the same project options as the hosted checker. The learner uses **Check** in the workspace.
 
 ### Run on this machine for the re-plan, 2026-12-02
 
@@ -176,7 +176,7 @@ The pilot review found the pilot too fast. These rules are the answer, and secti
 - **At most one new proof command a lesson.** A pair counts as one where a single idea needs both, as `left` and `right` do for "or". 29 of the 44 lessons introduce none: they use what the learner has on new mathematics.
 - **The mathematics and the Lean are never new together.** A lesson that introduces a proof command uses it on mathematics from an earlier lesson. A lesson with new mathematics uses commands the learner already has.
 - **Short lessons.** 20 to 25 minutes of reading and questions (30 for lesson 44), four or five sections, 5 questions.
-- **Practice before moving on.** A lab has about 7 exercises. After setup, the first one or two revisit the previous lesson, marked "again". The independent capstone opens with a new table. A new proof command is used in at least three exercises of its own lab and appears in the next lab too.
+- **Practice before moving on.** A lab has about 7 exercises. After lesson 1, the first one or two revisit the previous lesson, marked "again". The independent capstone opens with a new table. A new proof command is used in at least three exercises of its own lab and appears in the next lab too.
 - **Nothing is borrowed from a later course.** No limits, no derivatives and no statement the learner cannot read in full. The one borrowed theorem is that √2 is irrational (lesson 31), which is stated in terms the course has taught.
 - **A part ends with the learner working alone.** The last lab of each part is the whole cycle on an example the course has not worked.
 
@@ -210,9 +210,10 @@ Left for the later courses on purpose: `simp`, `nlinarith`, `gcongr`, `use`, `sp
 
 ### How the work is evidenced
 
-Lab mode has no grader in the page. Lean is the grader, and the page records what the learner saw.
+Lean checks the draft. Learners judge whether the statement they wrote answers the exercise, then record their conclusions in the lab notebook.
 
-- **The lab file.** One file per lesson, with `sorry` where the learner writes. It has four sections: Again (the lesson before), Compute (`#eval` lines to predict and then run), Prove (theorems with holes) and Stretch. A lab is finished when `lake lean LabNN.lean` prints the `#eval` results and no errors, and any `sorry` warning left is in the Stretch section. The stretch is optional in every lab.
+- **The lab file.** Each lesson opens its starter in the workspace. Sections include Again, Compute, Prove and optional Stretch. After **Check**, the cursor selects a line’s messages and **All messages** opens the full report. Finish with no errors and no `sorry` outside Stretch.
+- **The goal panel.** Choose **Show goals** after checking a proof. Lean reports the goal before the first tactic on each line. Move to the next tactic to see what changed, or use `trace_state` for a specific point. Check again after editing.
 - **Three shapes of hole**, which are the three levels. Warm-up: the proof is written and one justification is missing. Core: the skeleton is given and a step is missing. Stretch: the statement is given and nothing else.
 - **Statements to repair.** Some exercises give a false statement. The learner finds a counterexample, adds the missing assumption and proves the repaired claim.
 - **Checks to tick** are facts the learner observed: "Lean shows no errors above the Stretch line", "my table matches the one in the lesson", "`plausible` found a counterexample to exercise 4 before I repaired it".
@@ -224,7 +225,7 @@ Lab mode has no grader in the page. Lean is the grader, and the page records wha
 - **Nothing claims what it doesn't show.** Write the Lean first, in the course's checked sources, and copy code, messages and outputs from there. A check compares the lesson with the sources.
 - **A displayed formula that states a result names its theorem.** The typeset statement and the Lean statement are a pair, and a check confirms the theorem exists (section 8).
 - **One notation per idea.** `x^2` in Lean, x² in prose. The lesson where a Lean spelling first differs from the paper one says so.
-- **Callouts.** `compare` relates Lean to Python: `fractions.Fraction`, integer division, floats, `def`, Hypothesis. `pitfall` covers the mistakes people make, in the mathematics and in Lean. `aside` covers what is underneath: how ℝ is built, what `ring` normalizes to, functions without names. `native` covers VS Code, the goal panel and the terminal on the learner's machine.
+- **Callouts.** `compare` relates Lean to Python: `fractions.Fraction`, integer division, floats, `def`, Hypothesis. `pitfall` covers the mistakes people make, in the mathematics and in Lean. `aside` covers what is underneath: how ℝ is built, what `ring` normalizes to, functions without names. `tip` explains how to try examples in the workspace.
 - **A lesson says which earlier lesson it builds on**, in its first section, and what the next one adds, in its last.
 - **Borrowed results are labelled.** This course has one (lesson 31).
 - **No text or exercise is copied** from Macbeth's book, which is all rights reserved. The method is credited to her.
@@ -234,7 +235,7 @@ Lab mode has no grader in the page. Lean is the grader, and the page records wha
 
 | By the start of | The learner has |
 | --- | --- |
-| Part 2, lesson 7 | A local Lean project with Mathlib, VS Code and the goal panel. `#eval` on ℕ, ℤ and ℚ, and what each does with subtraction and division. The difference between a result and a claim. `norm_num` on numeric facts, and what Lean says about a false one. ℝ as the type theorems are about |
+| Part 2, lesson 7 | Using the workspace to evaluate an expression or inspect a proof. `#eval` on ℕ, ℤ and ℚ, and what each does with subtraction and division. The difference between a result and a claim. `norm_num` on numeric facts, and what Lean says about a false one. ℝ as the type theorems are about |
 | Part 3, lesson 13 | `def` on ℚ and tables of values. Statements about every real number. `ring`, expanding and factoring. `plausible`, and the three words evidence, counterexample and proof. The cycle done once without help |
 | Part 4, lesson 19 | Hypotheses and the goal panel. `rw`, `calc`, `linarith`. Solving as a proof in two directions, and `↔`. Equations with one answer, none, or every number. Word problems |
 | Part 5, lesson 24 | Order on the number line. When an inequality's sign turns round, and `exact` with a named theorem. `∧`, intervals and `obtain`. Squares are never negative, `positivity`, and `have` |
@@ -274,7 +275,7 @@ The course has no story the way the repair café runs through the Gherkin course
 | # | Id | Title | Min | New proof command | Lab |
 | --- | --- | --- | --- | --- | --- |
 | | | **Part 1 · Numbers and claims** | | | |
-| 1 | `setup` | Set up the workbook | 25 |  | 4 |
+| 1 | `setup` | One order, two prices | 15 |  | 4 |
 | 2 | `exact-fractions` | A calculator that never rounds | 20 |  | 6 |
 | 3 | `kinds-of-number` | A number has a type | 25 |  | 7 |
 | 4 | `first-proof` | From a result to a claim | 20 | `norm_num` | 7 |
@@ -325,11 +326,11 @@ The course has no story the way the repair café runs through the Gherkin course
 | 42 | `quadratic-formula` | The quadratic formula | 25 |  | 6 |
 | 43 | `how-many-solutions` | Two, one or none | 20 |  | 6 |
 | 44 | `capstone` | One quadratic, the whole way | 30 |  | 8 |
-| | | **Total: 44 lessons, 220 questions** | **1,025** | **17 commands** | **294** |
+| | | **Total: 44 lessons, 220 questions** | **1,015** | **17 commands** | **294** |
 
 | Part | Lessons | Count | Minutes | Lab exercises |
 | --- | --- | --- | --- | --- |
-| Part 1 · Numbers and claims | 1 to 6 | 6 | 130 | 36 |
+| Part 1 · Numbers and claims | 1 to 6 | 6 | 120 | 36 |
 | Part 2 · Expressions and identities | 7 to 12 | 6 | 145 | 42 |
 | Part 3 · Linear equations | 13 to 18 | 6 | 135 | 40 |
 | Part 4 · Inequalities | 19 to 23 | 5 | 115 | 35 |
@@ -350,7 +351,7 @@ The course has no story the way the repair café runs through the Gherkin course
 | Most new proof commands in one lesson | 4 | 2, as a pair |
 | First derivative | Lesson 5 | None in this course |
 
-**The first release** is Parts 1 to 3: 18 lessons, 410 minutes of reading, 90 questions and 118 lab exercises.
+**The original first release** covered Parts 1 to 3: 18 lessons, 410 minutes of reading, 90 questions and 118 lab exercises.
 
 ## 7. Lesson plans
 
@@ -358,21 +359,20 @@ Every lesson has 5 questions. Lab levels: **w** warm-up, **c** core, **s** stret
 
 ### Part 1 · Numbers and claims
 
-Six lessons. The learner installs the workbook, uses it as an exact calculator, and learns the difference between a result and a claim. The pilot did this in one lesson.
+Six lessons. Use Lean as an exact calculator, then learn the difference between a result and a claim.
 
-#### 1. `setup` · Set up the workbook · 25 min
+#### 1. `setup` · One order, two prices · 15 min
 
-**Goal.** A working Lean project with Mathlib, and one line run in it.
+**Goal.** Decide which of two calculations charges a booking fee once per order.
 
-1. How this manual works: three tabs, the workbook, and the cycle of compute, explain, prove
-2. What you are about to install: its size and the time it takes, before any command
-3. elan, then VS Code with the Lean 4 extension
-4. One project for the whole course, made by one command
-5. A first file: `#eval 2 + 2`, the result in the editor, and the same file checked in the terminal with `lake lean`
+1. Predict the price of four cinema tickets with one booking fee.
+2. Press **Check** and compare the two `#eval` lines by moving the cursor.
+3. Find an order for which the two rules agree and one for which they disagree.
+4. Explain why a single disagreement settles a question that one agreement leaves open.
 
-**Lean introduced.** `#eval`. **From the pilot.** Lesson 1, sections 1 and 2.
-**Questions.** Where a result appears in the editor. Which command checks a file in the terminal. What the project's one large download is. What to do when `lake` is not found. What the three lines at the top of every lab file are for.
-**Lab (4).** Install (w). Create the project (w). Run the first file in the editor and in the terminal (w, E). Record the versions and how long the download took (w, X).
+**Lean introduced.** `#eval`. The published lesson id remains `setup` for bookmarks.
+**Questions.** Inspecting one line, expressing a fee, checking after edits, choosing revealing inputs and interpreting a counterexample.
+**Lab (4).** Predict a result (w, E). Compare two bills (w, E). Test one ticket (c, E). Use a new order and explain the difference (c, E and X).
 
 #### 2. `exact-fractions` · A calculator that never rounds · 20 min
 
@@ -998,9 +998,9 @@ The pattern is `lean-intro`'s, with Mathlib added. It was built for the pilot an
 - `Labs/LabNN.lean`: lab NN complete and proved, with markers round each part the learner writes. `tools/lean/labs.cjs` writes the published starter and solution from it.
 - `lakefile.toml` requiring Mathlib at the pinned tag, and a `.gitignore` for `.lake/`, which is 7.3 GB.
 
-`checks.cjs` enforces the five rules the two Lean courses share, through `tools/lean/checks.cjs` (sources build with no warnings; `lab/` is exactly what the generator produces and `course.json` publishes it; each starter reports only its holes and each solution no warning or error; every `code` and `text` block and every question's `code` appears in the sources; each lesson links its own lab and solution), and five course-specific rules:
+`checks.cjs` enforces the five rules the two Lean courses share, through `tools/lean/checks.cjs` (sources build with no warnings; `lab/` is exactly what the generator produces and `course.json` publishes it; each starter reports only its holes and each solution no warning or error; every `code` and `text` block and every question's `code` appears in the sources; the workspace loads the right starter and solution for each lesson), and five course-specific rules:
 
-6. A lab file starts with the three header lines, imports only Mathlib, and declares no axiom. This is what lets it run in any learner's project.
+6. A lab file starts with the three header lines, imports only Mathlib, and declares no axiom. The hosted checker expects the same header.
 7. A lab uses only proof commands introduced by its lesson or an earlier one, from a table kept with the course. The table follows section 4 and reserves `nlinarith`, `gcongr`, `simp` and `use` for later courses.
 8. A displayed formula that carries a theorem name refers to a theorem in that lesson's reading file.
 
@@ -1016,7 +1016,7 @@ Not built, from the first plan: a rule that the answer of a "what does this prin
 Done on 2026-12-01 and unchanged by this plan: typeset mathematics (`engine/math/`), the `plot` figure with its slider, and the shared Lean tools in `tools/lean/`.
 
 - Lessons 19 and 21 use the `plot` figure for number lines. Hollow and filled endpoints distinguish strict and inclusive bounds, and a slider tests points against the interval.
-- **A `goals` figure** (a proof stepped through one line at a time, with Lean's goal after each step) is still not built. Lessons 13 and 14 show goals as text blocks, as the pilot did. It remains optional.
+- **Show goals** in the workspace lets learners inspect their own proof one line at a time. The reading also shows checked goal states as text.
 
 ### Where the pilot's lessons go
 
@@ -1050,7 +1050,7 @@ All six phases are complete. The first 18 lessons keep their identifiers and not
 
 ### Keeping the versions together
 
-The course pins Lean and Mathlib, and learners' projects are pinned by lesson 1's commands, so nothing moves under a learner. To move to a newer release: change `lean-toolchain` and the Mathlib tag, run `lake update`, and run the check. Rule 1 reports every quoted message whose wording changed and every proof that broke, and a person decides each one. Then redeploy and record the version in the course README. The later courses use the same pin, so a learner's one project serves all of them.
+The verification project and the hosted checker pin matching versions of Lean and Mathlib. When upgrading, update the toolchain and Mathlib tag, run the course checks, review changed proof output, then sync and deploy the checker profile before publishing the course.
 
 ## 9. Sources
 
@@ -1058,7 +1058,6 @@ Read on 2026-12-01 by research agents unless marked. Prose cannot carry links, s
 
 **Lean and Mathlib**
 
-- Installing Lean: https://lean-lang.org/install/ and https://lean-lang.org/install/manual/
 - Using Mathlib in a project, and pinning a release: https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency
 - Lean releases: https://github.com/leanprover/lean4/releases
 - The web editor: https://live.lean-lang.org/ · its source and documentation: https://github.com/leanprover-community/lean4web (`doc/Usage.md`, `doc/Projects.md`, `README.md`)
@@ -1099,9 +1098,8 @@ Read on 2026-12-01 by research agents unless marked. Prose cannot carry links, s
 | The learner fights Lean and learns no mathematics. This is the main finding of the research | At most one new proof command a lesson, never in the same lesson as new mathematics; a check on the vocabulary; a paper proof beside every Lean proof; real messages explained; skeletons with one missing step in core exercises |
 | Proofs found by trying tactics | Core exercises ask for the fact, not the finisher. Every part ends with an explanation in words, kept and shown again later |
 | Forty-four lessons is the largest course in the library, by count | It is about 17 hours of reading, against 21 for the first plan. Built and released by part, with a review after 18 lessons |
-| Installing is the first hurdle, before any mathematics | Lesson 1 is only the install. It gives the exact commands, measured in section 3, states the size and time first, and has a troubleshooting block for the three failures people meet: `lake` not on the path, the cache download interrupted, and VS Code opened on the wrong folder |
-| A learner's machine is slow, so each check takes many seconds | Labs are short files, and the goal panel updates line by line in VS Code. The terminal command is for a final check |
-| The local install is 10.8 GB | Lesson 1 states the size before the learner starts, and says how to remove it afterwards |
+| A cold checker can delay the first result | The workspace shows readiness while Lean starts. Learners can predict results and edit the lab during the wait |
+| A learner mistakes an earlier result for the current one | Editing clears the line results and prompts another check |
 | Conventions teach false mathematics (`1 / 0 = 0`) | Introduced in lesson 3 as a convention, with the reason, and tracked in the ledger. Lesson 24 shows the hypothesis that keeps theorems honest |
 | A model writes plausible Lean that is wrong | It happened while planning: three names and several proofs out of about 280 commands. Nothing is copied into a lesson except from a file Lean accepted, and rule 4 compares them |
 | Typeset formulas drift from the Lean statements | Rule 8 ties a displayed result to a theorem by name |
@@ -1114,8 +1112,7 @@ Read on 2026-12-01 by research agents unless marked. Prose cannot carry links, s
 - **Absolute value, quantifiers, polynomials beyond quadratics, sums and induction, exponentials, logarithms and trigonometry.** They are the second course in section 12.
 - **Functions as objects**: composition, inverses, injective and surjective. Lesson 32 proves facts about one function at a time and goes no further.
 - **Linear algebra, discrete mathematics, geometry and probability.**
-- **Running Lean inside the page**, and any grading by the page. Lean in the editor is the grader.
-- **The Lean web editor, a server of our own for Lean, and Lean compiled to WebAssembly.** Decision 1 chose a local install; these remain fallbacks if it proves a burden.
+- **Compiling Lean to WebAssembly or automatically grading the notebook.** The course service runs Lean. Learners assess their written explanations.
 - **A course library or custom tactics** (decision 5).
 - **Labs on a phone.** Reading and questions work at phone width, as the verifier checks. Writing proofs needs a keyboard.
 

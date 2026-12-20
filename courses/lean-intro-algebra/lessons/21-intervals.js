@@ -1,7 +1,7 @@
 // Lesson 21 · Two conditions at once
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "intervals",
@@ -21,11 +21,11 @@
         body: [
           "Lesson 20 asked for the sign of a multiplier. A machine might give you more information than a sign. Suppose its operating setting must be above 1 and below 3. Both tests apply to the same setting. A setting of 4 easily passes the lower test and still cannot be used.",
           "Lean writes the condition as `1 < x ∧ x < 3`. The mark in the middle reads “and”. In the editor you can enter it by typing `\\and` followed by a space. Mathematicians often write $1<x<3$ in one chain. The Lean spelling makes the two comparisons visible and repeats $x$ in the second one.",
-          { code: lean`#eval (1 : ℚ) < 1`, name: "Scratch.lean" },
+          { code: lean`#eval (1 : ℚ) < 1`, name: "Lean example" },
           { text: lean`false` },
-          { code: lean`#eval (1 : ℚ) < 2 ∧ (2 : ℚ) < 3`, name: "Scratch.lean" },
+          { code: lean`#eval (1 : ℚ) < 2 ∧ (2 : ℚ) < 3`, name: "Lean example" },
           { text: lean`true` },
-          { code: lean`#eval (1 : ℚ) < 3 ∧ (3 : ℚ) < 3`, name: "Scratch.lean" },
+          { code: lean`#eval (1 : ℚ) < 3 ∧ (3 : ℚ) < 3`, name: "Lean example" },
           { text: lean`false` },
           {
             widget: 'plot', kicker: 'Number line', title: 'Which points are strictly between 1 and 3?',
@@ -55,12 +55,12 @@
   constructor
   · norm_num
   · norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
-          "Put the cursor after `constructor` and read the first target. It is the comparison on the left of `∧`. Once the first bullet proves that, the second bullet asks for the comparison on the right. The order of the bullets matters even if the same numerical command happens to close both.",
-          "Compare this with a two-way proof. For $P\\iff Q$, each bullet started by assuming one condition and deriving the other. For $P\\land Q$, each bullet starts with a claim to prove directly. There is no new assumption to introduce. Cover the two lines below `constructor` and predict which target the cursor will show in each position.",
+          "After **Check**, choose **Show goals** and move to the first bullet to read the first target. It is the comparison on the left of `∧`. Once the first bullet proves that, the second bullet asks for the comparison on the right. The order of the bullets matters even if the same numerical command happens to close both.",
+          "Compare this with a two-way proof. For $P\\iff Q$, each bullet started by assuming one condition and deriving the other. For $P\\land Q$, each bullet starts with a claim to prove directly. There is no new assumption to introduce. Cover the two lines below `constructor` and predict which comparison each bullet must prove.",
           {
-            pitfall: "Getting one green bullet, for example by proving only that a setting is below 3, still leaves the other comparison open. A setting of 0 would pass just that one test.",
+            pitfall: "If you prove only that a setting is below 3, the other comparison is still open. A setting of 0 would pass just that one test.",
           },
         ],
       },
@@ -72,15 +72,15 @@
             code: lean`theorem upper_room (x : ℝ) (h : 1 < x ∧ x < 3) : 0 < 3 - x := by
   obtain ⟨hlo, hhi⟩ := h
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Read `obtain ⟨hlo, hhi⟩ := h` as “take the two component proofs in h and call them hlo and hhi”. The names are yours to choose. Their order follows the two comparisons in the statement. You can type the angle brackets with `\\<` and `\\>` followed by a space in the Lean editor.",
-          "For a second target, look at the goal panel after the unpacking step. The recorded state below is what it shows before the arithmetic is done.",
+          "For a second target, inspect the goal at `linarith`. The previous line has already unpacked the interval into two named facts.",
           {
             code: lean`theorem below_four (x : ℝ) (h : 1 < x ∧ x < 3) : x < 4 := by
   obtain ⟨hlo, hhi⟩ := h
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           {
             text: lean`x : ℝ
@@ -102,7 +102,7 @@ hhi : x < 3
   constructor
   · linarith
   · linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "On paper, begin with the two inequalities in the input condition. Multiply the first by the positive number 2 and obtain $2<2x$. Multiply the second by 2 and obtain $2x<6$. Both comparisons are strict because neither input endpoint belongs to the interval. Joining them gives the readout condition.",
           "There are two independent choices in the Lean proof. The given information is an “and”, so unpack it. The target is another “and”, so build both halves. The two calls to `linarith` face different goals and have the same two input bounds available. In the lab you will also try a scale and an offset together.",
@@ -169,8 +169,6 @@ hhi : x < 3
         level: "core",
         title: "Build intervals and move their endpoints",
         prompt: [
-          "Open Lab21.lean in your maths_workbook project.",
-          ...fetchLab('21'),
           "Begin with the negative-scale proof. Exercises 2 and 3 ask for a pair of numerical proofs; exercises 4 and 5 instead give you a pair to use. Decide which role the conjunction has by finding it in the hypothesis or in the target.",
           "For exercise 6, mark the two endpoints before and after the transformation. Put your full interval in the statement. Leave the reflected interval for a second pass if you want the stretch.",
           {
@@ -179,8 +177,6 @@ hhi : x < 3
               "The image of the included endpoint in exercise 6 is included too. Inputs may equal 0, giving output 1. Inputs stay below 2, so their output stays below 7. A valid proof accounts for each of those two statements.",
             ],
           },
-          checkLab('21'),
-          solution('21'),
         ],
         hints: [
           "A target joined by `∧` takes `constructor` and two bullets. A given conjunction can be unpacked with `obtain`.",

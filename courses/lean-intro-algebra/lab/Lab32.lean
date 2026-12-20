@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 32 · Functions you can reason about
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab32.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Inspect the rational calculation after Check. Use Show goals to see what remains when a proof
+unfolds the real function.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

@@ -11,14 +11,14 @@ Browse the [course catalog](https://courses.bitshield.dev/) for live courses and
 | [Rust / Field Manual](courses/rust-intro/README.md): Rust for programmers who know Python, PHP or TypeScript. 24 lessons on ownership, borrowing and the rest of the language, with questions and graded challenges. | compiler (Rust) | https://rust-intro.courses.bitshield.dev | [index.html](courses/rust-intro/index.html) |
 | [Gherkin / Field Manual](courses/gherkin-intro/README.md): the Gherkin language and behaviour-driven development, for engineers who know Python. 25 lessons with questions and graded challenges; behave and the reference Gherkin parser run in the browser. | compiler (Python) | https://gherkin-intro.courses.bitshield.dev | [index.html](courses/gherkin-intro/index.html) |
 | [Lean / Field Manual](courses/lean-intro/README.md): proving programs correct in Lean 4, for programmers who know Python. 16 lessons, each with a lab that Lean itself checks. | lab | https://lean-intro.courses.bitshield.dev | [index.html](courses/lean-intro/index.html) |
-| [Introduction to Algebra with Lean](courses/lean-intro-algebra/README.md) uses Lean and Mathlib to teach algebra from exact arithmetic through the quadratic formula. Its 44 lessons include 220 questions and 44 local labs. [Full syllabus](docs/lean-intro-algebra-plan.md) | lab | https://lean-intro-algebra.courses.bitshield.dev | [index.html](courses/lean-intro-algebra/index.html) |
+| [Introduction to Algebra with Lean](courses/lean-intro-algebra/README.md) uses Lean and Mathlib to teach algebra from exact arithmetic through the quadratic formula. Its 44 lessons include 220 questions and 44 in-page labs. [Full syllabus](docs/lean-intro-algebra-plan.md) | lab | https://lean-intro-algebra.courses.bitshield.dev | [index.html](courses/lean-intro-algebra/index.html) |
 | [Story Atlas](courses/agile-better-stories/README.md) is an interactive field guide to 50 ideas for writing, discussing and splitting user stories. | Astro field guide | https://agile-better-stories.courses.bitshield.dev | [Local setup](courses/agile-better-stories/README.md) |
 | [User Story Mapping](courses/agile-user-story-mapping/README.md) takes a team from a one-line request to a story map, a first release and a build plan in nine lessons, with a cheat sheet and a team workshop. | Astro short course | https://agile-user-mapping-stories.courses.bitshield.dev | [Local setup](courses/agile-user-story-mapping/README.md#local-development) |
 
 A course using the shared lesson engine is in one of two **modes**, set by `data-mode` on its page's `<body>`:
 
 - **compiler**: C compiles and runs in the browser with a bundled WebAssembly Clang. Lessons have runnable cells, predict-the-output questions and challenges graded by tests. A compiler course with `data-language="rust"` on `<body>` teaches Rust instead: its code runs through the Rust Playground, and the checks use the `rustc` on this machine. One with `data-language="python"` runs Python in the page with Pyodide, with behave and the reference Gherkin parser installed.
-- **lab**: the practical work happens on the learner's own machine. The **Linux lab** tab gives instructions, checks to tick and a notebook saved in the browser. The compiler isn't loaded. A lab course in another language renames the tab and chooses its highlighting with attributes on `<body>`, as `lean-intro` does.
+- **lab**: each lesson includes instructions, a checklist and a notebook saved in the browser. **Linux lab** records work done on Linux. The two Lean courses provide a workspace with the lab already open, a checker and a reference solution.
 
 ## Layout
 
@@ -36,7 +36,7 @@ engine/                the shared lesson engine; each course publishes the modul
   compiler/            in-browser C compiler and challenge test driver (compiler courses)
   rust/                Rust Playground client and challenge test driver (Rust compiler courses)
   python/              Pyodide in a worker, behave, and the challenge test driver (Python compiler courses)
-  lab/                 Linux lab notebook (lab courses)
+  lab/                 notebook and checklist (lab courses)
   lean/                client and editor for the Lean checking service (Lean lab courses)
   math/                typeset formulas with KaTeX, for pages that load it (lean-intro-algebra)
 public/                404 page, headers, health check and robots.txt, copied into every course
@@ -60,7 +60,7 @@ dist/<id>/             build output (not committed)
 
 The build rewrites `../../engine/` to `engine/` and points cross-course links at their published addresses, so each course deploys on its own. `tools/courses.cjs` stops the build and the checks if two courses share a Worker, domain or storage key. It also stops them if a page loads a missing file or a cross-course link goes to the wrong address.
 
-A Lean course can check a lab file from its page. The page sends the file to a checking service, whose whole interface is [docs/lean-check-api.md](docs/lean-check-api.md). `services/lean-check/` is the [hosted service](services/lean-check/README.md), and the commands below do not touch it.
+**Check** sends the lab to the [Lean checking service](docs/lean-check-api.md). The panel shows the result for the current line. **All messages** opens the full report. **Show goals** sends a separate copy to inspect proof steps and the expected types of holes. Moving the cursor needs no further requests. `services/lean-check/` is the [hosted service](services/lean-check/README.md), and the commands below do not touch it.
 
 ## Commands
 

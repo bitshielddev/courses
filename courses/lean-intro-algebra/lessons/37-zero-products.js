@@ -1,6 +1,6 @@
 // Lesson 37: When a product is zero.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "zero-products",
     category: parts[8],
@@ -13,7 +13,7 @@
         title: "Catch the zero before multiplying",
         body: [
           "Lesson 36 found the point where two lines meet. A curved graph can meet a line twice. To see how an equation can give you two candidates, start with the multiplication table. Predict these four entries before you run the line.",
-          { code: "#eval [(0 * 7 : ℚ), (-4) * 0, 0 * 0, (-4) * 7]", name: "Scratch.lean" },
+          { code: "#eval [(0 * 7 : ℚ), (-4) * 0, 0 * 0, (-4) * 7]", name: "Lean example" },
           { text: "[0, 0, 0, -28]" },
           "The first three products share an output but the zero comes from different places. In the third entry both factors are zero. Read the statement “at least one factor is zero” so that it includes that entry. The fourth product illustrates what happens when both factors have a nonzero size. A negative sign can change the sign of their product, but cannot make its size zero.",
           "On paper there is another way to see why the list of possibilities is complete. Suppose $ab=0$. If $a=0$, you have found a zero factor. If $a$ is nonzero, divide both sides by $a$, as in lesson 24. The result is $b=0$. The assumption needed for division is precisely what the first possibility settled.",
@@ -26,7 +26,7 @@
           {
             code: String.raw`theorem zero_factors (a b : ℝ) : a * b = 0 ↔ a = 0 ∨ b = 0 := by
   exact mul_eq_zero`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Lean spells “or” with `∨`. Read the right side of the theorem aloud as “a equals zero or b equals zero”. Mathematical “or” allows both. On the left of `↔` is a statement about one multiplication. On the right are two alternatives about the numbers that went into it.",
           "The theorem `mul_eq_zero` supplies the whole equivalence over the reals. Suppose you already have `h` saying that a particular product equals zero. The command `rw [mul_eq_zero] at h` replaces the fact you have with its equivalent pair of alternatives. It does not pick a factor for you.",
@@ -41,7 +41,7 @@
   rcases h with ha | hb
   · linarith
   · linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The vertical bar in `rcases h with ha | hb` separates cases. In the first goal `ha` says that $a=0$. Together with $a=b$, that makes $b$ zero too. In the second goal `hb` says that $b=0$, so now $a$ is zero as well. The two small bullets justify the same conclusion in different circumstances.",
           {
@@ -59,16 +59,16 @@
   rcases h with h₁ | h₃
   · linarith
   · linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
-          "Read the proof with your cursor on the rewrite, then on the case split. First `h` changes shape. Only the split creates two goals. In each case the remaining arithmetic is linear, so the same last command succeeds twice. The polynomial in the original hypothesis has disappeared by the time `linarith` starts.",
+          "After **Check**, choose **Show goals**. Move from `rw` to `rcases` and then to the first bullet. First `h` changes shape. Only the split creates two goals. In each case the remaining arithmetic is linear, so the same last command succeeds twice. The polynomial in the original hypothesis has disappeared by the time `linarith` starts.",
         ],
       },
       {
         title: "Why six behaves differently",
         body: [
           "Try to build the same argument from $ab=6$. Would it force $a=6$ or $b=6$? Run three different products and compare their factors.",
-          { code: "#eval [(2 * 3 : ℚ), (-1) * (-6), (1 / 2) * 12]", name: "Scratch.lean" },
+          { code: "#eval [(2 * 3 : ℚ), (-1) * (-6), (1 / 2) * 12]", name: "Lean example" },
           { text: "[6, 6, 6]" },
           "All three give six. The pair $(2,3)$ alone refutes the proposed conclusion. With $a$ nonzero the equation determines $b=6/a$, but there are infinitely many choices of $a$. Zero is special because dividing zero by any nonzero number still leaves zero. Lesson 38 uses that special value to solve a quadratic completely.",
         ],
@@ -127,8 +127,6 @@
         level: "core",
         title: "Track the zero through both cases",
         prompt: [
-          "Save Lab37.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('37'),
           "In exercise 1 recover the crossing point from two equations. Predict the two pairs of products in exercises 2 and 3. In the next three proofs, identify which factor the hypothesis sets to zero before you call `linarith`.",
           "For exercise 7 choose two factors of six and use the same pair in the product and the two inequalities. Record how your pair tests the proposed statement.",
           {
@@ -137,8 +135,6 @@
               "Name the factor that vanishes in each branch. State what this gives for x and why the same bound follows in either branch. A counterexample must satisfy the premise and violate both alternatives.",
             ],
           },
-          checkLab('37'),
-          solution('37'),
         ],
         hints: [
           "In exercise 1 equate the two expressions for y, then substitute once.",

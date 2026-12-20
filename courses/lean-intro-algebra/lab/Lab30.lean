@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 30 · Square roots
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab30.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Compare the two orders of taking a square root and squaring. Check your proof and explain
+exactly where the sign matters.
+Finish with no errors and no holes left.
 -/
 
 public section

@@ -10,7 +10,7 @@
   const recorded = window.C_RECORDED || {};
   const lessons = window.C_LESSONS || [];
   // Each course page sets these on <body>. See the course skill or README for the meanings.
-  // data-mode: "compiler" (graded C challenges in the browser) or "lab" (a notebook for work done on the learner's machine).
+  // data-mode: "compiler" (graded challenges) or "lab" (a notebook and, for Lean, a workspace).
   // data-storage-key: where this course keeps progress. Never change it once the course is published.
   // data-legacy-storage-key: optional older key whose progress is migrated on first load.
   // Optional wording, for courses that are not about C on Linux:
@@ -124,15 +124,18 @@
     return entry;
   }
 
-  const quizState = (lesson, index) => (entryFor(lesson).quiz[index] ??= {});
-  const challengeState = (lesson, challenge) => (entryFor(lesson).challenges[challenge.id] ??= {});
+  // Replacement exercises can start fresh without relabelling earlier answers or changing URLs.
+  const quizKey = (lesson, index) => lesson.quiz[index].progressKey ?? index;
+  const labKey = challenge => challenge.progressKey ?? challenge.id;
+  const quizState = (lesson, index) => (entryFor(lesson).quiz[quizKey(lesson, index)] ??= {});
+  const challengeState = (lesson, challenge) => (entryFor(lesson).challenges[labKey(challenge)] ??= {});
 
   function stats(lesson) {
     const entry = save.lessons[lesson.id];
-    const passed = challenge => Boolean(entry?.challenges?.[challenge.id]?.passed);
+    const passed = challenge => Boolean(entry?.challenges?.[labKey(challenge)]?.passed);
     const required = lesson.challenges.filter(challenge => challenge.level !== 'stretch');
     const stretch = lesson.challenges.filter(challenge => challenge.level === 'stretch');
-    const quizDone = lesson.quiz.filter((_, index) => entry?.quiz?.[index]?.passed).length;
+    const quizDone = lesson.quiz.filter((_, index) => entry?.quiz?.[quizKey(lesson, index)]?.passed).length;
     const requiredDone = required.filter(passed).length;
     const total = lesson.quiz.length + required.length;
     const done = quizDone + requiredDone;
@@ -365,7 +368,9 @@
     if (currentTab === 'challenge') {
       if (labMode) {
         stage.className = 'lesson-layout is-linux-lab';
-        window.CLocalLab.render(stage, lesson, { lessons, labTitle, challengeState, renderBlock, hintBox, persist, renderProgress, renderFooter });
+        const lab = lesson.challenges[0];
+        const previous = lab.progressKey && save.lessons[lesson.id]?.challenges?.[lab.id];
+        window.CLocalLab.render(stage, lesson, { lessons, labTitle, challengeState, renderBlock, hintBox, persist, renderProgress, renderFooter, previous });
       } else {
         renderChallenge(stage, lesson);
       }

@@ -1,13 +1,9 @@
 /-!
 # Lab 06 · Induction
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab06.lean
-
-Every proof here starts with `induction … with` and has one case for the empty value and one
-for a value with one more piece. In the second case, look at the goal panel for the induction
-hypothesis before you do anything else.
+In each induction, give one case for the empty value and one for a value with one
+more piece. Press Check, then Show goals. Find the induction hypothesis on the
+first tactic in the second case.
 -/
 
 def countdown : Nat → List Nat

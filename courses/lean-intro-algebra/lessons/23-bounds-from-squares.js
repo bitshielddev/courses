@@ -1,7 +1,7 @@
 // Lesson 23 · An inequality from a square
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "bounds-from-squares",
@@ -24,10 +24,10 @@
             code: lean`theorem with_a_fact (x : ℝ) : -1 ≤ x^2 := by
   have hs : 0 ≤ x^2 := sq_nonneg x
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Read the indented proof as two sentences. First, “I know $0\\le x^2$.” The word `have` gives that fact a local name, `hs`. After the colon comes its precise statement, and after `:=` comes the proof of that statement. Here the proof is the familiar `sq_nonneg x`. Second, “therefore $-1\\le x^2$.” The final `linarith` can use the new fact as well as any hypotheses from the declaration.",
-          "In the goal panel, put the cursor after the `have` line. The goal is still the original inequality. What has changed above the line? Move the cursor to the start of the proof and back to compare. A fact named this way is available in the remaining proof; choosing a different local name changes none of the mathematics.",
+          "Choose **Show goals** after **Check**, then put the cursor on the `linarith` below `have`. The goal is still the original inequality. What has changed above the line? Move between the `have` and `linarith` lines to compare. A fact named this way is available in the remaining proof; choosing a different local name changes none of the mathematics.",
         ],
       },
       {
@@ -37,7 +37,7 @@
           {
             code: lean`#eval [[(1 : ℚ)^2 + 4^2 - 2 * 1 * 4, (1 - 4)^2],
   [3^2 + 3^2 - 2 * 3 * 3, (3 - 3)^2]]`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           { text: lean`[[9, 9], [0, 0]]` },
           "For $a=1$, $b=4$, the gap is 9. For $a=b=3$ the gap closes. Expanding $(a-b)^2$ explains both rows at once. Its terms are $a^2$, $-ab$, $-ba$ and $b^2$. Collect them and you get exactly $a^2+b^2-2ab$. Since the left side of that identity is a square, the gap is nonnegative for every pair of real numbers.",
@@ -46,7 +46,7 @@
             code: lean`theorem product_bound (a b : ℝ) : 2 * a * b ≤ a^2 + b^2 := by
   have hs : 0 ≤ (a - b)^2 := sq_nonneg (a - b)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "There is a nonlinear choice here, and it is visible in the proof. You chose $a-b$ as the base and applied `sq_nonneg` to it. When checking the final arithmetic, Lean can normalize the products in the given inequality. Once they are in matching terms, moving $2ab$ to the other side is a linear rearrangement. A call to `linarith` by itself does not invent the nonnegative square.",
           {
@@ -61,7 +61,7 @@
           {
             code: lean`theorem expose_square (x : ℝ) : x^2 - 4 * x + 5 = (x - 2)^2 + 1 := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The identity tells you something the three visible signs did not. The expression is a square plus 1. Even if the square vanishes, there is still a whole unit left. You can use this on paper to establish the more precise lower bound, and hence the strict positivity asked for in lesson 22.",
           { math: "1\\le x^2-4x+5", theorem: "bound_by_one" },
@@ -69,7 +69,7 @@
             code: lean`theorem bound_by_one (x : ℝ) : 1 ≤ x^2 - 4 * x + 5 := by
   have hs : 0 ≤ (x - 2)^2 := sq_nonneg (x - 2)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Identify the different jobs of `ring` and `linarith` here. The identity in the first block is true by expansion alone. A lower bound also needs order information. The second block supplies exactly that with the square fact. At $x=2$ the square becomes zero, so an attempted bound larger than 1 would fail there.",
         ],
@@ -78,7 +78,7 @@
         title: "Return to the course quadratic",
         body: [
           "Look back at the table of $x^2-4x+3$ from lesson 7 and its factors from lesson 10. The factors explain why it takes value zero at 1 and 3. What happens between those inputs? Recheck the three entries at 1, 2 and 3.",
-          { code: lean`#eval [(1 : ℚ)^2 - 4 * 1 + 3, 2^2 - 4 * 2 + 3, 3^2 - 4 * 3 + 3]`, name: "Scratch.lean" },
+          { code: lean`#eval [(1 : ℚ)^2 - 4 * 1 + 3, 2^2 - 4 * 2 + 3, 3^2 - 4 * 3 + 3]`, name: "Lean example" },
           { text: lean`[0, -1, 0]` },
           "Compare this quadratic with the one in the previous section. Only the constant term has changed, from 5 to 3. Every output goes down by 2, so try lowering the bound by 2 as well. The square is still $(x-2)^2$.",
           { math: "-1\\le x^2-4x+3", theorem: "quadratic_lower" },
@@ -86,13 +86,13 @@
             code: lean`theorem quadratic_lower (x : ℝ) : -1 ≤ x^2 - 4 * x + 3 := by
   have hs : 0 ≤ (x - 2)^2 := sq_nonneg (x - 2)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "One more statement completes the claim that $-1$ is the least value. A lower bound alone need never be attained; even $-100$ is a lower bound for this quadratic. Give an input that actually produces $-1$.",
           {
             code: lean`theorem quadratic_at_two : (2 : ℝ)^2 - 4 * 2 + 3 = -1 := by
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Keep those two pieces of evidence together in your notebook. One concerns an arbitrary $x$. The other concerns one chosen input. Together they rule out all lower values and show that the proposed least value occurs. You will see both facts again when you draw the graph in lesson 33.",
         ],
@@ -105,7 +105,7 @@
             code: lean`theorem shifted_bound (x : ℝ) : -4 ≤ x^2 + 6 * x + 5 := by
   have hs : 0 ≤ (x + 3)^2 := sq_nonneg (x + 3)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The new bound is attained at $x=-3$. Check it by substitution. The sign of the base is easy to reverse accidentally: if you use $x-3$ as the base, expansion gives the wrong middle term. Comparing that term is quicker than trying several whole proofs.",
           "In the lab you will choose the square for another expression and explain why your bound is the best one possible. That finishes Part 4. In lesson 24 you will inspect a different hidden assumption when an argument cancels the same factor on both sides.",
@@ -176,18 +176,14 @@
         level: "core",
         title: "Find a sharp bound and defend it",
         prompt: [
-          "Open Lab23.lean in your maths_workbook project.",
-          ...fetchLab('23'),
           "Use the square that is supplied in exercises 2 to 4. For exercise 5 choose your own square, expand it, and work out on paper the difference between that square and the expression in the file. Fill in the bound before you ask Lean to prove it.",
-          "For exercise 6, close Scratch.lean and explain the new bound to someone who has not seen your proof. Then read the rubric. Save a separate note about the course quadratic for its later graph. Exercise 7 is an optional two-square variation.",
+          "For exercise 6, look away from your code and explain the new bound to someone who has not seen your proof. Then read the rubric. Save a separate note about the course quadratic for its later graph. Exercise 7 is an optional two-square variation.",
           {
             details: "Compare your explanation",
             body: [
               "Your explanation for exercise 6 should name your square, check its expansion, use its sign to cover every input, and give an input attaining the bound. The last point explains why raising this particular bound is impossible.",
             ],
           },
-          checkLab('23'),
-          solution('23'),
         ],
         hints: [
           "For exercise 2, the theorem giving the sign asks for the base of the square. The goal after that fact is a rearrangement.",

@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 39 · When does x² = a have two answers?
 
-Run `lake lean Lab39.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+List the possible roots before writing proofs. Check each direction and record a
+counterexample to the false claim.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

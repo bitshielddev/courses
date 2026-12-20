@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 11 · Tests are not proofs
 
-Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab11.lean
-
-You are done when it prints nothing at all: no errors, and no warning about `sorry`. This lab has
-no Stretch section.
+Check one conjecture at a time. Record any counterexample before changing the statement, then
+check your proof over the reals.
+Finish with no errors and no holes left.
 -/
 
 public section

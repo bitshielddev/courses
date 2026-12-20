@@ -36,7 +36,7 @@ export const availableCourses = [
     title: 'Introduction to Lean 4',
     format: 'Language course',
     lessons: 16,
-    description: 'Learn to prove programs correct. Work through recursion, induction and binary search in local Lean labs for Python programmers.',
+    description: 'Learn to prove programs correct. Explore recursion, induction and binary search in interactive Lean labs for Python programmers.',
     url: 'https://lean-intro.courses.bitshield.dev/',
     cover: 'Lean',
     theme: 'navy',

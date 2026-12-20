@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 41 · The least value of a quadratic
 
-Run `lake lean Lab41.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+Give a bound and an input that attains it. Press Check to test both claims and explain how the
+square gives the bound.
+Finish with no errors and no holes left.
 -/
 
 public section

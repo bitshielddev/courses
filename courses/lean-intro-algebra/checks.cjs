@@ -2,13 +2,13 @@
 //
 // The shared Lean checks (tools/lean/checks.cjs) make Lean accept everything the lessons quote and
 // hand out: the reading files and lab sources build with no warnings, lab/ is current, each
-// starter reports only its holes, every quoted block comes from the lesson's sources, and each
-// lesson links its own lab files. This course also requires every published solution to run
-// clean in a learner's project (`checkSolutions`), and adds five rules of its own:
+// starter reports only its holes, every quoted block comes from the lesson's sources, and the
+// workspace loads both the starter and the solution. This course also checks every solution
+// with the same Mathlib options as the hosted checker (`checkSolutions`), and adds five rules:
 //
 //   6. A lab file starts with `module` and `public import Mathlib`, imports nothing else, opens
-//      `public section` and declares no axiom. That is what makes it run cleanly in the project
-//      lesson 1 creates. Without `module`, Lake warns about Mathlib's module system on every check
+//      `public section` and declares no axiom. The workspace and hosted checker use this
+//      header. Without `module`, Lake warns about Mathlib's module system on every check
 //      (for a file outside a library no setting turns that off); with a plain `import`, public
 //      statements cannot mention ℝ.
 //   7. A lab uses only the Lean its lesson or an earlier one has introduced (the tables below).

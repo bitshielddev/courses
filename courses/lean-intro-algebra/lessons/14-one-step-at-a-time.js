@@ -3,7 +3,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'one-step-at-a-time',
@@ -20,13 +20,13 @@
           'Compute first. The left side is lesson 7’s rule `cost`, so the question is which input costs 11. Try five inputs, two of them not whole numbers.',
           { code: lean`def cost (x : ℚ) : ℚ := 2 * x + 3
 
-#eval [cost 3, cost (7 / 2), cost 4, cost (9 / 2), cost 5]`, name: 'Scratch.lean' },
+#eval [cost 3, cost (7 / 2), cost 4, cost (9 / 2), cost 5]`, name: 'Lean example' },
           { text: lean`[9, 10, 11, 12, 13]` },
           'Only 4 gives 11, and the values climb by 1 with every half step, so it looks as if no other input could. That is evidence, in lesson 11’s sense of the word. A table covers the rows you wrote. It says nothing about 4.0001, or about the real numbers that are not fractions at all.',
           'So say exactly what is being claimed: **any real number x that satisfies $2x + 3 = 11$ is 4**. This is a claim with a hypothesis, the kind lesson 13 introduced. The equation is the given fact, and $x = 4$ is what has to be shown.',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
-  sorry`, name: 'Scratch.lean' },
-          'Read it aloud: for every real number x, given the fact `h` that $2x + 3 = 11$, x is 4. At the start of the proof the goal panel has the equation above the line and the answer on it:',
+  sorry`, name: 'Lean example' },
+          'Read it aloud: for every real number x, given the fact `h` that $2x + 3 = 11$, x is 4. Use **Check** and **Show goals** on the proof’s `sorry`. The equation is above the line and the proposed answer is on it.',
           { text: lean`x : ℝ
 h : 2 * x + 3 = 11
 ⊢ x = 4` },
@@ -49,7 +49,7 @@ print(solve(Eq(2 * x + 3, 11), x))   # [4]`, lang: 'python' }, 'The answer `[4]`
           'The equation doubles x and then adds 3. The working undoes those two operations in reverse order: it subtracts 3 first, and halves second.',
           'Lesson 13’s `rw [h]` cannot follow this working as it stands. `rw [h]` looks for the left side of `h`, which is `2 * x + 3`, in the goal, and the goal `x = 4` has none:',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
-  rw [h]`, name: 'Scratch.lean' },
+  rw [h]`, name: 'Lean example' },
           { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
   2 * x + 3
 in the target expression
@@ -62,7 +62,7 @@ in the target expression
             'The third is **arithmetic** on particular numbers: 11 less 3 is 8, and half of 8 is 4.',
           ] },
           'The first step is the one to learn. Because it holds for every x, you can test it with numbers before you trust it. Put 5, $\\tfrac{7}{2}$ and $-1$ through “double, add 3, subtract 3, halve”:',
-          { code: lean`#eval [((2 * 5 + 3) - 3 : ℚ) / 2, ((2 * (7 / 2) + 3) - 3) / 2, ((2 * (-1) + 3) - 3) / 2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [((2 * 5 + 3) - 3 : ℚ) / 2, ((2 * (7 / 2) + 3) - 3) / 2, ((2 * (-1) + 3) - 3) / 2]`, name: 'Lean example' },
           { text: lean`[5, 7 / 2, -1]` },
           'Each number comes back unchanged. The step does nothing to x. Its use is that it writes x in a form with $2x + 3$ inside it, and $2x + 3$ is the one thing the given equation speaks about.',
           'Each equals sign in the chain has exactly one reason, and the three reasons are of three kinds: algebra, the given fact, arithmetic. You already have a command for each kind.',
@@ -75,7 +75,7 @@ in the target expression
           { code: lean`theorem only_four (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
   calc x = ((2 * x + 3) - 3) / 2 := by ring
     _ = (11 - 3) / 2 := by rw [h]
-    _ = 4 := by norm_num`, name: 'Scratch.lean' },
+    _ = 4 := by norm_num`, name: 'Lean example' },
           'The word `calc` starts the chain, and the first step is written in full: `x = ((2 * x + 3) - 3) / 2`. Every later line starts with `_`, which stands for the right side of the line above. So the second line says that `((2 * x + 3) - 3) / 2` equals `(11 - 3) / 2`, without your typing the long expression again. Indent the `_` lines, and keep them lined up under one another.',
           'The paper chain and the Lean chain match line for line, and each reason is a command from an earlier lesson.',
           { table: { head: ['On paper', 'In Lean', 'Reason'], rows: [
@@ -90,14 +90,24 @@ in the target expression
           { code: lean`theorem only_three (x : ℝ) (h : 5 * x - 4 = 11) : x = 3 := by
   calc x = ((5 * x - 4) + 4) / 5 := by ring
     _ = (11 + 4) / 5 := by rw [h]
-    _ = 3 := by norm_num`, name: 'Scratch.lean' },
+    _ = 3 := by norm_num`, name: 'Lean example' },
           'The shape is the same every time. Write x with the equation’s left side inside it, use the equation, do the arithmetic.',
         ],
       },
       {
         title: 'Stepping through the chain',
         body: [
-          'Each step of a `calc` is a small proof with a goal of its own. In `only_four`, click on a step’s reason, the word after `by`, and the goal panel shows the goal that reason has to prove. Here are the three.',
+          'Each equality in a `calc` chain has a proof of its own. When `calc` and `ring` share a line, **Show goals** gives the starting goal for the entire chain on that line. To inspect each step individually, put the reasons on separate lines as below. The `trace_state` lines also record those goals as ordinary messages. Press **Check**, choose **Show goals** and visit `ring`, `rw [h]` and `norm_num` in order.',
+          { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
+  calc x = ((2 * x + 3) - 3) / 2 := by
+        trace_state
+        ring
+    _ = (11 - 3) / 2 := by
+        trace_state
+        rw [h]
+    _ = 4 := by
+        trace_state
+        norm_num`, name: 'Lean example' },
           'The first step, for `ring`:',
           { text: lean`x : ℝ
 h : 2 * x + 3 = 11
@@ -114,7 +124,7 @@ h : 2 * x + 3 = 11
 ⊢ (11 - 3) / 2 = 4` },
           'No x is left. It is a fact about three numbers.',
           'Notice that `h` is above the line in all three goals, and only the second step uses it. A chain makes that visible: the proof depends on the equation in exactly one place.',
-          { native: 'A finished `calc` gives you a way to read any proof written this way, including the reference solutions. Click on each reason in turn, from the top, and the goal panel shows what that one step claims and what it may use.' },
+          { tip: 'Use `trace_state` if you want to keep a goal in **All messages** for a particular check. It leaves the proof unchanged. Remove the three trace lines and **Show goals** still works on each indented reason.' },
         ],
       },
       {
@@ -125,23 +135,23 @@ h : 2 * x + 3 = 11
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
   calc x = ((2 * x + 3) - 3) / 2 := by ring
     _ = (11 - 3) / 2 := by ring
-    _ = 4 := by norm_num`, name: 'Scratch.lean' },
+    _ = 4 := by norm_num`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 x : ℝ
 h : 2 * x + 3 = 11
 ⊢ x = 4` },
-          'In VS Code the red underline is under `by ring` on the second line of the chain, and the terminal gives that line’s number. The first and third lines are not marked. Now read the goal that is left. `ring` simplified both sides of the middle step as far as algebra goes: the left side came to `x`, the right side to `4`, and there it stopped. `x = 4` is no identity. It is the very claim being proved, and it is true only because of `h`, which `ring` does not read. A leftover goal that needs the given fact means that the step’s reason is `rw [h]`.',
+          'In **All messages**, find the error for `by ring` on the second line of the chain. The first and third steps both passed. Now read the goal that is left. `ring` simplified both sides of the middle step as far as algebra goes: the left side came to `x`, the right side to `4`, and there it stopped. `x = 4` is no identity. It is the very claim being proved, and it is true only because of `h`, which `ring` does not read. A leftover goal that needs the given fact means that the step’s reason is `rw [h]`.',
           '**The wrong step.** Suppose you undo the two operations in the wrong order, halving first and subtracting 3 second. The chain then arrives at $\\tfrac{5}{2}$:',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 5 / 2 := by
   calc x = (2 * x + 3) / 2 - 3 := by ring
     _ = 11 / 2 - 3 := by rw [h]
-    _ = 5 / 2 := by norm_num`, name: 'Scratch.lean' },
+    _ = 5 / 2 := by norm_num`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 x : ℝ
 h : 2 * x + 3 = 11
 ⊢ x = -3 / 2 + x` },
           'This time the message is on the first line of the chain, and it is the only one. Lean accepted the second step, because replacing $2x + 3$ by 11 is a fair use of `h`. It accepted the third, because $\\tfrac{11}{2} - 3$ is $\\tfrac{5}{2}$. The fault is in the first step, which claimed to be algebra. The goal that `ring` left says what the step amounts to: $x = -\\tfrac{3}{2} + x$, which is false for every x. Halving $2x + 3$ and then taking 3 away does not give x back:',
-          { code: lean`#eval [((2 * 5 + 3) / 2 - 3 : ℚ), (2 * 1 + 3) / 2 - 3, (2 * 0 + 3) / 2 - 3]`, name: 'Scratch.lean' },
+          { code: lean`#eval [((2 * 5 + 3) / 2 - 3 : ℚ), (2 * 1 + 3) / 2 - 3, (2 * 0 + 3) / 2 - 3]`, name: 'Lean example' },
           { text: lean`[7 / 2, -1 / 2, -3 / 2]` },
           'The inputs were 5, 1 and 0, and each came back $\\tfrac{3}{2}$ too small. No other reason will rescue this step, because what it says is false. Correct the step, not the reason.',
           { pitfall: 'One refused step is enough to sink a chain. Lean accepted two of the three steps above, and the claim $x = \\tfrac{5}{2}$ is still not proved. Until every line is accepted, nothing is.' },
@@ -215,14 +225,10 @@ h : 2 * x + 3 = 11
     challenges: [{
       id: 'lab-14-one-step-at-a-time', kind: 'lab', level: 'core', title: 'Three chains, and one to repair',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('14'),
         'The file has two sections. **Again** is two claims from given facts, as in lesson 13. **Prove** is the work of this lesson: three equations, each proved as a `calc` chain, and one chain that is wrong.',
         'Exercises 3 to 5 take away more of the chain each time. In exercise 3 the chain is written and one reason is missing. In exercise 4 the middle step is missing as well: write its expression, then the two reasons. In exercise 5 you write the whole chain. Start it by undoing what the equation does to x, in reverse order, as the lesson did for $2x + 3$.',
         'Exercise 6 is a chain that someone else wrote. Its answer is wrong, and every reason in it is a `sorry`. Do not begin by solving the equation yourself. Give each step its reason, and let Lean tell you which step it refuses. Then repair that step, the steps after it and the statement.',
-        checkLab('14'),
-        'You are done when the command prints nothing at all: no errors, and no warning that a declaration uses `sorry`.',
-        solution('14'),
+        'After **Check**, choose **Show goals** and move to the middle step of exercise 3. Which part of that equality came from `h`?',
       ],
       hints: [
         'Exercises 1 and 2: `rw [h]` first. Then look at the goal. In exercise 1 only numbers are left. In exercise 2 a letter is still there.',
@@ -231,10 +237,10 @@ h : 2 * x + 3 = 11
         'Exercise 6: with `ring`, `rw [h]` and `norm_num` as the three reasons, Lean refuses the first step only, and the goal it leaves is `x = -3 + x`. The equation multiplies x by 4 and then subtracts 6. To undo a subtraction, add.',
       ],
       checks: [
-        '`lake lean Lab14.lean` prints nothing: no errors and no `sorry` warnings.',
+        'My repaired chain and all the other proofs pass without errors or holes.',
         'In exercise 5, I wrote the chain myself, and each of its steps has `ring`, `rw [h]` or `norm_num` as its reason.',
         'In exercise 6, I saw which step Lean refused before I changed anything in the chain.',
-        'I clicked on a reason in one of my chains and read that step’s goal in the goal panel.',
+        'I used **Show goals** to read the equality for the middle step of exercise 3.',
       ],
       notes: [
         { label: 'Exercise 5: my chain on paper', placeholder: 'The three steps as you would write them on paper, and the reason for each: algebra, the given equation, or arithmetic.' },

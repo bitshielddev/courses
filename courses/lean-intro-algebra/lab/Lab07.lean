@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 07 · Letters, and rules you can run
 
-Three sections: Again, Compute and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab07.lean
-
-You are done when it prints the results of the four `#eval` lines of exercises 2 to 5 and no
-errors, and any warning about `sorry` is in the Stretch section, which you may leave for later.
+Predict your tables before checking. For a rule with a hole, fill the hole before removing the
+comment marks from its `#eval`. Inspect the result on that line.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

@@ -1,12 +1,8 @@
 /-!
 # Lab 11 · Loops and mutable variables
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab11.lean
-
-Write each function as a loop: `Id.run do`, a `let mut`, a `for`, and a `return`. The tests
-say what it should compute.
+Write loops for exercises 1 to 6. Read the tests, then press Check after each loop.
+Exercise 7 asks for proofs. In exercises 8 and 9, use `do` with `Option` and `Except`.
 -/
 
 /-! ## 1. A running total

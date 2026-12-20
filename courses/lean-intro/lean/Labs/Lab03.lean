@@ -1,11 +1,8 @@
 /-!
 # Lab 03 · Recursion and termination
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab03.lean
-
 Where a definition ends in `| _ => sorry`, replace that line with your own cases.
+Press Check after each definition. Several tests can point back to one unfinished function.
 -/
 
 /-! ## 1. Recursion on a number

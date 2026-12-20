@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 33 · A graph is a table with every row
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab33.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Test each proposed point against the formula. Check your proofs, then compare the results with
+the graph.
+Finish with no errors and no holes left.
 -/
 
 public section

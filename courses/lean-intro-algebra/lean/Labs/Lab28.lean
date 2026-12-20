@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 28 · Powers and their laws
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab28.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Predict the powers before inspecting the `#eval` result. Check each proposed law and keep any
+counterexamples in your notebook.
+Finish with no errors and no holes left.
 -/
 
 public section

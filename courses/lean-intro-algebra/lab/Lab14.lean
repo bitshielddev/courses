@@ -5,11 +5,9 @@ public import Mathlib
 /-!
 # Lab 14 · An equation, one step at a time
 
-Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab14.lean
-
-You are done when it prints nothing at all: no errors, and no warning about `sorry`.
+Check the chain one equality at a time. If a step fails, use All messages to find the first
+error, then inspect the reason for that step.
+Finish with no errors and no holes left.
 -/
 
 public section
@@ -41,8 +39,8 @@ chain. Every reason in a chain is one of three: `ring` for algebra that holds fo
 
 ### 3. One reason missing (warm-up)
 
-Any solution of 3x + 5 = 20 is 5. The chain is written. Its middle step has no reason yet: put
-the cursor on that line, read the goal, and replace the `sorry`. -/
+Any solution of 3x + 5 = 20 is 5. Check the chain and use Show goals on the `sorry`
+in the middle step. Read the equality and complete the step. -/
 
 theorem only_five (x : ℝ) (h : 3 * x + 5 = 20) : x = 5 := by
   calc x = ((3 * x + 5) - 5) / 3 := by ring

@@ -5,12 +5,8 @@ public import Mathlib
 /-!
 # Lab 02 · A calculator that never rounds
 
-Two sections: Again and Compute. There is nothing to prove yet. Check the file from the
-`maths_workbook` folder with
-
-    lake lean Lab02.lean
-
-You are done when it prints the results of the seven `#eval` lines, and no errors or warnings.
+Put the cursor on each `#eval` line after Check. Compare its value with your prediction.
+Record your results and explanation in the notebook.
 -/
 
 public section
@@ -21,9 +17,8 @@ namespace Lab02
 
 ### 1. Run one line (warm-up)
 
-Put the cursor on the `#eval` line and read its result in the goal panel. After you have made
-your predictions for exercises 2 to 5, check the whole file from the terminal. Compare its first
-result with the one you saw here. -/
+How many seconds are there in a day? Predict the result, press Check and put the cursor on
+this line. Give the units with your answer in the notebook. -/
 
 #eval 60 * 60 * 24
 --! begin solution
@@ -34,8 +29,8 @@ result with the one you saw here. -/
 /-! ## Compute
 
 In exercises 2 to 5, predict before you run. Write what you expect each line to print in the
-notebook, and only then put the cursor on the line, or check the file. Where your prediction and
-Lean's answer differ, work out why before you go on.
+notebook, then read the message for that line. If your prediction differs from Lean’s answer,
+work out why before you go on.
 
 ### 2. Three fractions (warm-up)
 

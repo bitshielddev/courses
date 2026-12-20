@@ -3,10 +3,6 @@ import Std.Tactic.BVDecide
 /-!
 # Lab 13 · Machine integers
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab13.lean
-
 `bv_decide` proves a claim about fixed-width integers by checking every bit pattern, or
 shows you the pattern that breaks it. Several statements here are false as written. For
 those, run `bv_decide`, read the counterexample, and repair the statement before you prove it.
@@ -46,8 +42,8 @@ theorem pred_lt (x : UInt8) (h : x ≠ 0) : x - 1 < x := by
 
 /-! ## 3. A false claim about a bound
 
-If `a` and `b` are both below 200, is their sum below 400? Not in 8 bits. Lower the bound on
-the inputs until the claim is true, and no further. -/
+If `a` and `b` are both below 200, can their 8-bit sum be smaller than `a`? Lower the
+bound on the inputs until the claim is true, and no further. -/
 
 --! begin solution
 theorem sum_ge (a b : UInt8) (ha : a < 128) (hb : b < 128) : a + b ≥ a := by
@@ -137,3 +133,9 @@ theorem neg_pos (x : Int8) (h : x < 0) (hmin : x ≠ -128) : -x > 0 := by
 --! | theorem neg_pos (x : Int8) (h : x < 0) : -x > 0 := by
 --! |   sorry
 --! end solution
+
+/-! Compare these reports after completing exercises 1 and 5. Which proof uses a
+native computation? -/
+
+#print axioms is_even
+#print axioms absDiff_spec

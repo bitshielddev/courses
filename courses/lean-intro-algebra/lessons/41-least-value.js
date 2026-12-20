@@ -1,6 +1,6 @@
 // Lesson 41: The least value of a quadratic.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "least-value",
     category: parts[8],
@@ -16,7 +16,7 @@
           {
             code: String.raw`#eval [(0 : ℚ)^2 - 4 * 0 + 3, (1 : ℚ)^2 - 4 * 1 + 3, (2 : ℚ)^2 - 4 * 2 + 3,
   (3 : ℚ)^2 - 4 * 3 + 3, (4 : ℚ)^2 - 4 * 4 + 3]`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           { text: "[3, 0, -1, 0, 3]" },
           "Write the output as $(x-2)^2-1$. By lesson 22 the square is always nonnegative. Subtracting one gives a bound of minus one, exactly the bound you proved in lesson 23. To call it the least value, you need one further fact. An input must actually attain this bound. The square vanishes at $x=2$, giving output minus one.",
@@ -24,12 +24,12 @@
             code: String.raw`theorem lower_bound (x : ℝ) : -1 ≤ x^2 - 4 * x + 3 := by
   have hs := sq_nonneg (x - 2)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           {
             code: String.raw`theorem attained : ((2 : ℝ)^2 - 4 * 2 + 3) = -1 := by
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "These claims play different roles. “At least minus two” is also true for every input but is never attained. Checking the row at two by itself proves attainment but would allow the curve to dip lower elsewhere. Combining the two claims is what establishes a minimum.",
         ],
@@ -41,7 +41,7 @@
           {
             code: String.raw`theorem mirror (t : ℝ) : (2 + t)^2 - 4 * (2 + t) + 3 = (2 - t)^2 - 4 * (2 - t) + 3 := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "For instance, one and three are equally far from two and both give zero. Zero and four are each two units away and both give three. The vertical line through the common midpoint is the mirror line. The number two is an input; minus one is the corresponding output. Label both axes when you mark the vertex.",
         ],
@@ -50,7 +50,7 @@
         title: "Move only the constant",
         body: [
           "Keep the quadratic and linear coefficients fixed and change the constant to c. Then $x^2-4x+c=(x-2)^2+(c-4)$. Predict the least output for c equal to one, three and five. Check those predictions at the input two.",
-          { code: "#eval [(2 : ℚ)^2 - 4 * 2 + 1, (2 : ℚ)^2 - 4 * 2 + 3, (2 : ℚ)^2 - 4 * 2 + 5]", name: "Scratch.lean" },
+          { code: "#eval [(2 : ℚ)^2 - 4 * 2 + 1, (2 : ℚ)^2 - 4 * 2 + 3, (2 : ℚ)^2 - 4 * 2 + 5]", name: "Lean example" },
           { text: "[-3, -1, 1]" },
           {
             widget: "plot",
@@ -103,7 +103,7 @@
             code: String.raw`theorem upper_bound (x : ℝ) : -(x - 1)^2 + 5 ≤ 5 := by
   have hs := sq_nonneg (x - 1)
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Here the bound goes in the opposite direction. The coefficient of the square is negative, so the vertex gives a greatest value. The step that changes the inequality is multiplication by minus one, the sign rule of lesson 20. In lesson 42 the completed square will also supply a formula for the roots.",
         ],
@@ -163,8 +163,6 @@
         level: "core",
         title: "Prove the value and where it happens",
         prompt: [
-          "Save Lab41.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('41'),
           "Keep your completed square from exercise 1. For each minimum and maximum in the lab, fill in both the bound and the input that attains it. In the symmetry exercise a single centre must appear on both sides.",
           "Use the notes from lessons 23, 33 and 40 for the final written explanation. Compare the input and output at the vertex with your original table.",
           {
@@ -173,8 +171,6 @@
               "The graph locates a candidate. The nonnegative square controls all inputs. Substitution at the centre shows the bound is attained.",
             ],
           },
-          checkLab('41'),
-          solution('41'),
         ],
         hints: [
           "Write a candidate’s completed square before choosing your bound.",

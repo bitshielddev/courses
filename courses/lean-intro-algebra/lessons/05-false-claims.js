@@ -2,7 +2,7 @@
 // first thing to suspect, and the two honest repairs. It introduces no Lean.
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'false-claims',
@@ -17,15 +17,15 @@
         body: [
           'Lesson 4 ended on a promise: `norm_num` cannot prove a false claim. This lesson asks it to try. There is no new Lean in it. What is new is one message, and what to do when you see it.',
           'Start with a result, so that the arithmetic is not in doubt.',
-          { code: lean`#eval (2 + 2 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (2 + 2 : ℚ)`, name: 'Lean example' },
           { text: lean`4` },
           'Now claim something else.',
           { code: lean`example : (2 : ℚ) + 2 = 5 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 ⊢ False` },
-          'VS Code marks the proof with a red underline, and the terminal prints the message with the file name and the line number in front. Read it in two parts.',
-          '**`unsolved goals`** means the proof ended with something still to prove. In lesson 4 the goal panel went from the claim to no goals when `norm_num` ran. Here the proof came to its end and a goal was left over.',
+          'After **Check**, open **All messages** and select the line number for this error. Read the message in two parts.',
+          '**`unsolved goals`** means the proof ended with something still to prove. In lesson 4, `norm_num` settled the arithmetic. Here a goal was left over.',
           '**`⊢ False`** is that leftover goal. The `⊢` marks a goal, as before. `False` is Lean’s name for the claim that is never true. It has no proof, by anyone, with any command. `norm_num` did the arithmetic on the left and got 4. That left the claim $4 = 5$, which it knows to be impossible, so it replaced the claim with `False` and stopped.',
           'So the message has a plain reading. **For a numerical claim like this one, with no assumptions, `⊢ False` after `norm_num` means the claim was false.** The fault is not in the proof, and no other proof would have worked.',
           'The message is the same whatever kind of claim it was. Here are a false equation between fractions and a false `<`:',
@@ -33,11 +33,11 @@
   norm_num
 
 example : (2 : ℚ) / 3 < 3 / 5 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'Each one reports the same two lines:',
           { text: lean`error: unsolved goals
 ⊢ False` },
-          'Once you have read each error, remove that example from `Scratch.lean` so it leaves the panel clear for the next one. The first claim adds the tops and adds the bottoms. The second has its fractions the wrong way round: $\\tfrac{2}{3}$ is $\\tfrac{10}{15}$, and $\\tfrac{3}{5}$ is $\\tfrac{9}{15}$.',
+          'If you tried these examples in the workspace, remove them and check again before continuing. The first claim adds the tops and adds the bottoms. The second has its fractions the wrong way round: $\\tfrac{2}{3}$ is $\\tfrac{10}{15}$, and $\\tfrac{3}{5}$ is $\\tfrac{9}{15}$.',
           'Notice what the message leaves out. It does not say what the left side really is, or which number is wrong. Lean has said no, and finding out why is your job. The rest of the lesson is about how.',
           { compare: 'A failing `assert` in Python raises `AssertionError` when the program reaches that line, on that run. Lean refuses a false claim when the file is checked, before anything is run or built on it. A file with a false claim in it never checks cleanly.' },
         ],
@@ -48,12 +48,12 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
           'It is tempting to treat an error as a problem with the proof, and to go looking for a stronger command. For a false claim there is none. A proof is a chain of steps, Lean checks every step, and no chain of correct steps ends at something false.',
           'One word does make the error go away, and it is `sorry`:',
           { code: lean`example : (2 : ℚ) + 2 = 5 := by
-  sorry`, name: 'Scratch.lean' },
+  sorry`, name: 'Lean example' },
           { text: 'warning: declaration uses `sorry`' },
-          'The red underline has turned yellow, and nothing has been proved. `sorry` fills any hole, a hole in a false claim included. That is why lesson 4 called it a hole and not a proof.',
+          'The error has become a warning. The claim is still unproved. `sorry` fills any hole, a hole in a false claim included. That is why lesson 4 called it a hole and not a proof.',
           'Here are the three outcomes you have seen for these numerical claims.',
           { table: { head: ['Lean reports', 'What it means'], rows: [
-            ['Nothing', 'The claim is proved.'],
+            ['A completed check with no error or hole in this proof', 'Lean accepted the proof.'],
             ['`warning: declaration uses sorry`', 'The claim has a hole in it. It has not been checked.'],
             ['`error: unsolved goals` and `⊢ False`, after `norm_num`', 'The claim is false as it is written.'],
           ] } },
@@ -66,17 +66,17 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
         body: [
           'Some claims are not false outright. They are false in the type they were written in. Lesson 3 showed that the type decides what subtraction and division do, and a claim takes its arithmetic from its type.',
           'Take 5 away and put 5 back, and you are where you started: $3 - 5 + 5 = 3$. Compute the left side in two types.',
-          { code: lean`#eval (3 : ℕ) - 5 + 5`, name: 'Scratch.lean' },
+          { code: lean`#eval (3 : ℕ) - 5 + 5`, name: 'Lean example' },
           { text: lean`5` },
-          { code: lean`#eval (3 : ℤ) - 5 + 5`, name: 'Scratch.lean' },
+          { code: lean`#eval (3 : ℤ) - 5 + 5`, name: 'Lean example' },
           { text: lean`3` },
           'In ℕ the subtraction comes first and stops at 0, by lesson 3’s convention, and then $0 + 5$ is 5. In ℤ the subtraction reaches $-2$, and adding 5 brings it back to 3. So one claim gets two verdicts.',
           { code: lean`example : (3 : ℕ) - 5 + 5 = 3 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 ⊢ False` },
           { code: lean`example : (3 : ℤ) - 5 + 5 = 3 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'The second is accepted, in silence.',
           'Division does the same. Halve 7 and double the result, and you have 7 again: $7 \\div 2 \\times 2 = 7$. Here is the left side in three types.',
           { table: { head: ['Type', 'Line', 'Lean prints', 'Why'], rows: [
@@ -86,7 +86,7 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
           ] } },
           'The claim is false in ℕ and in ℤ, where `norm_num` leaves `⊢ False`, and true in ℚ:',
           { code: lean`example : (7 : ℚ) / 2 * 2 = 7 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           { pitfall: 'A claim copied from paper is nearly always meant about fractions, or about numbers that can go below zero. Lean checks it in the type you wrote. Lesson 4 showed the opposite accident, a claim about fractions that became true in ℕ for the wrong reason. Either way, the type is part of the claim.' },
         ],
       },
@@ -95,14 +95,14 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
         body: [
           'A false claim has to be changed before it can be proved. There are two honest ways to change it, and which one is right depends on what you meant.',
           '**Change the claim.** You meant these numbers in this type, and the value was wrong. Find the true value with `#eval`, and state that.',
-          { code: lean`#eval (1 / 2 + 1 / 3 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (1 / 2 + 1 / 3 : ℚ)`, name: 'Lean example' },
           { text: lean`5 / 6` },
           { code: lean`example : (1 / 2 + 1 / 3 : ℚ) = 5 / 6 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           '**Change the type.** The claim was right, and it was about other numbers than the ones you wrote. “Take 5 away and put 5 back” is a fact about integers, so it is stated in ℤ, as in the last section. “Halve and double” is a fact about fractions, so it is stated in ℚ.',
           'Sometimes both repairs are open, and they say different things. Here is the subtraction again, kept in ℕ, with the claim changed:',
           { code: lean`example : (3 : ℕ) - 5 + 5 = 5 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'This is a true claim about natural numbers. It records what ℕ’s subtraction does, where the ℤ version records the fact you learned at school. Which of the two you wanted is a question about what you meant, and Lean cannot answer it for you.',
           'The whole routine, which the lab uses on every claim:',
           { steps: [
@@ -157,7 +157,7 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
         q: 'A proof by `norm_num` fails on a claim about particular numbers. What should you check first?',
         options: [
           { t: 'Whether `sorry` makes the error go away.', why: 'It always does, for any claim, true or false. That tells you nothing, and leaves a hole where a proof should be.' },
-          { t: 'Whether VS Code needs restarting.', why: 'The message came from Lean doing the arithmetic. It will say the same after a restart.' },
+          { t: 'Whether to press Check again without editing.', why: 'The arithmetic is unchanged. Compare the expression with the proposed answer first.' },
           { t: 'Whether the claim is true: `#eval` its left side, in the claim’s type, and compare with the right side.', ok: true, why: 'If the claim is false no proof will work, so the statement is the first thing to suspect. One `#eval` settles it.' },
           { t: 'Whether a different proof command gets through.', why: 'If the claim is false, none will, and the search teaches you nothing. Find out first whether the claim is true.' },
         ],
@@ -177,8 +177,6 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
     challenges: [{
       id: 'lab-05-false-claims', kind: 'lab', level: 'core', title: 'Judge, repair, prove',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('05'),
         'The file has three sections. **Again** is two true claims of lesson 4’s kind: replace each `sorry` with the proof. **Prove** has three claims to judge, and **Stretch** has one more.',
         'In exercises 3 to 5 you are not told whether the claim is true. At least one is true as it is written, and at least one is false. Each exercise has a sentence in the lab file that says what was meant. Judge each claim the same way.',
         { steps: [
@@ -192,9 +190,7 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
         { text: lean`error: unsolved goals
 ⊢ False` },
         'Exercise 6 is false as written, and you repair it twice: once by changing the type, and once, in a second `example` that you add, by changing the claim.',
-        checkLab('05'),
-        'You are done when the command reports no errors, and any warning that a declaration uses `sorry` is in the Stretch section. It also prints the results of the `#eval` lines you added, which you may leave in the file.',
-        solution('05'),
+        'Leave your `#eval` lines in place as evidence. Check once more and use **All messages** to confirm that only Stretch may still contain a hole.',
       ],
       hints: [
         'Exercises 1 and 2 are one proof command each.',
@@ -203,7 +199,7 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
         'Exercise 6: temperatures go below zero, so the type that was meant is ℤ. In ℕ the subtraction stops at 0, and then 1 is added. That gives the right-hand side of the second claim.',
       ],
       checks: [
-        '`lake lean Lab05.lean` reports no errors, and any `sorry` warnings are in the Stretch section.',
+        'Lean accepted the repairs. Any remaining holes are in Stretch.',
         'In exercises 3 to 5, I ran `norm_num` on each claim as it was first written, and noted which ones left `⊢ False`.',
         'For each false claim, I evaluated its left side with `#eval` before I changed anything.',
         'Each repair says what the sentence in the lab file means: I changed the value where the value was wrong, and the type where the type was wrong.',

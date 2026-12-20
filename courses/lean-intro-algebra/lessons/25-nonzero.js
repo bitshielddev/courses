@@ -1,7 +1,7 @@
 // Lesson 25 · Showing a number is not zero
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'nonzero', category: parts[5],
@@ -14,11 +14,11 @@
         body: [
           "In lesson 24 every cancellation came with a condition. A formula on paper might say “for $x\\ne3$”; the algebra in the next line might actually divide by $x-3$. You have to connect the condition you know to the condition the next step needs. Before looking for a tactic, copy the entire denominator onto a line by itself.",
           "Here are four candidates for denominators. Predict which one rules out the input being tested. Pay attention to the sign of the last entry.",
-          { code: lean`#eval [(-4 : ℚ), (-2)^2 + 1, 2 - 2, (-4) * (1 / 2)]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(-4 : ℚ), (-2)^2 + 1, 2 - 2, (-4) * (1 / 2)]`, name: 'Lean example' },
           { text: "[-4, 5, 0, -2]" },
           "The negative entries are safe divisors. The third entry is the only zero. For numerical expressions you can finish the question on the spot. Ask Lean for a proof rather than an evaluation when you need the fact inside a later argument.",
           { code: lean`example : (5 / 3 : ℝ) ≠ 0 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           "In this example there are no unknowns. Lean checks the arithmetic with `norm_num`. If an unknown remains, examine the expression that produced it. The rest of the lesson is about three shapes you will repeatedly see.",
         ],
       },
@@ -27,13 +27,13 @@
         body: [
           "Suppose a measurement takes d seconds and someone guarantees that its duration is strictly positive. Zero cannot meet that guarantee. Mathlib calls this implication `ne_of_gt`. In `ne_of_gt h` the type of h tells Lean which value is greater and what it is greater than.",
           { code: lean`theorem positive_denominator (d : ℝ) (h : 0 < d) : d ≠ 0 := by
-  exact ne_of_gt h`, name: 'Scratch.lean' },
+  exact ne_of_gt h`, name: 'Lean example' },
           "What if the guarantee were only $0\\le d$? A duration of zero satisfies that condition. Trying a tactic will never supply the missing strictness. Write down a particular value first whenever you are unsure whether an assumption suffices.",
           "Now consider $x^2+1$. The input x can be positive, negative or zero. Yet $x^2$ is at least zero in every case, so adding one leaves a positive margin. Lesson 22’s `positivity` recognizes this combination.",
           { code: lean`theorem safe_denominator (x : ℝ) : x^2 + 1 ≠ 0 := by
-  positivity`, name: 'Scratch.lean' },
+  positivity`, name: 'Lean example' },
           { code: lean`theorem safe_ratio (x : ℝ) : (x^2 + 1) / (x^2 + 1) = 1 := by
-  exact div_self (safe_denominator x)`, name: 'Scratch.lean' },
+  exact div_self (safe_denominator x)`, name: 'Lean example' },
           "Read the nested application from the inside out. First `safe_denominator x` proves a fact about this particular expression. The result has exactly the type `div_self` expects. You can pass a proof into another theorem much as you pass the result of one function into another.",
         ],
       },
@@ -42,7 +42,7 @@
         body: [
           "If you subtract two numbers, the result is zero exactly when they were the same number. This is the right argument for a denominator of the form $x-3$. You have no reason to claim it is positive: try $x=1$. You do have a reason to say it is nonzero when x differs from 3.",
           { code: lean`theorem shifted_denominator (x : ℝ) (hx : x ≠ 3) : x - 3 ≠ 0 := by
-  exact sub_ne_zero.mpr hx`, name: 'Scratch.lean' },
+  exact sub_ne_zero.mpr hx`, name: 'Lean example' },
           "The library gives an equivalence under the name `sub_ne_zero`. In this use its left side is `x - 3 ≠ 0` and its right side is `x ≠ 3`. The suffix `.mpr` takes the right side back to the left. Read the goal and the available hypothesis before choosing the direction. A different sign, for example $3-x$, would ask about the inputs in the opposite order.",
           { tip: "Keep the proof short by naming the condition that the problem actually states. A caller usually knows two inputs differ. Inside your proof convert that fact at the point where the denominator comes up." },
         ],
@@ -52,10 +52,10 @@
         body: [
           "A combined denominator might be $(x-3)y$. A product of two nonzero reals is nonzero. If you know only that the first factor is nonzero, try setting the second one to zero. If you know both facts, `mul_ne_zero` takes them in the order the factors appear.",
           { code: lean`theorem safe_product (x y : ℝ) (hx : x ≠ 3) (hy : y ≠ 0) : (x - 3) * y ≠ 0 := by
-  exact mul_ne_zero (sub_ne_zero.mpr hx) hy`, name: 'Scratch.lean' },
+  exact mul_ne_zero (sub_ne_zero.mpr hx) hy`, name: 'Lean example' },
           "Trace the proof at $x=1,y=-2$. The first factor is $-2$, the second is $-2$, and the product is 4. The proof works equally well when the factors have opposite signs. It never needs to decide which possibility holds.",
           "Addition behaves differently. Predict the sum and product in the next line. Use the result to test the proposed rule “any two nonzero numbers have a nonzero sum”.",
-          { code: lean`#eval [(3 + (-3) : ℚ), 3 * (-3)]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(3 + (-3) : ℚ), 3 * (-3)]`, name: 'Lean example' },
           { text: "[0, -9]" },
           "When planning a cancellation, note which route you used: compute a known number, show a strict sign, use unequal inputs, or check both factors. In lesson 26 you will supply these facts to a command that clears several denominators in one step.",
         ],
@@ -114,12 +114,9 @@
       id: 'lab-25-nonzero', kind: 'lab', level: 'core',
       title: "Supply the nonzero facts",
       prompt: [
-        ...fetchLab('25'),
         "Save the starter and repair exercise 1 by changing the statement. For each later goal, put a short note beside the denominator saying which information you will use.",
         "Exercise 7 is optional. If you try it, keep your counterexample to the original assertion beside the proof of your replacement.",
-        checkLab('25'),
         { details: "Compare your explanation with the rubric", body: ["A good explanation gives a reason for strictness when it uses a sign, or identifies the excluded input when it uses a difference. For a product, name both factors."] },
-        solution('25'),
       ],
       hints: [
         "For exercises 2 and 3, ask whether the denominator is a particular number or a number with a sign.",

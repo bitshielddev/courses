@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 29 · Zero and negative exponents
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab29.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Check the values at negative exponents. Read the fractions on the `#eval` lines and record
+what happens when the base is zero.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -27,7 +27,7 @@ example (x : ℝ) : (x^2)^3 * x = x^7 := by
 
 ### 2. One step below zero (warm-up)
 
-Predict the value of the power of 5 and then run the file. Record the fraction. -/
+Predict the value of the power of 5 and then press Check. Record the fraction. -/
 
 #eval (5 : ℚ)^(-1 : ℤ)
 

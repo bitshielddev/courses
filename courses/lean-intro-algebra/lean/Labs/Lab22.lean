@@ -5,15 +5,9 @@ public import Mathlib
 /-!
 # Lab 22 · Squares are never negative
 
-Open the lab in your maths_workbook project. From the project folder, run
-
-    lake lean Lab22.lean
-
-Where you see `(sorry : Prop)`, replace the whole parenthesized hole with a comparison or pair
-of comparisons.
-
-Finish the core and warm-up exercises and record the requested evidence in the notebook.
-The finished file has no errors. Any remaining hole warnings must be in the optional Stretch.
+Test the sign at zero first. Replace each `(sorry : Prop)` with a comparison. Inspect the
+failed experiment in exercise 6, then comment it out and check again.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -90,10 +84,13 @@ theorem square_and_positive (x y : ℝ) (hy : 0 < y) : 0 < x^2 + y := by
 /-!
 ### 6. Where the command stops (core)
 
-In Scratch.lean try the claim and proof from the last section of the reading. Record the
-diagnostic and which term has unknown sign. Test x = 0 and x = 2 on paper and keep the
-question for lesson 23.
+Remove the leading `-- ` from the two lines below and press Check. Record the message for
+`positivity` and identify the term of unknown sign. Put the comment marks back and check
+again. Test x = 0 and x = 2 on paper and keep the question for lesson 23.
 -/
+
+-- example (x : ℝ) : 0 < x^2 - 4 * x + 5 := by
+--   positivity
 
 --! begin solution
 -- The command cannot prove strict positivity for the expanded x² − 4x + 5. The term −4x changes

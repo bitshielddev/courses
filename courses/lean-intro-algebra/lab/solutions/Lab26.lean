@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 26 · Fractions with letters
 
-Check this file with `lake lean Lab26.lean` in your maths_workbook folder.
-Finish the numbered exercises and record the requested observations in the workbook tab.
-When you finish, Lean should report no errors or warnings about holes.
+Predict each missing expression. After Check, use Show goals to compare the targets before and
+after clearing the denominators.
+Finish with no errors and no holes left.
 -/
 
 public section

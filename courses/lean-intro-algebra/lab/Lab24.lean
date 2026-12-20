@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 24 · The zero that hides
 
-Check this file with `lake lean Lab24.lean` in your maths_workbook folder.
-Finish the numbered exercises and record the requested observations in the workbook tab.
-When you finish, Lean should report no errors or warnings about holes.
+Before each cancellation, find the denominator and decide when it can vanish. Check that your
+repaired statements include every condition you used.
+Finish with no errors and no holes left.
 -/
 
 public section

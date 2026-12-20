@@ -1,11 +1,8 @@
 /-!
 # Lab 02 · Functions, types and data
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab02.lean
-
-Each `#guard` is a test. Read the tests to see what a function should do.
+Read each `#guard` to see what a function should do. Fill in one function, press Check
+and revisit its tests. Tests for functions that still use `sorry` can wait.
 -/
 
 /-! ## 1. Several arguments
@@ -86,7 +83,8 @@ def Direction.turnRight : Direction → Direction
 
 /-! ## 5. A fact about every direction
 
-There are four cases. Split on them, and each one is settled by computing. -/
+There are four cases. Split on them, then use `trace_state` on the next line to see
+all four goals. Each is settled by computing. -/
 
 theorem four_rights (d : Direction) : d.turnRight.turnRight.turnRight.turnRight = d := by
   --! begin solution

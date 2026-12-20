@@ -1,10 +1,6 @@
 /-!
 # Lab 08 · Saying what correct means
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab08.lean
-
 This lab is about statements as much as proofs. In part 2 you write a specification yourself,
 and tests tell you whether it says what you meant.
 -/

@@ -1,14 +1,11 @@
 /-!
 # Lab 10 · Case study: binary search
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab10.lean
-
 The lesson verified `bisectLeft`, which finds the first position whose element is not below
 `x`. Here you verify its sibling, which finds the first position whose element is above
 `x`. Python calls them `bisect_left` and `bisect_right`. The proofs have the same shape as
-the lesson's, with the roles of the two branches exchanged. Keep the lesson open beside this.
+the lesson's, with the roles of the two branches exchanged. Use Show goals in
+each branch to see which bound moved.
 -/
 
 def SortedArray (a : Array Nat) : Prop :=

@@ -3,57 +3,50 @@ module
 public import Mathlib
 
 /-!
-# Lab 01 · Set up the workbook
+# Lab 01 · One order, two prices
 
-The first file you download into the workbook. If it checks, your setup works, and every later
-lab arrives and is checked the same way. It has two sections: Set up, which you have already done
-if you can read this in VS Code, and Compute. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab01.lean
-
-You are done when it prints the results of the two `#eval` lines, and no errors or warnings.
+The cinema charges £3 per ticket and £2 once per order.
+Press Check, then move the cursor between the lines starting with `#eval`.
 -/
 
 public section
 
 namespace Lab01
 
-/-! ## Set up
+/-! ### 1. A first result
 
-### 1. Install (warm-up)
-
-Nothing to do in this file. By now these are true: in a new terminal, `elan --version` prints a
-version number, and VS Code has the Lean 4 extension.
-
-### 2. Create the project (warm-up)
-
-Nothing to do in this file either. By now these are true: there is a folder called
-`maths_workbook` with a `lakefile.toml` in it, this file is in that folder beside `lakefile.toml`,
-and that folder is the one VS Code has open. -/
-
-/-! ## Compute
-
-### 3. Run this file, in the editor and in the terminal (warm-up)
-
-Put the cursor on each `#eval` line in turn, and read its result in the goal panel. Then check the
-file from a terminal in the `maths_workbook` folder, with the command at the top, and find the
-same two results there. Write both pairs in the notebook. -/
+Predict the value, then look at the message for this line. -/
 
 #eval 2 + 2
--- Lean prints 4.
+-- The result is 4.
 
-#eval 365 * 24
--- Lean prints 8760, the number of hours in a year of 365 days.
+/-! ### 2. Four tickets
 
-/-!
-### 4. Record what you installed (warm-up)
+Which line pays the booking fee once? What does the other line charge for? -/
 
-Nothing to run in this file. In the terminal, still in the `maths_workbook` folder, run
+#eval 2 + 3 * 4
+#eval (2 + 3) * 4
+-- £14 buys four tickets with one booking fee.
+-- £20 buys four tickets with four fees. Three extra fees cost £6.
 
-    lake --version
+/-! ### 3. An order that hides the difference
 
-and write what it prints in the notebook. It should name Lean version 4.36.0. Add how long the
-project's download took, and how long this file took to check the first time and the second
-time. -/
+Change the number of tickets in both lines below from four to one.
+Press Check again. Why do the two totals agree? -/
+
+#eval 2 + 3 * 1
+#eval (2 + 3) * 1
+-- Both give £5. There is one order and it contains exactly one ticket.
+
+/-! ### 4. An order that exposes it
+
+Choose a number of tickets greater than one and different from four.
+Add both calculations below this comment. Check your totals and use the notebook
+to explain the difference by counting extra fees. -/
+
+#eval 2 + 3 * 5
+#eval (2 + 3) * 5
+-- Five tickets cost £17 with one fee and £25 with five fees.
+-- The second bill has four extra fees, adding £8.
 
 end Lab01

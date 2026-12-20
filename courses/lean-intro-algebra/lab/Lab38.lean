@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 38 · Solving by factoring
 
-Run `lake lean Lab38.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+Check one direction at a time. Use Show goals to distinguish a choice you must make from two
+cases you must cover.
+Finish with no errors and no holes left.
 -/
 
 public section

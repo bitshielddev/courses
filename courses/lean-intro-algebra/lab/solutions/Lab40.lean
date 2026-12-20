@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 40 · Completing the square
 
-Run `lake lean Lab40.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+Complete each square on paper. Check the identities and use any leftover terms to locate a
+missing correction.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

@@ -4,7 +4,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'if-and-only-if',
@@ -24,7 +24,7 @@
           'That second reading is one you can compute. Lesson 14 tabulated the left side of the equation, which is lesson 7’s rule `cost`, at five values of $x$:',
           { code: lean`def cost (x : ℚ) : ℚ := 2 * x + 3
 
-#eval [cost 3, cost (7 / 2), cost 4, cost (9 / 2), cost 5]`, name: 'Scratch.lean' },
+#eval [cost 3, cost (7 / 2), cost 4, cost (9 / 2), cost 5]`, name: 'Lean example' },
           { text: lean`[9, 10, 11, 12, 13]` },
           'Ask two questions of each value. Is $2x + 3$ equal to 11? Is $x$ equal to 4?',
           { table: { head: ['$x$', '$2x + 3$', 'Is $2x + 3 = 11$?', 'Is $x = 4$?'], rows: [
@@ -36,9 +36,9 @@
           ] } },
           'The two answers agree in every row. That is evidence for the claim, from five numbers. The claim is about every real number, so it needs a proof.',
           { compare: ['The same experiment in Python compares two booleans with `==`:', { code: `print(all((2 * x + 3 == 11) == (x == 4) for x in range(-100, 101)))`, lang: 'python' }, 'It prints `True`: the two conditions agreed at each of the 201 integers tried. Like any test, it says nothing about the numbers it did not try.'] },
-          'Lean writes “if and only if” as `↔`. Type `\\iff` and then a space, and VS Code puts the symbol in its place. Here is the statement, with a hole where the proof will go:',
+          'Lean writes “if and only if” as `↔`. Type `\\iff` and then a space to insert the symbol in the workspace. Here is the statement, with a hole where the proof will go:',
           { code: lean`example (x : ℝ) : 2 * x + 3 = 11 ↔ x = 4 := by
-  sorry`, name: 'Scratch.lean' },
+  sorry`, name: 'Lean example' },
           'Read it aloud: for any real number $x$, $2x + 3 = 11$ if and only if $x = 4$. This time there is no hypothesis in brackets before the colon. Both equations come after it, because neither is simply given: each is supposed in one direction and proved in the other.',
         ],
       },
@@ -47,8 +47,8 @@
         body: [
           'An `↔` makes two claims, so its proof has two parts. The command that splits it is `constructor`. Put it where the `sorry` was:',
           { code: lean`example (x : ℝ) : 2 * x + 3 = 11 ↔ x = 4 := by
-  constructor`, name: 'Scratch.lean' },
-          'The proof is not finished, so Lean marks it as an error for now. Put the cursor at the end of the `constructor` line and read the goal panel.',
+  constructor`, name: 'Lean example' },
+          'The proof is not finished, so Lean marks it as an error for now. Press **Check** and find the unsolved goals in **All messages**. Lean lists both tasks left by `constructor`.',
           { text: lean`case mp
 x : ℝ
 ⊢ 2 * x + 3 = 11 → x = 4
@@ -65,7 +65,7 @@ x : ℝ
           'Take the first goal. It is an “if … then”, and on paper you prove one of those with the word “suppose”: suppose $2x + 3 = 11$, and work towards $x = 4$. Lean’s word for “suppose” is `intro`. Add it under `constructor`:',
           { code: lean`example (x : ℝ) : 2 * x + 3 = 11 ↔ x = 4 := by
   constructor
-  intro h`, name: 'Scratch.lean' },
+  intro h`, name: 'Lean example' },
           { text: lean`case mp
 x : ℝ
 h : 2 * x + 3 = 11
@@ -95,7 +95,7 @@ x : ℝ
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           { table: { head: ['On paper', 'In Lean'], rows: [
             ['There are two things to prove', '`constructor`'],
             ['Left to right. Suppose $2x + 3 = 11$', '`· intro h`'],
@@ -104,12 +104,12 @@ x : ℝ
             ['Write 4 in place of $x$', '`rw [h]`'],
             ['$2 \\cdot 4 + 3$ is 11', '`norm_num`'],
           ] } },
-          'Step through it with the cursor, as in lesson 14. After the first `intro h` the panel shows one goal, because the bullet has set the other aside:',
+          'Press **Check** and choose **Show goals**. Put the cursor on `linarith` below the first `intro h`. The panel shows one goal because the bullet has set the other aside.',
           { text: lean`case mp
 x : ℝ
 h : 2 * x + 3 = 11
 ⊢ x = 4` },
-          'After the second `intro h` it shows the other:',
+          'Move to `rw [h]` below the second `intro h`. The other direction is in focus.',
           { text: lean`case mpr
 x : ℝ
 h : x = 4
@@ -129,9 +129,9 @@ Please focus on the current goal, for instance using ` + '`·`' + lean` (typed a
           'In mathematics the difference decides whether a statement is true. Take $x = 2$ and $x^2 = 4$. One direction is fine: if $x = 2$ then $x^2 = 4$, by a substitution.',
           { code: lean`theorem two_squared (x : ℝ) (h : x = 2) : x^2 = 4 := by
   rw [h]
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'The other direction is the claim lesson 15 tested and found false: if $x^2 = 4$ then $x = 2$. There is a second number whose square is 4.',
-          { code: lean`#eval [(2 : ℚ)^2, (-2)^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 : ℚ)^2, (-2)^2]`, name: 'Lean example' },
           { text: lean`[4, 4]` },
           'So $x^2 = 4 \\iff x = 2$ is a false statement, although half of it is true. Ask the two questions of section 1 at $x = -2$. Is $x^2 = 4$? Yes. Is $x = 2$? No. The answers disagree, and one such number is a counterexample to the whole `↔`. Lean finds the trouble in the first bullet:',
           { code: lean`example (x : ℝ) : x^2 = 4 ↔ x = 2 := by
@@ -140,7 +140,7 @@ Please focus on the current goal, for instance using ` + '`·`' + lean` (typed a
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           { text: lean`error: linarith failed to find a contradiction
 case mp.h1
 x : ℝ
@@ -158,7 +158,7 @@ failed` },
         body: [
           'Go back to what the theorem says about its equation: a real number satisfies $2x + 3 = 11$ exactly when it is 4. So 4 is a solution and nothing else is. That is everything “solve the equation” asks for, in one line: **the solutions of $2x + 3 = 11$ are exactly: 4**.',
           'From here on, to solve an equation in this course is to state that line as an `↔` and prove it. The routine is the same for every equation. Take $5x - 2 = 3x + 8$. On paper: subtract $3x$ from both sides to get $2x - 2 = 8$, add 2 to get $2x = 10$, and divide by 2 to get $x = 5$. Then check, by computing both sides at 5:',
-          { code: lean`#eval [(5 * 5 - 2 : ℚ), 3 * 5 + 8]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(5 * 5 - 2 : ℚ), 3 * 5 + 8]`, name: 'Lean example' },
           { text: lean`[23, 23]` },
           'Then the statement, and a proof with the same shape as before.',
           { math: tex`5x - 2 = 3x + 8 \iff x = 5`, theorem: 'solutions_exactly_five' },
@@ -168,7 +168,7 @@ failed` },
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           'The 5 in the statement was yours to find. Lean checks the claim, and does not solve the equation for you. Put a wrong number after the `↔` and at least one bullet will fail.',
           'Here is everything this lesson added.',
           { table: { head: ['New', 'What it does', 'How to type it'], rows: [
@@ -191,7 +191,7 @@ failed` },
     ],
     quiz: [
       {
-        q: 'The goal is `3 * x = 12 ↔ x = 4`. What does the goal panel show after `constructor`?',
+        q: 'The goal is `3 * x = 12 ↔ x = 4`. Which goals does `constructor` create?',
         options: [
           { t: 'No goals: `constructor` proves an `↔`.', why: '`constructor` only splits the goal. Each direction still needs a proof of its own.' },
           { t: 'One goal, `x = 4`, with `h : 3 * x = 12` above the line.', why: 'That is the first goal after `intro h`. And the second direction has not gone away: it waits as a goal of its own.' },
@@ -242,29 +242,25 @@ x : ℝ
     challenges: [{
       id: 'lab-17-if-and-only-if', kind: 'lab', level: 'core', title: 'Three equations both ways, and one statement to repair',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('17'),
         'The file has two sections. **Again** is the two directions for one equation, as lesson 16 left them: two theorems. **Prove** joins them into one `↔`, gives you two more equations to solve in full, and ends with a statement that is false as it stands.',
         'Exercises 3 to 5 take away a little more each time. In exercise 3 one line is missing. In exercise 4 the bullets are there, and empty. In exercise 5 the answer is missing from the statement as well: solve the equation on paper, replace the `sorry` after `x =` with your answer, and then write the proof. To type `·`, type `\\.` and then a space.',
         'Exercise 6 is a false statement, so do not try to prove it. Run the `#eval` line above it, find the number that breaks one direction, and rewrite the statement so that it claims only the direction that holds, with a hypothesis in brackets as in lesson 16. Then prove that.',
-        checkLab('17'),
-        'You are done when the command prints the two squares of exercise 6, no errors, and no warning that a declaration uses `sorry`.',
-        solution('17'),
+        'Press **Check** and put the cursor on the `#eval` in exercise 6. Explain the two equal values before you repair the statement.',
       ],
       hints: [
-        'Exercise 3: put the cursor after the first `intro h`. The panel shows `h : 4 * x - 5 = 7` above the line and `x = 3` on it. That is exercise 2 again.',
+        'Exercise 3: use **Show goals** on the `sorry` below the first `intro h`. The panel shows `h : 4 * x - 5 = 7` above the line and `x = 3` on it. That is exercise 2 again.',
         'Exercise 4: each bullet starts with `intro h`. After it, the first bullet has the equation as `h` and the answer as its goal, which is work for lesson 15’s command. The second has the answer as `h` and the equation as its goal: substitute, then do the arithmetic.',
         'Exercise 5: expand the bracket to get $3x - 3 = x + 5$, and then collect the $x$ terms on one side. Compute both sides at your answer before you type it. The proof starts with `constructor` and has the shape of exercise 4.',
         'Exercise 6: $(-3)^2$ is 9 as well, so $x^2 = 9$ does not give $x = 3$. The direction that holds starts from $x = 3$. State it as `(h : x = 3) : x^2 = 9`, and prove it the way you proved exercise 1.',
       ],
       checks: [
-        '`lake lean Lab17.lean` prints `[9, 9]`, no errors and no `sorry` warnings.',
-        'In exercises 3 and 4, I read the goal panel after each `intro h`, and saw the hypothesis appear above the line.',
+        'I saw `[9, 9]` on the `#eval` line. The check reports no errors or holes.',
+        'In exercises 3 and 4, I moved to the tactic below each `intro h` and saw the new hypothesis above `⊢`.',
         'In exercise 5, I solved the equation on paper and computed both sides at my answer before I typed it.',
         'In exercise 6, I found a number that makes one side of the `↔` true and the other false, and wrote it in the notebook.',
       ],
       notes: [
-        { label: 'Exercise 4: the two goals', placeholder: 'The two goals the panel shows after constructor. Which one is the check, and which says that nothing else works?' },
+        { label: 'Exercise 4: the two goals', placeholder: 'The two goals created by constructor. Which one is the check, and which says that nothing else works?' },
         { label: 'Exercise 5: paper working', placeholder: 'Your working, one step a line, and then both sides of the equation at your answer.' },
         { label: 'Exercise 6: the repair', placeholder: 'The number that breaks the statement, the direction it breaks, and the statement you proved in its place.' },
       ],

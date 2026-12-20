@@ -1,13 +1,11 @@
 // The lab notebook, used by courses whose <body> has data-mode="lab".
-// The learner does the practical work on their own machine (Linux, unless the page's
-// data-lab-title says otherwise), and only the notebook lives in this page. A Lean course that
-// names a checking service (engine/lean/) also lets them edit and check the lab file here.
+// Linux labs record work done on Linux. Lean labs include a workspace and a notebook.
 window.CLocalLab = (() => {
   'use strict';
 
   const { element, inline, prose } = window.CUI;
 
-  function render(stage, lesson, { lessons, labTitle, challengeState, renderBlock, hintBox, persist, renderProgress, renderFooter }) {
+  function render(stage, lesson, { lessons, labTitle, challengeState, renderBlock, hintBox, persist, renderProgress, renderFooter, previous }) {
     const lab = lesson.challenges[0];
     const state = challengeState(lesson, lab);
     state.checks ??= [];
@@ -18,9 +16,12 @@ window.CLocalLab = (() => {
     lab.prompt.forEach((item, index) => instructions.append(renderBlock(item, `${lesson.id}:lab.${index}`)));
     if (lab.hints?.length) instructions.append(hintBox(lab.hints, state));
 
+    const workspace = window.CLeanWorkspace?.create({ lab, state, persist, previous });
     const notebook = element('section', 'lab-notebook');
     notebook.append(element('h2', 'section-title', 'Lab notebook'));
-    const saveNote = element('p', 'workspace-note', lab.notes?.length
+    const saveNote = element('p', 'workspace-note', workspace
+      ? 'Record what you found. This browser saves your draft, notes and checklist.'
+      : lab.notes?.length
       ? 'Record what happened on your machine. Your notes and checks are saved in this browser.'
       : 'Use the checks below to record your results.');
     notebook.append(saveNote);
@@ -60,7 +61,8 @@ window.CLocalLab = (() => {
     notebook.append(notes);
 
     const checks = element('fieldset', 'lab-checks');
-    checks.append(element('legend', 'notebook-label', labTitle === 'Linux lab' ? 'Check off what you verified on Linux' : 'Check off what you verified on your machine'));
+    const legend = workspace ? 'Check off what you verified' : labTitle === 'Linux lab' ? 'Check off what you verified on Linux' : 'Check off what you verified on your machine';
+    checks.append(element('legend', 'notebook-label', legend));
     const status = element('p', 'lab-check-status');
     status.setAttribute('role', 'status');
     function updateStatus() {
@@ -86,7 +88,6 @@ window.CLocalLab = (() => {
     updateStatus();
     notebook.append(checks, status);
     // Courses with a checking service get an editor for the lab file between the two.
-    const workspace = window.CLeanWorkspace?.create({ lesson, lab, state, persist });
     if (workspace) stage.classList.add('has-lean-workspace');
     stage.append(instructions, ...(workspace ? [workspace] : []), notebook);
   }

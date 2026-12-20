@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 31 · A number that is not a fraction
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab31.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Check the guesses as exact fractions. Put the cursor on `#check` to read the library theorem
+and translate it into words.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -38,7 +38,7 @@ and the signed error after subtracting 2. Write the last two evaluation lines yo
 
 /-! ### 3. Read the borrowed theorem (core)
 
-Run the command and write its statement in ordinary words in the notebook.
+Press Check and read the message on this line. Restate it in ordinary words in the notebook.
 What type contains the square root? Which numbers cannot represent it? -/
 
 #check irrational_sqrt_two

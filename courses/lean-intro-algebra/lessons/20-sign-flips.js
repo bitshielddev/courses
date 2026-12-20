@@ -1,7 +1,7 @@
 // Lesson 20 · When the sign turns round
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "sign-flips",
@@ -20,7 +20,7 @@
         title: "Multiply the same pair three times",
         body: [
           "Lesson 19 moved two marks together along the number line. You could shift them to the other side of zero and their order stayed the same. Now keep the starting pair fixed at 2 and 5 and change the operation. Multiply both by 3, then by $-3$, then by 0. Before checking the numbers, predict which entry will be farther right in each pair.",
-          { code: lean`#eval [[3 * (2 : ℚ), 3 * 5], [(-3) * 2, (-3) * 5], [0 * 2, 0 * 5]]`, name: "Scratch.lean" },
+          { code: lean`#eval [[3 * (2 : ℚ), 3 * 5], [(-3) * 2, (-3) * 5], [0 * 2, 0 * 5]]`, name: "Lean example" },
           { text: lean`[[6, 15], [-6, -15], [0, 0]]` },
           "Read each inner list in its original order. The first pair gives $6<15$. In the second pair the entry that came from 2 is $-6$, farther right than $-15$. In the last pair both marks land at zero. No strict comparison between those new marks can be true.",
           {
@@ -55,7 +55,7 @@
         title: "Reflect the number line",
         body: [
           "There is a way to predict the second row without memorizing an instruction to flip a symbol. Write $-3$ as $(-1)\\cdot3$. The factor 3 first takes the marks to 6 and 15. The factor $-1$ puts each mark the same distance from zero on the opposite side. The farther-right mark is now the farther-left one.",
-          { code: lean`#eval [-(2 : ℚ), -5, -(2 + 3)]`, name: "Scratch.lean" },
+          { code: lean`#eval [-(2 : ℚ), -5, -(2 + 3)]`, name: "Lean example" },
           { text: lean`[-2, -5, -5]` },
           "These are $-2$, $-5$ and the negative of $2+3$. The original 5 is three units to the right of 2. After reflecting, $-5$ is three units to the left of $-2$. Draw an arrow from 2 to 5 on paper, and draw the image of its tail and head on the negative side. Its length gives the change in magnitude. Its direction tells you how to read the new comparison.",
           "Try a pair on opposite sides of zero, such as $-1<4$. Multiplying both by $-2$ gives 2 and $-8$. The same reversal occurs. The sign to inspect is the sign of the **multiplier**. The inputs can be positive, negative or on opposite sides.",
@@ -68,13 +68,13 @@
           {
             code: lean`theorem positive_scale (a b c : ℝ) (h : a < b) (hc : 0 < c) : c * a < c * b := by
   exact mul_lt_mul_of_pos_left h hc`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Read the last line from left to right. The command `exact` accepts a proof whose conclusion matches the current goal. The name `mul_lt_mul_of_pos_left` asks for two pieces of evidence. Give it `h`, the comparison of the inputs, and `hc`, the proof that the left multiplier is positive. Lean works out which numbers the names refer to from their types. Together the theorem and its two arguments form a proof of the whole goal.",
           {
             code: lean`theorem negative_scale (a b c : ℝ) (h : a < b) (hc : c < 0) : c * b < c * a := by
   exact mul_lt_mul_of_neg_left h hc`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Cover the last line and compare the two declarations. The hypothesis about $c$ changed from $0<c$ to $c<0$. On the goal side, which product became the smaller one? The negative theorem puts $c\\cdot b$ there, even though the original smaller input was $a$. Read the target before you choose a theorem.",
           {
@@ -86,7 +86,7 @@
         title: "A solution that includes an endpoint",
         body: [
           "A cooling controller permits settings that satisfy $-3x\\le 6$. The number $-2$ gives equality. You still have to decide which side of that number belongs to the solution. Try $-3$, $-2$ and 0 as the inputs.",
-          { code: lean`#eval [(-3) * (-3 : ℚ), (-3) * (-2), (-3) * 0]`, name: "Scratch.lean" },
+          { code: lean`#eval [(-3) * (-3 : ℚ), (-3) * (-2), (-3) * 0]`, name: "Lean example" },
           { text: lean`[9, 6, 0]` },
           "At $-3$ the reading is 9, which is too high. At the boundary it is 6, and at 0 it is 0. Draw a filled dot at $-2$ and a ray to the right. On paper you reach the same answer by dividing both sides by $-3$. Division by $-3$ multiplies by its negative reciprocal, so the choice of which side is smaller reverses. Equality is still allowed.",
           { math: "-3x\\le 6 \\iff -2\\le x", theorem: "negative_threshold" },
@@ -97,7 +97,7 @@
     linarith
   · intro h
     linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The numerical coefficient lets `linarith` check each direction. Ask what would happen if the first bullet were written for $x\\le -2$. The permitted input 0 would make the conclusion false. A proof command cannot fix a solution set drawn on the wrong side of its boundary.",
         ],
@@ -106,11 +106,11 @@
         title: "Find the missing assumption",
         body: [
           "Compare “multiply by 3” and “multiply by the current reading”. You already know the sign of 3. You need information about a reading before you can tell what multiplying by it does. If a derivation silently treats every possible reading as positive, one negative input will overturn it.",
-          "Try the positive theorem in a declaration where the only sign fact is negative. The following attempt is meant to fail. Read the two types in Lean’s response and then remove the failed declaration from Scratch.lean.",
+          "Try the positive theorem in a declaration where the only sign fact is negative. The following attempt is meant to fail. Try it just before `end Lab20`. Press **Check**, compare the two types in Lean’s message and remove the failed declaration.",
           {
             code: lean`example (a b c : ℝ) (h : a < b) (hc : c < 0) : c * a < c * b := by
   exact mul_lt_mul_of_pos_left h hc`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           {
             text: lean`error: Application type mismatch: The argument
@@ -193,8 +193,6 @@ Note: The following definitions were not unfolded because their definition is no
         level: "core",
         title: "Choose the multiplier’s sign",
         prompt: [
-          "Open Lab20.lean in your maths_workbook project.",
-          ...fetchLab('20'),
           "Work the two threshold problems first. In exercises 3 to 5, underline the part of the statement that says which number multiplies the comparison. Write its sign before choosing the library theorem.",
           "Exercise 6 contains a false equivalence. Find a number for which the two sides disagree, edit the statement and then prove it. The rule for quotients in exercise 7 is optional.",
           {
@@ -203,8 +201,6 @@ Note: The following definitions were not unfolded because their definition is no
               "At x = 0, the proposed inequality on the right of the original exercise 6 fails although the left side holds. Both sides agree at −2. The corrected ray starts there and includes every larger x.",
             ],
           },
-          checkLab('20'),
-          solution('20'),
         ],
         hints: [
           "The two arguments to `mul_lt_mul_of_neg_left` are the original comparison and the negative sign fact, in that order.",

@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 09 · Expanding brackets
 
-Four sections: Again, Compute, Prove and Stretch. Check the file from the `maths_workbook` folder
-with
-
-    lake lean Lab09.lean
-
-You are done when it prints the result of the `#eval` line and no errors, and any warning about
-`sorry` is in the Stretch section, which you may leave for later.
+Check your four pairs on the `#eval` line. Then expand each product on paper and make Lean
+check the identity you found.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

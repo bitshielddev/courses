@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 23 · An inequality from a square
 
-Open the lab in your maths_workbook project. From the project folder, run
-
-    lake lean Lab23.lean
-
-Finish the core and warm-up exercises and record the requested evidence in the notebook.
-The finished file has no errors. Any remaining hole warnings must be in the optional Stretch.
+Find the square before filling the bound. After Check, use Show goals to see which fact
+`linarith` receives from `have`.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -76,7 +73,7 @@ theorem hidden_square (x : ℝ) : (sorry : ℝ) ≤ x^2 - 8 * x + 19 := by
 /-!
 ### 6. Convince a reader (core)
 
-Keep Lean closed for this exercise. In three or four sentences explain your answer to exercise
+In the notebook, use three or four sentences to explain your answer to exercise
 5, identify a value that attains it, and explain why a greater lower bound would fail. Compare
 with the rubric on the page.
 -/

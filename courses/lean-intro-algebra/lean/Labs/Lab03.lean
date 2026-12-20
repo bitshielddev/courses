@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 03 · A number has a type
 
-Three sections: Again, Compute and Stretch. There is nothing to prove yet. Check the file from the
-`maths_workbook` folder with
-
-    lake lean Lab03.lean
-
-You are done when it prints the results of the `#eval` lines and no errors or warnings, and
-exercises 4 and 5 print the answers their stories ask for. The Stretch section is optional.
+After Check, move between versions of the same expression. Change the types in exercises 4 and
+5, check again and explain both changes in the notebook.
+Check that exercises 4 and 5 both give 10. The Stretch section is optional.
 -/
 
 public section
@@ -119,9 +115,9 @@ this ledger in later lessons. -/
 
 ### 7. Lean and Python divide a negative number
 
-Lean's `/` in ℤ and Python's `//` both give a whole number. Run the two lines below, then run the
-same two divisions in Python, with the command on the lab page. On one of them the two languages
-disagree. Which one, and how does each language round? -/
+Lean’s `/` in ℤ and Python’s `//` both give a whole number. Python rounds down, so both
+`-7 // 2` and `7 // -2` give -4. Inspect the two Lean results. Which one differs from Python’s?
+How does each language round? -/
 
 #eval (-7 / 2 : ℤ)
 --! begin solution

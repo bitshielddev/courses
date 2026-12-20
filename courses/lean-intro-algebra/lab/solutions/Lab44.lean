@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 44 · One quadratic, the whole way
 
-Check this file with `lake lean Lab44.lean` in your maths_workbook folder.
-Finish the numbered exercises and record the requested observations in the workbook tab.
-When you finish, Lean should report no errors or warnings about holes.
+Check the eight tasks as you go. Compare the root proofs, then use the notebook to connect the
+factors, the minimum and the two rates.
+Finish with no errors and no holes left.
 -/
 
 public section

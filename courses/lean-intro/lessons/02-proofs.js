@@ -2,7 +2,6 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 2 · Proofs';
-  const { fetchLab, checkLab, solution } = window.LEAN_COURSE;
 
   (window.C_LESSONS ||= []).push(
     {
@@ -28,7 +27,7 @@
               ['`p ↔ q`', '`p` exactly when `q`', '`constructor`', '`obtain ⟨forward, backward⟩ := h`'],
             ] } },
             'When you do not know what to do next, look at the shape of the goal and of each hypothesis, and find the row. The rest of this lesson walks through the rows.',
-            { tip: 'Each symbol is typed with a backslash: `\\to` for `→`, `\\and` for `∧`, `\\or` for `∨`, `\\not` for `¬`, `\\iff` for `↔`, `\\all` for `∀`, `\\ex` for `∃`, and `\\<` and `\\>` for the angle brackets `⟨` and `⟩`. The bullet `·` is `\\.`.' },
+            { tip: 'In the workspace, open **Lean symbols** or type a shortcut followed by Space. Try `\\and` for `∧`, `\\all` for `∀`, and `\\.` for the bullet `·`.' },
           ],
         },
         {
@@ -37,7 +36,7 @@
             'To prove `p → q`, assume `p` and prove `q`. The tactic `intro` moves the assumption above the `⊢` line and gives it a name.',
             { code: lean`theorem pos_of_big (n : Nat) : n > 5 → n > 0 := by
   intro h
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'The goal before `intro h`, and after it:',
             { text: lean`n : Nat
 ⊢ n > 5 → n > 0` },
@@ -47,11 +46,11 @@ h : n > 5
             'This is why a hypothesis written in the signature, such as `(h : n > 5)`, means the same thing as `n > 5 →` in the statement. Either way it ends up above the line.',
             'A proved theorem is a function. `pos_of_big` takes a number `n` and a proof of `n > 5`, and returns a proof of `n > 0`. You can call it.',
             { code: lean`theorem pos_of_six (n : Nat) (h : n > 5) : n > 0 := by
-  exact pos_of_big n h`, name: 'Scratch.lean' },
+  exact pos_of_big n h`, name: 'Lean example' },
             '`exact` closes a goal with a proof of exactly that claim. `apply` runs a theorem backwards: if the theorem’s conclusion matches the goal, the goal is replaced by whatever the theorem needs.',
             { code: lean`theorem pos_of_seven (n : Nat) (h : n > 7) : n > 0 := by
   apply pos_of_big
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'After `apply pos_of_big`, the goal is the theorem’s premise.',
             { text: lean`n : Nat
 h : n > 7
@@ -66,7 +65,7 @@ h : n > 7
             { code: lean`theorem in_range (n : Nat) (h : n = 7) : 5 < n ∧ n < 10 := by
   constructor
   · omega
-  · omega`, name: 'Scratch.lean' },
+  · omega`, name: 'Lean example' },
             { text: lean`case left
 n : Nat
 h : n = 7
@@ -81,7 +80,7 @@ h : n = 7
   obtain ⟨hp, hq⟩ := h
   constructor
   · exact hq
-  · exact hp`, name: 'Scratch.lean' },
+  · exact hp`, name: 'Lean example' },
             'After the `obtain` line, `h` is gone and its two halves are separate hypotheses.',
             { text: lean`p q : Prop
 hp : p
@@ -98,7 +97,7 @@ hq : q
             'To prove `p ∨ q` you choose a side and prove it.',
             { code: lean`theorem small_or_huge (n : Nat) (h : n = 3) : n < 5 ∨ n > 100 := by
   left
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'A hypothesis `h : p ∨ q` tells you one of two things is true and not which, so you must handle both. `cases` gives one goal for each. In the first you have a proof of `p`, and in the second a proof of `q`.',
             { code: lean`theorem or_swap (p q : Prop) (h : p ∨ q) : q ∨ p := by
   cases h with
@@ -107,7 +106,7 @@ hq : q
     exact hp
   | inr hq =>
     left
-    exact hq`, name: 'Scratch.lean' },
+    exact hq`, name: 'Lean example' },
             '`inl` and `inr` are the names of the two cases, for the left and right side of the `∨`. This is the same `cases` that split a traffic light into red, amber and green: an “or” is a type with two constructors.',
           ],
         },
@@ -117,14 +116,14 @@ hq : q
             '`¬p` is defined as `p → False`. To prove it, assume `p` and derive something impossible.',
             { code: lean`theorem not_below_self (n : Nat) : ¬(n < n) := by
   intro h
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`n : Nat
 h : n < n
 ⊢ False` },
             'The goal `False` can never be proved directly. It can only be reached when the hypotheses contradict each other, as `h` does here by itself. `omega` looks for exactly that.',
             'When a hypothesis and its negation are both present, the tactic `contradiction` closes the goal, whatever the goal is.',
             { code: lean`theorem from_contradiction (p q : Prop) (hp : p) (hnp : ¬p) : q := by
-  contradiction`, name: 'Scratch.lean' },
+  contradiction`, name: 'Lean example' },
             { pitfall: 'This theorem proves an arbitrary `q`, and that is correct: from contradictory assumptions anything follows. It means a theorem whose hypotheses can never all hold is true and useless. Lesson 14 comes back to this, because it is one of the ways a specification can be worth less than it looks.' },
           ],
         },
@@ -135,7 +134,7 @@ h : n < n
             { code: lean`theorem grows_twice (f : Nat → Nat) (h : ∀ x, f x > x) : f (f 0) > 1 := by
   have h0 := h 0
   have h1 := h (f 0)
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`f : Nat → Nat
 h : ∀ (x : Nat), f x > x
 h0 : f 0 > 0
@@ -148,11 +147,11 @@ h1 : f (f 0) > f 0
 
 theorem exists_bigger (m : Nat) : ∃ n : Nat, n > m := by
   exists m + 1
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'A hypothesis `h : ∃ k, …` says a value exists without saying which. `obtain` gives it a name, and gives you the fact about it.',
             { code: lean`theorem even_of_double (n : Nat) (h : ∃ k, n = 2 * k) : n % 2 = 0 := by
   obtain ⟨k, hk⟩ := h
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`n k : Nat
 hk : n = 2 * k
 ⊢ n % 2 = 0` },
@@ -164,7 +163,7 @@ hk : n = 2 * k
     omega
   · intro h
     obtain ⟨k, hk⟩ := h
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
           ],
         },
       ],
@@ -185,7 +184,7 @@ hk : n = 2 * k
           ],
         },
         {
-          q: 'Inside a proof of `q ∨ p`, the goal panel shows this. What is the next step?',
+          q: 'Inside a proof of `q ∨ p`, Lean shows this goal. What is the next step?',
           code: lean`case inl
 p q : Prop
 hp : p
@@ -248,12 +247,8 @@ h : n > 2 ∧ n < 5
       challenges: [{
         id: 'lab-04-propositions', kind: 'lab', level: 'core', title: 'One exercise for each row of the table',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('04'),
           'Each exercise practises one row of the table from the lesson, and the comment above it says which. Several are about arbitrary claims `p`, `q` and `r`. There is no arithmetic in those, so `omega` cannot help and you have to move the pieces yourself.',
-          'Work with the goal panel open. Before each tactic, say to yourself what shape the goal has and what shape each hypothesis has.',
-          checkLab('04'),
-          solution('04'),
+          'Choose a tactic by the shape of the goal. Press **Check**, then **Show goals**. Compare the two branches of exercise 5. In exercise 9, put the cursor on your final tactic and find both facts you added with `have`.',
         ],
         hints: [
           'Exercise 3: the pattern `⟨hp, hq, hr⟩` unpacks a three-part “and” in one step. Exercise 5: after `cases h with`, each case uses the implication that matches the fact you have, by `apply hp` or `apply hq`.',
@@ -261,12 +256,12 @@ h : n > 2 ∧ n < 5
           'Exercise 8: `n = 4 * k` means `n = 2 * (2 * k)`, so the number to supply is `2 * k`. Exercise 9: `h 5` is a proof of `f 5 = 5 + 1`, and `h (f 5)` is a proof of `f (f 5) = f 5 + 1`.',
         ],
         checks: [
-          '`lean Lab04.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'In exercise 5, I saw two cases, each with a different hypothesis.',
-          'In exercise 9, I added two facts with `have` and saw them in the goal panel.',
+          'In exercise 9, I added two facts with `have` and found them above `⊢`.',
         ],
         notes: [
-          { label: 'The goal in exercise 9', placeholder: 'Paste the goal panel just before your final tactic, showing the facts you added.' },
+          { label: 'The goal in exercise 9', placeholder: 'Copy the goal on the final tactic, including the facts you added.' },
         ],
       }],
     },
@@ -286,13 +281,13 @@ h : n > 2 ∧ n < 5
   n * 2
 
 def quadruple (n : Nat) : Nat :=
-  double (double n)`, name: 'Scratch.lean' },
+  double (double n)`, name: 'Lean example' },
             '`rfl` proves an equation when both sides compute to the same thing.',
             { code: lean`theorem double_3 : double 3 = 6 := by
   rfl
 
 theorem add_zero_right (n : Nat) : n + 0 = n := by
-  rfl`, name: 'Scratch.lean' },
+  rfl`, name: 'Lean example' },
             'The second one has a variable and still works. Addition on `Nat` is defined by recursion on its **second** argument, and the case for `0` returns the first argument, so `n + 0` computes to `n` whatever `n` is. Swap the operands and the computation is stuck.',
             { code: lean`theorem zero_add_left (n : Nat) : 0 + n = n := by
   rfl` },
@@ -310,7 +305,7 @@ def Point.swap (p : Point) : Point :=
   { x := p.y, y := p.x }
 
 theorem swap_swap (p : Point) : p.swap.swap = p := by
-  rfl`, name: 'Scratch.lean' },
+  rfl`, name: 'Lean example' },
           ],
         },
         {
@@ -319,7 +314,7 @@ theorem swap_swap (p : Point) : p.swap.swap = p := by
             'If you know `a = b`, you may replace `a` by `b` anywhere. `rw [h]` does that in the goal.',
             { code: lean`theorem rw_hyp (f : Nat → Nat) (a b : Nat) (h1 : a = b) (h2 : f b = 7) : f a + 1 = 8 := by
   rw [h1]
-  rw [h2]`, name: 'Scratch.lean' },
+  rw [h2]`, name: 'Lean example' },
             'The goal before the first rewrite, and after it:',
             { text: lean`f : Nat → Nat
 a b : Nat
@@ -332,13 +327,13 @@ h1 : a = b
 h2 : f b = 7
 ⊢ f b + 1 = 8` },
             'The second rewrite turns the goal into `7 + 1 = 8`. After every rewrite, `rw` tries `rfl`, which closes this. Several rewrites can share one pair of brackets: `rw [h1, h2]`.',
-            'An equation is used left to right. To use it right to left, put `←` in front, typed `\\l`.',
+            'An equation is used left to right. To use it right to left, put `←` in front. In the workspace, type `\\l` then Space.',
             { code: lean`theorem rw_back (f : Nat → Nat) (a b : Nat) (h : f a = b) : b + 1 = f a + 1 := by
-  rw [← h]`, name: 'Scratch.lean' },
+  rw [← h]`, name: 'Lean example' },
             'To rewrite inside a hypothesis and leave the goal alone, add `at`.',
             { code: lean`theorem rw_at (a b : Nat) (h1 : a = b) (h2 : a + a = 10) : b + b = 10 := by
   rw [h1] at h2
-  exact h2`, name: 'Scratch.lean' },
+  exact h2`, name: 'Lean example' },
           ],
         },
         {
@@ -352,7 +347,7 @@ h2 : f b = 7
 theorem quadruple_eq (n : Nat) : quadruple n = n + n + (n + n) := by
   unfold quadruple
   rw [double_eq]
-  rw [double_eq]`, name: 'Scratch.lean' },
+  rw [double_eq]`, name: 'Lean example' },
             'Watch what the first `rw [double_eq]` does to the goal.',
             { text: lean`n : Nat
 ⊢ double (double n) = n + n + (n + n)` },
@@ -370,7 +365,7 @@ theorem quadruple_eq (n : Nat) : quadruple n = n + n + (n + n) := by
             ] } },
             { code: lean`theorem length_swap (xs ys : List Nat) : (xs ++ ys).length = ys.length + xs.length := by
   rw [List.length_append]
-  rw [Nat.add_comm]`, name: 'Scratch.lean' },
+  rw [Nat.add_comm]`, name: 'Lean example' },
             'After the first rewrite the two sides differ only in order.',
             { text: lean`xs ys : List Nat
 ⊢ xs.length + ys.length = ys.length + xs.length` },
@@ -390,20 +385,20 @@ in the target expression
           body: [
             'Choosing each rule by hand is slow. `simp` rewrites with every theorem the library has marked as a simplification rule, again and again, until none applies. Those rules make things smaller or more standard: `xs ++ []` becomes `xs`, and the length of an append becomes a sum of lengths.',
             { code: lean`theorem length_demo (xs : List Nat) (x : Nat) : (x :: xs ++ [1, 2]).length = xs.length + 3 := by
-  simp`, name: 'Scratch.lean' },
+  simp`, name: 'Lean example' },
             'Write `simp?` to see what it used. Lean answers with a `simp only` call that lists the rules.',
             { text: lean`simp only [List.cons_append, List.length_cons, List.length_append, List.length_nil, Nat.zero_add,
     Nat.reduceAdd, Nat.add_right_cancel_iff, Nat.add_left_cancel_iff]` },
             'Give `simp` extra rules in brackets. A function name unfolds that function. `simp` often stops with arithmetic left over, and then `omega` finishes.',
             { code: lean`theorem double_add (a b : Nat) : double (a + b) = double a + double b := by
   simp [double]
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`a b : Nat
 ⊢ (a + b) * 2 = a * 2 + b * 2` },
             '`simp at h` simplifies a hypothesis.',
             { code: lean`theorem simp_hyp (xs : List Nat) (h : (xs ++ [0]).length = 5) : xs.length = 4 := by
   simp at h
-  exact h`, name: 'Scratch.lean' },
+  exact h`, name: 'Lean example' },
             { text: lean`xs : List Nat
 h : xs.length = 4
 ⊢ xs.length = 4` },
@@ -422,8 +417,8 @@ h : f a = 0
             { code: lean`theorem calc_demo (f : Nat → Nat) (a b : Nat) (h1 : a = b) (h2 : f b = 7) : f a + 1 = 8 := by
   calc f a + 1 = f b + 1 := by rw [h1]
     _ = 7 + 1 := by rw [h2]
-    _ = 8 := by rfl`, name: 'Scratch.lean' },
-            'A `calc` proof is longer than `rw [h1, h2]`, and someone can read it without a goal panel. Use it when the steps are the point.',
+    _ = 8 := by rfl`, name: 'Lean example' },
+            'A `calc` proof is longer than `rw [h1, h2]` because it spells out the intermediate equations. Use it when the steps are the point.',
           ],
         },
       ],
@@ -504,14 +499,11 @@ h : f a = 0
       challenges: [{
         id: 'lab-05-rewriting', kind: 'lab', level: 'core', title: 'Replace equals by equals',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('05'),
           'Most exercises mention an unknown function `f`. `omega` treats `f a` and `f b` as unrelated numbers even when `a = b`, so arithmetic alone will not close these. You have to rewrite first.',
+          'In exercise 7, fill the hole with `simp?` and press **Check**. Record the suggestion on that line. Replace `simp?` with the proof starting at `simp only`, leaving out the `[apply]` label.',
           'Exercise 10 is a `calc` chain with three holes, one for the reason behind each step.',
           { code: lean`  calc double (f a) = double (f b) := by
         sorry` },
-          checkLab('05'),
-          solution('05'),
         ],
         hints: [
           'Exercise 3: the goal is `f (f a) = f b`, and `h : f a = b`. Rewriting right to left with `rw [← h]` replaces `b` by `f a`, and then both sides are the same.',
@@ -519,7 +511,7 @@ h : f a = 0
           'Exercise 9: `simp at h` turns the hypothesis into a statement about `xs.length` and `ys.length`. Exercise 11: `rw [double_eq, double_eq] at h` rewrites both sides of `h`, and `omega` does the rest.',
         ],
         checks: [
-          '`lean Lab05.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'I rewrote right to left with `←` at least once, and inside a hypothesis with `at` at least once.',
           'I ran `simp?` on exercise 7 and read the list of rules it used.',
         ],
@@ -542,8 +534,8 @@ h : f a = 0
             'Here is a function that doubles by adding 2 at each step, and a claim about it.',
             { code: lean`def twice : Nat → Nat
   | 0 => 0
-  | n + 1 => twice n + 2`, name: 'Scratch.lean' },
-            'We want `twice n = 2 * n` for every `n`. `omega` cannot see inside `twice`, and unfolding does not help while `n` is unknown. Try splitting into the two cases of a natural number. Zero is easy. In the other case, after unfolding, the goal panel shows this.',
+  | n + 1 => twice n + 2`, name: 'Lean example' },
+            'We want `twice n = 2 * n` for every `n`. `omega` cannot see inside `twice`, and unfolding does not help while `n` is unknown. Try splitting into the two cases of a natural number. Zero is easy. In the other case, unfolding leaves this goal.',
             { text: lean`case succ
 k : Nat
 ⊢ twice k + 2 = 2 * (k + 1)` },
@@ -559,7 +551,7 @@ k : Nat
   | zero => rfl
   | succ k ih =>
     unfold twice
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
             { text: lean`case succ
 k : Nat
 ih : twice k = 2 * k
@@ -582,7 +574,7 @@ theorem total_append (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys
   | nil => simp [total]
   | cons x rest ih =>
     simp [total, ih]
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
             'At the start of the `cons` case:',
             { text: lean`case cons
 ys : List Nat
@@ -616,7 +608,7 @@ theorem evens_length (xs : List Nat) : (evens xs).length ≤ xs.length := by
     split
     · simp
       omega
-    · omega`, name: 'Scratch.lean' },
+    · omega`, name: 'Lean example' },
             'After `simp [evens]`, and then inside the first branch after `split`:',
             { text: lean`case cons
 x : Nat
@@ -641,7 +633,7 @@ h✝ : x % 2 = 0
 where
   go (acc : Nat) : List Nat → Nat
     | [] => acc
-    | x :: rest => go (acc + x) rest`, name: 'Scratch.lean' },
+    | x :: rest => go (acc + x) rest`, name: 'Lean example' },
             'The helper is where the recursion is, so the proof is about the helper. Its claim has to say what `go` does for **any** starting value: `totalFast.go acc xs = acc + total xs`. Try a plain induction on `xs`, and the second case reaches this.',
             { text: lean`case cons
 acc x : Nat
@@ -654,7 +646,7 @@ ih : totalFast.go acc rest = acc + total rest
   | nil => simp [totalFast.go, total]
   | cons x rest ih =>
     simp [totalFast.go, total, ih]
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
             { text: lean`case cons
 x : Nat
 rest : List Nat
@@ -663,7 +655,7 @@ acc : Nat
 ⊢ totalFast.go (acc + x) rest = acc + (x + total rest)` },
             'Now `ih` starts with `∀ (acc : Nat)`, so it applies to `acc + x`. With the helper done, the theorem you wanted is one line.',
             { code: lean`theorem totalFast_eq (xs : List Nat) : totalFast xs = total xs := by
-  simp [totalFast, go_eq]`, name: 'Scratch.lean' },
+  simp [totalFast, go_eq]`, name: 'Lean example' },
             { compare: 'This is a loop invariant. In the Python loop `for x in xs: total += x`, the invariant is “`total` equals the starting value plus the sum of the elements seen so far”. `go_eq` is that sentence, and `generalizing acc` is what lets it hold at every trip round the loop, not only the first. Lesson 12 returns to invariants with loop syntax.' },
           ],
         },
@@ -673,7 +665,7 @@ acc : Nat
             'This function reverses a list by moving each head to the end.',
             { code: lean`def slowRev {α : Type} : List α → List α
   | [] => []
-  | x :: rest => slowRev rest ++ [x]`, name: 'Scratch.lean' },
+  | x :: rest => slowRev rest ++ [x]`, name: 'Lean example' },
             'Reversing twice should give back the list. Induction on `xs`, and `simp [slowRev]` in the second case, leads here.',
             { text: lean`case cons
 α : Type
@@ -690,7 +682,7 @@ ih : slowRev (slowRev rest) = rest
 theorem slowRev_slowRev {α : Type} (xs : List α) : slowRev (slowRev xs) = xs := by
   induction xs with
   | nil => rfl
-  | cons x rest ih => simp [slowRev, slowRev_snoc, ih]`, name: 'Scratch.lean' },
+  | cons x rest ih => simp [slowRev, slowRev_snoc, ih]`, name: 'Lean example' },
             'Most of the work in a real proof is this: reading a stuck goal, working out the general fact it is asking for, and proving that first.',
           ],
         },
@@ -708,7 +700,7 @@ theorem countUp_length (lo hi : Nat) : (countUp lo hi).length = hi - lo := by
     omega
   | case2 lo h =>
     simp
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
             'There is one case for each branch of the `if`. In the first the condition holds, the function has already been unfolded, and `ih` is the claim for the recursive call. In the second the condition fails and the function returned `[]`.',
             { text: lean`case case1
 hi lo : Nat
@@ -809,16 +801,12 @@ ih : slowRev (slowRev rest) = rest
       challenges: [{
         id: 'lab-06-induction', kind: 'lab', level: 'core', title: 'Prove eight facts about recursive functions',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('06'),
-          'The functions are defined at the top of the file. Every proof starts with `induction … with` and has two cases. In the second case, read the induction hypothesis in the goal panel before you write anything.',
+          'The functions are defined at the top of the lab. Start an induction with `induction … with` and give both cases. Put `sorry` on its own indented line in the second case. Press **Check** and use **Show goals** on that line to read the induction hypothesis before you finish the proof.',
           'The usual second step is `simp` with the names of the functions in the goal and `ih`, as in `simp [join, ih]`. If arithmetic is left over, add `omega` on the next line.',
           'Exercise 8 asks you to discover a lemma. Its starter has a placeholder statement.',
           { code: lean`theorem slowRev_join {α : Type} (xs ys : List α) : True := by
   sorry` },
           'Attempt `slowRev_slowRev` first and see where it sticks. Then replace `True` with the statement that would unstick it.',
-          checkLab('06'),
-          solution('06'),
         ],
         hints: [
           'Exercise 6: after `simp [evens]` the goal has an `if`. Use `split`, then `simp [total]` and `omega` in each branch.',
@@ -826,7 +814,7 @@ ih : slowRev (slowRev rest) = rest
           'Exercise 8: the stuck goal contains `slowRev (slowRev rest ++ [x])`. The general fact is what `slowRev` does to any append: `slowRev (xs ++ ys) = slowRev ys ++ slowRev xs`. Prove it by induction on `xs`.',
         ],
         checks: [
-          '`lean Lab06.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'In exercise 7, I saw an induction hypothesis that begins with `∀`.',
           'In exercise 8, I found the lemma by reading the goal where the main proof was stuck.',
         ],
@@ -865,7 +853,7 @@ ih : slowRev (slowRev rest) = rest
   decide
 
 example : (2 : Nat) ^ 64 > 10 ^ 19 := by
-  decide`, name: 'Scratch.lean' },
+  decide`, name: 'Lean example' },
             'It is the right tool for a table of cases or a fact about particular numbers. It is the wrong tool the moment a variable appears, because there is nothing to run.',
           ],
         },
@@ -877,7 +865,7 @@ example : (2 : Nat) ^ 64 > 10 ^ 19 := by
   omega
 
 example (a b c : Nat) : a ≤ max a (max b c) := by
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'So when `omega` fails, there are two likely causes. Either the claim is false, or it is not linear arithmetic. The message helps you tell which. Here `omega` meets a product of two variables.',
             { code: lean`example (a b : Nat) : (a + b) * (a + b) = a * a + 2 * a * b + b * b := by
   omega` },
@@ -903,12 +891,12 @@ where
             '`simp` does not decide anything. It rewrites the goal toward a standard form and closes it if that form is trivial. Often it leaves a simpler goal for another tactic.',
             { code: lean`example (xs ys : List Nat) : (xs ++ [1] ++ ys).length = xs.length + ys.length + 1 := by
   simp
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`xs ys : List Nat
 ⊢ xs.length + (ys.length + 1) = xs.length + ys.length + 1` },
             '`simp_all` is the heavy version. It simplifies every hypothesis as well as the goal, and uses each one to simplify the others.',
             { code: lean`example (xs ys : List Nat) (h : xs = []) : (xs ++ ys).length = ys.length := by
-  simp_all`, name: 'Scratch.lean' },
+  simp_all`, name: 'Lean example' },
           ],
         },
         {
@@ -917,7 +905,7 @@ where
             'Real goals mix things. `grind` combines equational reasoning, case splitting, linear arithmetic and algebra, and keeps going until the facts contradict the negated goal.',
             'It knows that a function gives equal results for equal arguments, which `omega` does not.',
             { code: lean`example (f : Nat → Nat) (a b : Nat) (h1 : f a = b) (h2 : f b = a) : f (f (f a)) = b := by
-  grind`, name: 'Scratch.lean' },
+  grind`, name: 'Lean example' },
             'It splits on the branches of an `if`. This theorem says that clamping always lands in the range. Give `grind` the definition to unfold.',
             { code: lean`def clamp (lo hi x : Int) : Int :=
   if x < lo then lo
@@ -925,7 +913,7 @@ where
   else x
 
 theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ clamp lo hi x ≤ hi := by
-  grind [clamp]`, name: 'Scratch.lean' },
+  grind [clamp]`, name: 'Lean example' },
             'By hand, the same proof is a `split` for each `if` and an `omega` in each of three branches.',
             { code: lean`theorem clamp_range_by_hand (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ clamp lo hi x ≤ hi := by
   unfold clamp
@@ -933,7 +921,7 @@ theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ c
   · omega
   · split
     · omega
-    · omega`, name: 'Scratch.lean' },
+    · omega`, name: 'Lean example' },
             'When `grind` fails, it prints a long report. Read the two ends of it. The top lists the facts it was working with, and the bottom shows values it could not rule out.',
             { code: lean`example (n : Nat) (h : n < 5) : n * n < 25 := by
   grind` },
@@ -950,17 +938,17 @@ theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ c
             { code: lean`theorem total_append (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
   induction xs with
   | nil => simp [total]
-  | cons x rest ih => grind [total]`, name: 'Scratch.lean' },
+  | cons x rest ih => grind [total]`, name: 'Lean example' },
             'A theorem, once proved, becomes a tool for automation. Hand it to `grind` or `simp` in brackets.',
             { code: lean`example (xs ys zs : List Nat) : total (xs ++ ys ++ zs) = total zs + total ys + total xs := by
-  grind [total_append]`, name: 'Scratch.lean' },
+  grind [total_append]`, name: 'Lean example' },
             'The division of labor is the same in larger proofs: you supply the structure, and automation supplies the algebra. Here is the formula for the sum of the first `n` numbers. After unfolding, the second case is an equation with products of variables in it.',
             { code: lean`theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
   induction n with
   | zero => rfl
   | succ k ih =>
     unfold sumTo
-    grind`, name: 'Scratch.lean' },
+    grind`, name: 'Lean example' },
             { text: lean`case succ
 k : Nat
 ih : 2 * sumTo k = k * (k + 1)
@@ -977,7 +965,7 @@ ih : 2 * sumTo k = k * (k + 1)
             'There are two reasons to keep the longer form. It is faster, because nothing is searched. And it is stable: plain `simp` uses whatever rules the library has today, so a proof can break when you upgrade Lean, while `simp only` names its rules.',
             'One more piece of notation saves typing. `t <;> u` runs `u` on every goal that `t` produces.',
             { code: lean`theorem next_cycle (l : Light) : l.next.next.next = l := by
-  cases l <;> rfl`, name: 'Scratch.lean' },
+  cases l <;> rfl`, name: 'Lean example' },
           ],
         },
       ],
@@ -1056,16 +1044,12 @@ ih : 2 * sumTo k = k * (k + 1)
       challenges: [{
         id: 'lab-07-automation', kind: 'lab', level: 'core', title: 'Choose the tool',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('07'),
-          'The first six exercises each fall to one tactic, in one case with `omega` after it. Choosing it is the exercise. Try the wrong ones on purpose and read what they say: you will meet those messages again in your own proofs.',
+          'For each of the first six exercises choose a tactic. On two of them try one you expect to fail. Press **Check** and read the message on that line before you replace it. Which part of the goal did the tactic miss?',
           'From exercise 7 on, automation needs a first step from you: an induction, or a lemma handed over in brackets.',
           'Exercise 10 is false as stated.',
           { code: lean`theorem ex10 (a b c : Nat) : a + (b - c) = a + b - c := by
   sorry` },
-          'Find numbers that break it with `#eval`, add the weakest hypothesis that repairs it, and prove the result.',
-          checkLab('07'),
-          solution('07'),
+          'Add a pair of `#eval` lines above the theorem, one for each side with the same numbers. Press **Check** and compare their values. Find a counterexample, then add a hypothesis that prevents the troublesome subtraction from truncating and prove the result.',
         ],
         hints: [
           'Exercise 4 has an unknown function and a sum, which is a job for `grind`. Exercise 5 needs the definition: `grind [distance]`.',
@@ -1073,7 +1057,7 @@ ih : 2 * sumTo k = k * (k + 1)
           'Exercise 10: try `a := 0`, `b := 0`, `c := 1`. The left side is `0` and so is the right, so look for a case where truncation matters on one side only: `a := 1`, `b := 0`, `c := 1`. The repair is `(h : c ≤ b)`.',
         ],
         checks: [
-          '`lean Lab07.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'For at least two exercises I tried a tactic that fails and read its message.',
           'For exercise 10, I found numbers that break the original claim.',
         ],

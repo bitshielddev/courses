@@ -4,12 +4,7 @@ import Std.Tactic.Do
 /-!
 # Lab 12 · Loop invariants
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab12.lean
-
-Every proof here is the same four lines, and the only thing you have to think of is the
-invariant:
+The loop proofs follow this pattern. Supply the invariant for each one.
 
     generalize h : f xs = r
     apply Id.of_run_eq_wp h
@@ -114,8 +109,8 @@ theorem sumDoubled_eq (xs : List Nat) : sumDoubled xs = 2 * xs.sum := by
 /-! ## 7. Stretch: leaving the loop early
 
 A loop with an early `return` needs two statements. `onContinue` holds while the loop is
-still running. `onReturn` holds if it left early with the value `ret`. The half-brackets
-`⌜ ⌝` are typed `\ulc` and `\urc`. The lesson's proof about `contains` is the model. -/
+still running. `onReturn` holds if it left early with the value `ret`. Copy the
+half-brackets `⌜ ⌝` from here. The proof about `contains` in the lesson is the model. -/
 
 def hasZero (xs : List Nat) : Bool := Id.run do
   for x in xs do

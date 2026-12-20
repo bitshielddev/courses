@@ -1,6 +1,6 @@
 // Lesson 38: Solving by factoring.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "solving-by-factoring",
     category: parts[8],
@@ -16,14 +16,14 @@
           {
             code: String.raw`#eval [(0 : ℚ)^2 - 4 * 0 + 3, (1 : ℚ)^2 - 4 * 1 + 3, (2 : ℚ)^2 - 4 * 2 + 3,
   (3 : ℚ)^2 - 4 * 3 + 3, (4 : ℚ)^2 - 4 * 4 + 3]`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           { text: "[3, 0, -1, 0, 3]" },
           "Two rows have output zero. A table can show that $1$ and $3$ work. It leaves out $1/2$, $9/4$ and every irrational input, so it cannot tell you that its two zeros are the only ones. Find that missing guarantee using the factorization from lesson 10.",
           {
             code: String.raw`theorem course_factors (x : ℝ) : x^2 - 4 * x + 3 = (x - 1) * (x - 3) := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The equation now says that $(x-1)(x-3)=0$. Lesson 37 leaves two cases. In the first, $x-1=0$ and adding one gives $x=1$. In the second, adding three to $x-3=0$ gives $x=3$.",
         ],
@@ -36,7 +36,7 @@
             code: String.raw`theorem choose_three (x : ℝ) (h : x - 3 = 0) : x = 1 ∨ x = 3 := by
   right
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Just before `right`, the goal is `x = 1 ∨ x = 3`. Just after it, the goal is `x = 3`. The word `right` refers to the written order of the alternatives. It says nothing about where three lies on the number line. In the other factor case you would choose `left` and prove `x = 1`.",
         ],
@@ -66,7 +66,7 @@
       norm_num
     · rw [h₂]
       norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "In the `calc` block, `ring` checks the change of form for every x. The next line uses `h` because only a solution gives zero. Keep these two reasons separate on paper. If `ring` alone could show the whole product were zero for every input, the row at $x=2$ would contradict it.",
           "At the end, `rw [h₁]` and `rw [h₂]` each replace x by a concrete value. Read the resulting arithmetic before running `norm_num`. For one you get $1-4+3$; for three you get $9-12+3$. Both are zero.",
@@ -154,8 +154,6 @@
         level: "core",
         title: "Prove that the list is complete",
         prompt: [
-          "Save Lab38.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('38'),
           "Use your earlier table to predict the roots. In exercises 4 and 5 keep separate statements for “any solution is listed” and “every listed value works”. Exercise 6 asks you to call those two theorems. In exercise 7 choose factors for a different polynomial.",
           {
             details: "Compare your explanation",
@@ -163,8 +161,6 @@
               "Explain where a zero product occurs, what each case implies and why substitution checks the converse. Point to the two zero-height rows in your earlier table.",
             ],
           },
-          checkLab('38'),
-          solution('38'),
         ],
         hints: [
           "A factor `x + 3` vanishes when x is minus three.",

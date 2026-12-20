@@ -2,7 +2,7 @@
 (() => {
   const lean = String.raw;
   const tex = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "slope",
@@ -16,12 +16,12 @@
         title: "Measure two readings",
         body: [
           "Lesson 34 read the slope from a step of one unit. Suppose a tank begins with 4 litres and gains 3 litres each minute. You might take readings three minutes apart, or half a minute apart. How could someone recover the filling rate from just the two readings and their times?",
-          { code: lean`def volumeQ (t : ℚ) : ℚ := 3 * t + 4`, name: "Scratch.lean" },
-          { code: lean`#eval [volumeQ 0, volumeQ 1, volumeQ 3, volumeQ (1 / 2), volumeQ 2]`, name: "Scratch.lean" },
+          { code: lean`def volumeQ (t : ℚ) : ℚ := 3 * t + 4`, name: "Lean example" },
+          { code: lean`#eval [volumeQ 0, volumeQ 1, volumeQ 3, volumeQ (1 / 2), volumeQ 2]`, name: "Lean example" },
           { text: lean`[4, 7, 13, 11 / 2, 10]` },
           "Between minute 1 and minute 3 the readings are 7 and 13. The gain of 6 litres covers 2 minutes, so the gain per minute is $6/2=3$. In the formula use the final reading minus the initial reading and the final time minus the initial time. Reversing both differences preserves the result.",
-          { code: lean`def volumeRate (a b : ℚ) : ℚ := (volumeQ b - volumeQ a) / (b - a)`, name: "Scratch.lean" },
-          { code: lean`#eval [volumeRate 0 1, volumeRate 1 3, volumeRate (1 / 2) 2, volumeRate 3 1]`, name: "Scratch.lean" },
+          { code: lean`def volumeRate (a b : ℚ) : ℚ := (volumeQ b - volumeQ a) / (b - a)`, name: "Lean example" },
+          { code: lean`#eval [volumeRate 0 1, volumeRate 1 3, volumeRate (1 / 2) 2, volumeRate 3 1]`, name: "Lean example" },
           { text: lean`[3, 3, 3, 3]` },
         ],
       },
@@ -50,23 +50,23 @@
           "Take the general rule $f(x)=mx+c$. The old height is $ma+c$ and the new height is $mb+c$. Subtract the **whole** old expression. Its intercept disappears along with the new intercept, leaving $mb-ma=m(b-a)$.",
           { math: tex`(mb+c)-(ma+c)=m(b-a)`, theorem: "line_rise" },
           { code: lean`theorem line_rise (m c a b : ℝ) : (m * b + c) - (m * a + c) = m * (b - a) := by
-  ring`, name: "Scratch.lean" },
+  ring`, name: "Lean example" },
           "This identity already works at equal inputs. The next move has a separate requirement. Dividing both sides by $b-a$ cancels a factor only when $b-a$ is nonzero. Two distinct inputs supply exactly that condition.",
           { code: lean`theorem line_rate (m c a b : ℝ) (h : a ≠ b) :
     ((m * b + c) - (m * a + c)) / (b - a) = m := by
   have hne : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
   field_simp [hne]
-  ring`, name: "Scratch.lean" },
+  ring`, name: "Lean example" },
           "Read the first proof line slowly. The hypothesis says $a\\ne b$. Reversing it with `Ne.symm` gives $b\\ne a$. Lesson 25’s `sub_ne_zero.mpr` converts that into the nonzero denominator fact. `field_simp` can now clear the division, and the goal left for `ring` is the identity you proved on paper.",
         ],
       },
       {
         title: "A repeated input",
         body: [
-          { code: lean`#eval volumeRate 2 2`, name: "Scratch.lean" },
+          { code: lean`#eval volumeRate 2 2`, name: "Lean example" },
           { text: lean`0` },
           { code: lean`example (m c a : ℝ) : ((m * a + c) - (m * a + c)) / (a - a) = 0 := by
-  rw [sub_self, zero_div]`, name: "Scratch.lean" },
+  rw [sub_self, zero_div]`, name: "Lean example" },
           "For a repeated reading both differences are zero. Lean assigns $0/0$ the value zero, as you recorded in the ledger. For a tank filling at a constant rate, a measured rate of zero **over an interval of positive length** would mean the volume stayed fixed throughout that interval. There was no interval in this calculation, so the returned number cannot tell you whether the tank filled quickly, slowly or at all.",
           "Try proposing the theorem without its hypothesis. Substitute $m=3$ and $a=b=2$. The left side becomes 0 while the proposed right side remains 3. This one case tells you why distinctness belongs in a theorem meant for every slope.",
         ],
@@ -134,13 +134,9 @@
     challenges: [{
       id: "lab-35-slope", kind: "lab", level: "core", title: "Measure a rate and justify the denominator",
       prompt: [
-        "Download the lab and open it in your maths_workbook project.",
-        ...fetchLab("35"),
         "Record four pairs of changes as well as the four rates. For the two particular lines, simplify each numerator on paper before clearing the denominator in Lean.",
         "Exercise 5 deliberately removes the condition. Substitute coincident inputs to refute it, then use the condition in the general proof. Finish with three sentences connecting the algebraic condition to a measurement.",
         { details: "Compare your explanation", body: ["Subtracting the readings produces a factor of the input difference. Cancelling that factor uses distinct inputs. At a repeated input Lean returns a conventional value and there was no interval over which to measure a rate."] },
-        checkLab("35"),
-        solution("35"),
       ],
       hints: [
         "If the hypothesis is written in the order b ≠ a, sub_ne_zero.mpr can use it directly. In the reverse order use Ne.symm first.",

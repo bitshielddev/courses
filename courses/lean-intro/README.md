@@ -2,12 +2,14 @@
 
 An interactive Lean 4 course for programmers who know Python. Write programs, state what correct means as a theorem, and prove it.
 
-- Mode: **lab** (lessons and questions in the browser; the practical work is done in Lean on the learner's machine, with a notebook)
-  - The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
-- Lean version: **4.36.0**, pinned in `lean/lean-toolchain` and in the project each learner creates in lesson 1
+- Each **Lean lab** opens with the exercises ready to edit. Press **Check** and move the cursor to inspect a result. Choose **All messages** to review the file or **Show goals** to follow a proof. Drafts, notes and progress stay in this browser.
+- Both **Check** and **Show goals** use the course's [Lean checking service](../../docs/lean-check-api.md). The page names its endpoint and course profile with `data-lean-service` and `data-lean-profile` on `<body>`. Moving the cursor reads results already in the page.
+- The checker uses **Lean 4.36.0**, pinned in `lean/lean-toolchain`.
 - Live: https://lean-intro.courses.bitshield.dev/ (checking copy: https://lean-intro.nixprivacy.workers.dev)
 - Local: open [index.html](index.html) straight from this folder.
 - Saved progress: `localStorage["lean-intro-v1"]`. Never change this key after the first deploy.
+
+Lesson 16 now has a new lab and one replacement question. These start fresh for returning learners. The lab keeps earlier drafts and notes in a separate section below the editor. Other completed work carries over.
 
 The audience knows Python and has not used Lean or a proof assistant. Comparisons are with Python, in `compare` callouts headed "Coming from Python". C is not assumed. A later course is planned on verifying Rust with Lean; lessons 11 to 13 and 16 prepare for it.
 
@@ -30,14 +32,11 @@ Lesson ids and lab ids (`lab-NN-…`) are progress keys. Keep them once the cour
 | Path | Contents | Published |
 | --- | --- | --- |
 | `index.html` | The page. Its `<body>` sets `data-language="lean"`, `data-lab-title`, `data-compare-label` and `data-finished-label`. | yes |
-| `lessons/00-shared.js` | The blocks every lab uses: how to fetch the lab file, how to check it, where the solutions are. | yes |
 | `lessons/01-…js` to `05-…js` | One script per part. | yes |
 | `lab/LabNN.lean` | Lab NN as the learner receives it, with holes. **Generated.** | yes |
 | `lab/solutions/LabNN.lean` | The same file with the holes filled. **Generated.** | yes |
-| `lab/starters.js` | Every starter in one script, for the page's workspace. **Generated.** | yes |
-| `lab/difftest.py` | Lesson 16's comparison of the Lean program with Python. **Generated** (copied). | yes |
+| `lab/starters.js` | All starters and reference solutions for the workspace. **Generated.** | yes |
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
-| `lean/Labs/static/` | Files published into `lab/` unchanged. | no |
 | `lean/Reading/LNN.lean` | Every piece of Lean that lesson NN quotes, and every message and goal, pinned with `#guard_msgs`. | no |
 | `checks.cjs` | This course's settings for the shared Lean checks in `tools/lean/checks.cjs`, run by `npm run check`. | no |
 
@@ -45,17 +44,17 @@ The tools are shared with `lean-intro-algebra`: `tools/lean/labs.cjs` writes `la
 
 ## Nothing reaches a learner unless Lean accepted it
 
-The lessons quote Lean code, Lean's error messages and goal states, and hand out Lean files. A model writing those from memory will get some of them wrong, so none of them is written from memory. `checks.cjs` enforces five things, through `tools/lean/checks.cjs`:
+The lessons quote Lean code, messages and proof goals. The shared checks in `tools/lean/checks.cjs` verify the following.
 
 1. `lean/Reading/` and `lean/Labs/` build with no warnings (`lake build --wfail`).
 2. `lab/` is exactly what `tools/lean/labs.cjs` produces.
-3. Each starter reports nothing but its holes. Lab 14 plants one failing test on purpose, which is listed in `planted`. Each solution that prints its axioms prints only the standard ones.
+3. A starter can report warnings for `sorry` and errors from tests that need an unfinished definition. Lab 14 also includes a deliberately failing test, listed in `planted`. Solutions must run cleanly. Their axiom reports may include the three standard axioms and the native certificate check discussed in Lab 13.
 4. Every `code` and `text` block in lesson NN, and every question's `code`, is found in `Reading/LNN.lean` or that lesson's lab files. Code is compared a paragraph at a time, ignoring comments and spacing. A `text` block (a message or a goal) must appear whole.
-5. Each lesson links to its own lab and solution, and a served copy matches the source.
+5. The page loads the correct starter and solution for each lab, and the workspace handles a check and line navigation.
 
-Two fields on a block opt out of rule 4: `lang: 'python'` (or any language but Lean), and `unchecked: true`, used for terminal output that is not Lean's. Python blocks must at least parse. Inline code in prose is not checked by a tool, so check any such claim by adding it to the reading file.
+Python comparison blocks must parse. Inline code in prose is not checked by a tool, so check any such claim by adding it to the reading file.
 
-The checks need Lean on the machine: install [elan](https://lean-lang.org/install/), which reads the version from `lean/lean-toolchain`.
+The maintainer checks use `lake` with the version in `lean/lean-toolchain`. Learners only need the course page and an internet connection.
 
 ## Writing or changing a lesson
 
@@ -78,11 +77,10 @@ Write the Lean first.
 
 Lesson summaries, lesson titles and notebook placeholders are shown as plain text, so they take no backticks.
 
-## What was checked, and how
+## First and final labs
 
-- Every lab's published solution was run in a fresh project made with `lake +leanprover/lean4:v4.36.0 new`, the way a learner would: `lean LabNN.lean` prints nothing, except the audit lines that labs 14 and 15 ask for.
-- Lesson 16 was followed end to end in that project: `lean --run`, the executable target, `lake build sorter`, and `difftest.py` against the built program.
-- Not checked on this machine: `lake check`, which lesson 14 describes from the Lean 4.35 release notes. It needs Linux. The editor steps in lesson 1 (VS Code, the goal panel) follow Lean's install guide and were not exercised here.
+- Lab 1 has a working `double` example and unfinished exercises. `#eval` and `#check` give different messages. **Show goals** reveals how `unfold double` changes the goal seen at `omega`. Two `#guard` errors are expected until `triple` is filled.
+- Lab 16 uses `#eval main` to inspect both the printed message and the return value. Its differential test compares the text returned by `sortText` against a reference using `List.mergeSort` on 121 lists. Changing `xs.map` to `xs.eraseDups.map` inside `render` leaves the sorting proofs valid but exposes `some [0, 0]` as the first mismatch.
 
 ## Things that will need attention
 
@@ -99,8 +97,6 @@ npm run preview -- lean-intro            # http://localhost:8787
 npm run deploy:dry-run -- lean-intro
 npm run deploy -- lean-intro
 ```
-
-The lab commands in the lessons fetch files from `https://lean-intro.courses.bitshield.dev/lab/…`. Those paths are public since the first deploy, so do not move or rename them. The download links beside them also work from disk.
 
 ## Deployment history
 

@@ -1,10 +1,6 @@
 /-!
 # Lab 09 · Types that carry proofs
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab09.lean
-
 Some holes are values and some are proofs. A proof field is filled like any other:
 `ok := by omega`. When the fact you need comes from another structure's field, bring it
 into view first with `have h := r.ok`.

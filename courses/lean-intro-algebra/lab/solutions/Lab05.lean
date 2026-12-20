@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 05 · When the claim is false
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab05.lean
-
-You are done when it reports no errors, and any warning about `sorry` is in the Stretch section,
-which you may leave for later. The file has no `#eval` lines of its own. The ones you add while
-you work will print their results, and you may leave them in.
+Try each proof in the workspace. If Lean reports an error, inspect that line and add an
+`#eval` to test the arithmetic. Repair the statement where needed.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

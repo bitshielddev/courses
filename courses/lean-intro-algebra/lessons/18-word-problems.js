@@ -3,7 +3,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'word-problems',
@@ -21,7 +21,7 @@
           'A story like this describes a rule, in lesson 7’s sense: put in the hours, and out comes the bill. So before any algebra, write the rule down and run it. That is the **compute** step, and it shows whether you have understood the story.',
           { code: lean`def bill (t : ℚ) : ℚ := 20 + 3 * t
 
-#eval [bill 10, bill 20, bill 30]`, name: 'Scratch.lean' },
+#eval [bill 10, bill 20, bill 30]`, name: 'Lean example' },
           { text: lean`[50, 80, 110]` },
           'The real bill, 95, lies between the bills for 20 and for 30 hours, so the answer should lie between 20 and 30. Now there is something to hold the algebra against.',
           { compare: 'You have a function and its return value, and you want the argument. A word problem asks you to run a function backwards, and algebra is the general way to do that.' },
@@ -38,7 +38,7 @@
           '**Say what is being claimed.** Section 2 solves the equation, and the answer is 25. But the claim is more than “25”. It is lesson 17’s kind of claim: a number of hours fits the story exactly when it is 25.',
           { math: tex`20 + 3t = 95 \iff t = 25`, theorem: 'build_hours' },
           { code: lean`example (t : ℝ) : 20 + 3 * t = 95 ↔ t = 25 := by
-  sorry`, name: 'Scratch.lean' },
+  sorry`, name: 'Lean example' },
         ],
       },
       {
@@ -58,7 +58,7 @@
       _ = 25 := by norm_num
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           { table: { head: ['On paper', 'In Lean'], rows: [
             ['There are two things to prove', '`constructor`'],
             ['Suppose $20 + 3t = 95$', '`· intro h`'],
@@ -71,7 +71,7 @@
           ] } },
           'Every proof command of Part 3 is in this proof but one. Lesson 15’s `linarith` would do the work of the three lines of the chain, and the rest of this lesson uses it, because you have now seen steps of this kind many times.',
           'Last, run the rule at the answer. This check uses none of the algebra:',
-          { code: lean`#eval bill 25`, name: 'Scratch.lean' },
+          { code: lean`#eval bill 25`, name: 'Lean example' },
           { text: lean`95` },
           'Then answer the question that was asked, in a sentence, with its unit: **there were 25 hours of builds last month.** And 25 lies between 20 and 30, where the table said the answer would be.',
         ],
@@ -82,7 +82,7 @@
           'Lean has checked the proof. It has not checked the story, and it cannot: to Lean, `t`, 20 and 3 are a letter and two numbers. Two judgements are left to you.',
           '**Is this kind of number allowed?** Here is a second problem. 175 people have to travel from their hotel to a conference, and each bus seats 50. What is the smallest number of buses the organizer can hire to give everyone a seat?',
           'Let $b$ be the number of buses. Try the equation $50b = 175$. It says there are exactly as many seats as passengers. Compute its solution, then state the claim and prove it:',
-          { code: lean`#eval (175 / 50 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (175 / 50 : ℚ)`, name: 'Lean example' },
           { text: lean`7 / 2` },
           { math: tex`50b = 175 \iff b = \tfrac{7}{2}`, theorem: 'full_buses' },
           { code: lean`theorem full_buses (b : ℝ) : 50 * b = 175 ↔ b = 7 / 2 := by
@@ -91,15 +91,15 @@
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           'Lean accepts it, and it is a true theorem. But nobody can hire three and a half buses. The unknown in this story is a **count**, and a count is a whole number. The statement was about `(b : ℝ)`, and among the real numbers the equation has a solution. Among the whole numbers it has none:',
-          { code: lean`#eval [(50 * 3 : ℚ), 50 * 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(50 * 3 : ℚ), 50 * 4]`, name: 'Lean example' },
           { text: lean`[150, 200]` },
           'Three buses seat 150 and four seat 200, and there is no whole number between 3 and 4. So no number of full buses carries exactly 175 people. What the organizer needs is four buses, with 25 seats to spare, because three would leave 25 people at the hotel.',
           'The equation tells you how much capacity 175 people use, measured in busloads. Hiring buses adds two conditions. You hire a whole number of buses, and empty seats are allowed. Four is the smallest count that gives everyone a seat.',
-          { pitfall: ['Do not let Lean’s types do the rounding for you. With no annotation these are natural numbers, and lesson 3 showed what division does there:', { code: lean`#eval 175 / 50`, name: 'Scratch.lean' }, { text: lean`3` }, 'The remainder has gone without a word, and nothing on the screen says that 25 people are still at the hotel. Compute in ℚ, see the $\\tfrac{7}{2}$, and decide for yourself what the story needs.'] },
+          { pitfall: ['Do not let Lean’s types do the rounding for you. With no annotation these are natural numbers, and lesson 3 showed what division does there:', { code: lean`#eval 175 / 50`, name: 'Lean example' }, { text: lean`3` }, 'The remainder has gone without a word, and nothing on the screen says that 25 people are still at the hotel. Compute in ℚ, see the $\\tfrac{7}{2}$, and decide for yourself what the story needs.'] },
           '**Does the equation say what the story says?** Suppose you had read the build service’s price list the wrong way round: 20 for every hour, and a fixed 3. The equation would be $20t + 3 = 95$, and Lean will prove that its solutions are exactly $\\tfrac{23}{5}$, without complaint, because that is true of that equation. Substituting $\\tfrac{23}{5}$ into your own equation would pass too, since the mistake is in the equation. What catches it is a check against the story. Run the rule from section 1:',
-          { code: lean`#eval bill (23 / 5)`, name: 'Scratch.lean' },
+          { code: lean`#eval bill (23 / 5)`, name: 'Lean example' },
           { text: lean`169 / 5` },
           'That is not the 95 of the story. So the last step of every word problem is to read the story again with the answer in your hand.',
         ],
@@ -118,7 +118,7 @@
           'Here is one more example, done briskly, of a shape the lab uses: the unknown on both sides.',
           '**The problem.** Storage plan A costs 30 a month, plus 2 for each gigabyte. Plan B costs 10 a month, plus 4 for each gigabyte. For how many gigabytes do the two plans cost the same?',
           'Let $g$ be the number of gigabytes stored in a month. Plan A costs $30 + 2g$ and plan B costs $10 + 4g$, and “cost the same” is the equals sign. Compute both at 5, 10 and 15 gigabytes. Each inner list holds plan A’s cost and then plan B’s.',
-          { code: lean`#eval [[(30 + 2 * 5 : ℚ), 10 + 4 * 5], [30 + 2 * 10, 10 + 4 * 10], [30 + 2 * 15, 10 + 4 * 15]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[(30 + 2 * 5 : ℚ), 10 + 4 * 5], [30 + 2 * 10, 10 + 4 * 10], [30 + 2 * 15, 10 + 4 * 15]]`, name: 'Lean example' },
           { text: lean`[[40, 30], [50, 50], [60, 70]]` },
           'On paper: suppose $30 + 2g = 10 + 4g$. Subtract $2g$ from both sides to get $30 = 10 + 2g$, subtract 10 to get $20 = 2g$, and divide by 2 to get $g = 10$. And 10 is an answer, because both sides are then 50.',
           { math: tex`30 + 2g = 10 + 4g \iff g = 10`, theorem: 'same_cost' },
@@ -128,7 +128,7 @@
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Scratch.lean' },
+    norm_num`, name: 'Lean example' },
           'Judge it. An amount of storage can be any number that is not negative, and 10 is one. Read the story again: at 10 gigabytes plan A costs $30 + 20$ and plan B costs $10 + 40$. **The two plans cost the same at 10 gigabytes.**',
         ],
       },
@@ -199,10 +199,8 @@
     challenges: [{
       id: 'lab-18-word-problems', kind: 'lab', level: 'core', title: 'Three stories, start to finish',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('18'),
         'The file has two sections. **Again** is one `↔` of the kind lesson 17 proved. **Prove** is the work of this lesson, and of the whole of Part 3: three stories with nothing written for you, one story whose answer needs judging, and one explanation.',
-        'For exercises 2 to 4, follow the routine of section 4. Write the unknown and what it stands for in the notebook first. If the story describes a rule, write it as a `def` in `Scratch.lean` and run it at two or three values. Then write a theorem of your own in the lab file, under the comment that marks its place, with the name the exercise gives, and prove both directions. Finish each one with a sentence in the notebook that answers the story’s question.',
+        'For exercises 2 to 4, follow the routine of section 4. Write the unknown and what it stands for in the notebook first. If the story describes a rule, try a `def` in the workspace, followed by an `#eval` for two or three inputs. Place the cursor on that line after **Check**. Then write a theorem of your own in the lab file, under the comment that marks its place, with the name the exercise gives, and prove both directions. Finish each one with a sentence in the notebook that answers the story’s question.',
         'Lean checks your proof. It does not check that your equation says what the story says, so read each story again with your answer in your hand.',
         'Exercises 5 and 6 have nothing for Lean to check. Exercise 5 is a story whose equation you can solve, and whose answer the story cannot accept. Say why, and say what you would tell the person who asked. For exercise 6, explain your solution of exercise 3 in the notebook. Then compare your explanation with the rubric. If you kept notes in lab 17, open **Read earlier observations** and compare the two goals you recorded there with the two directions of your own theorem.',
         { details: 'What a good explanation of exercise 3 mentions', body: [
@@ -215,9 +213,7 @@
             'The answer as a sentence with its unit, and why the story can accept it.',
           ] },
         ] },
-        checkLab('18'),
-        'You are done when the file holds your theorems for exercises 2, 3 and 4, and the command prints no errors and no warning that a declaration uses `sorry`.',
-        solution('18'),
+        'Run a final **Check** and make sure you included a theorem of your own for each of exercises 2, 3 and 4. Lean cannot spot a missing theorem.',
       ],
       hints: [
         'Exercise 2: the unknown is the number of seats, and the invoice is the fixed charge plus 12 for each seat. Your statement has the shape `theorem seats (s : ℝ) : … ↔ s = …`, with your equation and your answer where the dots are.',
@@ -226,7 +222,7 @@
         'Every proof here has the shape of lesson 17’s: `constructor`, and then a bullet for each direction, each starting with `intro h`. Exercise 5: the equation is $15 + 4p = 100$. Work out $15 + 4 \\cdot 21$ and $15 + 4 \\cdot 22$.',
       ],
       checks: [
-        '`lake lean Lab18.lean` prints no errors and no `sorry` warnings, and the file holds my theorems `seats`, `catching_up` and `first_task`.',
+        'Lean accepted my theorems `seats`, `catching_up` and `first_task` with no errors or holes.',
         'For each of exercises 2 to 4, I wrote what the unknown stands for before I wrote the equation.',
         'For each of exercises 2 to 4, I read the story again with my answer, and it fitted.',
         'In exercise 5, I worked out the cost of the whole number of posters on each side of the equation’s answer.',

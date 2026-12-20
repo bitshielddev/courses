@@ -5,15 +5,9 @@ public import Mathlib
 /-!
 # Lab 20 · When the sign turns round
 
-Open the lab in your maths_workbook project. From the project folder, run
-
-    lake lean Lab20.lean
-
-Where you see `(sorry : Prop)`, replace the whole parenthesized hole with a comparison or pair
-of comparisons.
-
-Finish the core and warm-up exercises and record the requested evidence in the notebook.
-The finished file has no errors. Any remaining hole warnings must be in the optional Stretch.
+Record the sign of each multiplier. Where you see `(sorry : Prop)`, replace the whole
+parenthesized hole with the comparison to prove. Check the direction of each sign.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

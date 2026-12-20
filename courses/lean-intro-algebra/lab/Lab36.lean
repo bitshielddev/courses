@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 36 · Where two lines cross
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab36.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Solve each pair of equations on paper. Enter your proposed solution and proof, press Check,
+then verify both original equations.
+Finish with no errors and no holes left.
 -/
 
 public section

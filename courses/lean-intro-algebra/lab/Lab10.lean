@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 10 · Factoring: expanding in reverse
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab10.lean
-
-You are done when it prints no errors, and any warning about `sorry` is in the Stretch section,
-which you may leave for later. This lab has no `#eval` lines, so a finished file prints nothing
-at all.
+Factor on paper first. After Check, inspect any unsolved goal to see which terms fail to match
+when the factors are multiplied out.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

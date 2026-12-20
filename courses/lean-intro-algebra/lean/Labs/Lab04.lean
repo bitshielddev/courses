@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 04 · From a result to a claim
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab04.lean
-
-You are done when it prints the results of the seven `#eval` lines and no errors, and any warning
-about `sorry` is in the Stretch section, which you may leave for later.
+Predict the first six results. Press Check, then Show goals. Read the goal at the `sorry` in
+exercise 3. Replace each required hole and check again.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -46,7 +43,8 @@ Each `sorry` is a hole for you to fill. Lean accepts it, and warns that the decl
 
 ### 3. A sum of fractions (warm-up)
 
-Replace `sorry` with the proof command for facts about particular numbers. -/
+Use Show goals and put the cursor on the `sorry` below. Read the equation beside ⊢.
+Replace `sorry` with the proof command for facts about particular numbers. Press Check again. -/
 
 example : (1 / 2 + 1 / 3 : ℚ) = 5 / 6 := by
   --! begin solution

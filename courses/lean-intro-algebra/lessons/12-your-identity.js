@@ -5,7 +5,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'your-identity',
@@ -33,7 +33,7 @@
           'A **conjecture** is a claim that you have evidence for and no proof of yet. It is the step that earlier lessons did for you. Between computing and explaining, somebody has to guess what is true.',
           'So the cycle, with that step shown, is: compute, conjecture, explain, prove. Two points of the order are fixed. The table comes before the conjecture, because the conjecture is read off the table. The conjecture comes before the proof, because Lean checks a statement that you give it and does not invent one. The explanation is freer. You can work out the reason before Lean has seen the claim or after. The lab asks you to write it up last, so that you are explaining a formula you know to be right.',
           'This reading does not do the brief for you. It works a smaller example of the same kind from start to finish, and the lab is where you do the brief. To get the most from it, do not work out $(n + 1)^2 - n^2$ in your head now. Make the table first, in the lab.',
-          { native: 'Work in two files. Keep `Scratch.lean` open beside the lab file and use it for experiments: guesses, `#eval` lines and proofs that fail. Copy into `Lab12.lean` only what Lean has accepted. The goal panel updates as you type, so trying a guess costs a few seconds.' },
+          { tip: 'Use the workspace for experiments. Put a temporary `#eval` near the rule it tests. Press **Check**, inspect the message for that line and record what changed in the notebook. Remove any failed experiments before your final check.' },
         ],
       },
       {
@@ -45,7 +45,7 @@
           '**Make the expression a rule.** Lesson 7 showed how: a `def` on ℚ, so that it can be run, and a list of its values.',
           { code: lean`def gap (n : ℚ) : ℚ := (n + 1)^2 - (n - 1)^2
 
-#eval [gap 0, gap 1, gap 2, gap 3, gap 4, gap 5]`, name: 'Scratch.lean' },
+#eval [gap 0, gap 1, gap 2, gap 3, gap 4, gap 5]`, name: 'Lean example' },
           { text: lean`[0, 4, 8, 12, 16, 20]` },
           '**Read the table.** Do not stare at the values and wait for an idea. Ask two questions of it. What is the value at 0? And what is the step from each row to the next?',
           { table: { head: ['$n$', '`gap n`', 'Step from the row above'], rows: [
@@ -60,18 +60,18 @@
           '**State the conjecture.** The square of the number one unit above $n$, less the square of the number one unit below $n$, appears to be four times $n$. Write that as a formula.',
           { math: tex`(n + 1)^2 - (n - 1)^2 \stackrel{?}{=} 4n` },
           '**Make it predict.** A conjecture read off six rows should say what other rows hold before you compute them. If this one is right, a half gives 2, $-3$ gives $-12$ and 100 gives 400.',
-          { code: lean`#eval [gap (1 / 2), gap (-3), gap 100]`, name: 'Scratch.lean' },
+          { code: lean`#eval [gap (1 / 2), gap (-3), gap 100]`, name: 'Lean example' },
           { text: lean`[2, -12, 400]` },
           'All three come out as predicted, and two of them are a fraction and a negative number, which the first table did not try. The evidence is better than it was. It is still evidence.',
           '**Let `plausible` hunt.** State the conjecture over ℚ, and give lesson 11’s search a chance to break it.',
           { code: lean`example (n : ℚ) : (n + 1)^2 - (n - 1)^2 = 4 * n := by
-  plausible (config := { randomSeed := some 42 })`, name: 'Scratch.lean' },
+  plausible (config := { randomSeed := some 42 })`, name: 'Lean example' },
           { text: lean`Unable to find a counter-example` },
           { text: 'warning: declaration uses `sorry`' },
           'It found nothing, and Lean records a `sorry`, because nothing is proved yet.',
           '**Prove it.** State the conjecture over ℝ, and give it to `ring`.',
           { code: lean`theorem neighbour_squares (n : ℝ) : (n + 1)^2 - (n - 1)^2 = 4 * n := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'Lean says nothing. The conjecture is now a theorem, true of every real number and not only of the nine that were tried.',
           { tip: 'A constant step suggested a simple formula here. In exercise 5 the steps themselves change. Use what you know about the expression to find a formula by expanding it on paper, then check it against the table.' },
         ],
@@ -81,12 +81,12 @@
         body: [
           'In the lab nobody tells you whether your conjecture is right. Lean does, and when it objects, the objection says what to do next. Here is how that goes for a wrong guess about the smaller example.',
           'Suppose you had computed only two rows, `gap 0` and `gap 1`, which are 0 and 4. “Four times $n$” fits them. So does “four times $n$ squared”:',
-          { code: lean`#eval [[gap 0, 4 * 0^2], [gap 1, 4 * 1^2]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[gap 0, 4 * 0^2], [gap 1, 4 * 1^2]]`, name: 'Lean example' },
           { text: lean`[[0, 0], [4, 4]]` },
           'Two rows, and two rules that fit them. This is lab 7’s stretch again, and lesson 11’s warning about tests at 0 and 1. Suppose you guess the second rule.',
           '**`plausible` says that the guess is wrong.**',
           { code: lean`example (n : ℚ) : (n + 1)^2 - (n - 1)^2 = 4 * n^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: 'Scratch.lean' },
+  plausible (config := { randomSeed := some 42 })`, name: 'Lean example' },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -95,19 +95,19 @@ issue: 8 = 16 does not hold
 (0 shrinks)
 -------------------` },
           'At $n = 2$ the expression is 8 and the guess says 16. That is the third row of the table, the one you did not compute. Check it yourself:',
-          { code: lean`#eval [gap 2, 4 * 2^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [gap 2, 4 * 2^2]`, name: 'Lean example' },
           { text: lean`[8, 16]` },
           'A counterexample settles the matter. The guess is false, and there is no point in trying to prove it. What the counterexample does not say is what the right formula is.',
           '**`ring` says how the guess is wrong.** Give the same guess to `ring`, over ℝ:',
           { code: lean`example (n : ℝ) : (n + 1)^2 - (n - 1)^2 = 4 * n^2 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 n : ℝ
 ⊢ n * 4 = n ^ 2 * 4` },
           'This is the message from lessons 9 and 11. `ring` has multiplied out each side where it stands. On the left is what the expression really is, `n * 4`. On the right is the guess, `n ^ 2 * 4`. They differ in the power of $n$: the guess has a square that the expression does not have.',
           'Here is a second wrong guess, to practise the reading. Suppose you took the values 4, 8, 12 to be the rows for 0, 1 and 2, one row out, and guessed $4n + 4$.',
           { code: lean`example (n : ℝ) : (n + 1)^2 - (n - 1)^2 = 4 * n + 4 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 n : ℝ
 ⊢ n * 4 = 4 + n * 4` },
@@ -116,7 +116,7 @@ n : ℝ
           { compare: 'It is the difference between making a failing test pass by pasting in the value from the assertion error, and knowing why that is the value. The suite goes green either way. Only one of them means you understand the code.' },
           'The lab’s statements have a hole where your formula goes, and another for the proof. On the smaller example, such a statement looks like this:',
           { code: lean`theorem neighbour_squares_unfinished (n : ℝ) : (n + 1)^2 - (n - 1)^2 = sorry := by
-  sorry`, name: 'Scratch.lean' },
+  sorry`, name: 'Lean example' },
           { text: 'warning: declaration uses `sorry`' },
           'Fill the hole in the statement first, and the hole in the proof second. Every message you can meet on the way is one you have seen before. Keep this table beside you in the lab.',
           { table: { head: ['Lean says', 'It means', 'Your next move'], rows: [
@@ -239,8 +239,6 @@ n : ℝ
     challenges: [{
       id: 'lab-12-your-identity', kind: 'lab', level: 'core', title: 'From one square to the next',
       prompt: [
-        'This lab is the brief. Put the file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('12'),
         'In **Again**, use lesson 11’s three words to describe what your first table can tell you. In **Compute**, state your conjecture and test a prediction. **Prove** asks for the proof, your explanation and a second example with cubes. **Stretch** gives you a third pattern to find.',
         'The file gives you less than earlier labs did. In exercise 1 you write the `#eval` line. In exercise 3 the statement has a `sorry` where your formula goes. In exercise 5 you write the definition, the table, the formula and the proof.',
         'For exercise 2, write your conjecture and prediction for 10 in the notebook, then add a separate `#eval` to check it. For exercise 4, write your explanation in the notebook first, without the lesson open. Open the rubric and compare, point by point. Under **Read earlier observations**, reread what you wrote for exercise 7 of lab 9.',
@@ -253,9 +251,7 @@ n : ℝ
             'The status: the table is evidence, and `ring` proved the formula in Lean for every real number, fractions and negative numbers included.',
           ] },
         ] },
-        checkLab('12'),
-        'The finished file prints your squares table, the check at 10, your cubes table and the five numbers of exercise 6. Any remaining `sorry` warning belongs in Stretch.',
-        solution('12'),
+        'Press **Check** and look at each `#eval`. Find the two tables and your prediction at 10. The five numbers in exercise 6 belong to the optional stretch.',
       ],
       hints: [
         'Exercise 1: the line has the shape `#eval [squareGap 0, squareGap 1, …]`, as the lesson’s table of `gap` has. Exercise 2: what is the value at 0, and what is the step from each row to the next?',
@@ -264,7 +260,7 @@ n : ℝ
         'Exercise 5: the steps between the rows are 6, 12, 18, 24 and 30. They grow by 6 each time. To discover which powers survive, write $(n + 1)^3$ as $(n + 1)(n + 1)^2$, expand the square, multiply out, and subtract $n^3$. Three terms are left. Exercise 6: the results are the squares of 2, 4, 6, 8 and 10.',
       ],
       checks: [
-        '`lake lean Lab12.lean` prints both tables, my check at 10 and the five stretch values, with no errors. Any remaining `sorry` warnings are in Stretch.',
+        'I checked both tables and my prediction at 10. Only Stretch may still have holes.',
         'I wrote my predictions for exercise 1 in the notebook before I looked at what Lean printed.',
         'I wrote the conjecture of exercise 2 as a sentence and as a formula before I typed it into exercise 3, and its prediction for $n = 10$ was right.',
         'I wrote the explanation of exercise 4 without the lesson open, and then compared it with the rubric.',

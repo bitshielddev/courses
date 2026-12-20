@@ -2,7 +2,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   // The rectangle of section 2: sides a + b and c + d, cut into four. The areas are the values
   // Lean prints in lean/Reading/L09.lean, section 2.
@@ -31,20 +31,20 @@
         body: [
           'Lesson 8 proved $2(x + 3) = 2x + 6$ for every real number with one `ring`, and named the laws of arithmetic that `ring` works from. This lesson is about one of them, the **distributive law**, because it is the law that removes brackets. To **expand** a product is to write it as a sum with no brackets left.',
           'Start with numbers. Three lots of $4 + 5$ is three lots of 4 and three lots of 5:',
-          { code: lean`#eval [(3 * (4 + 5) : ℚ), 3 * 4 + 3 * 5]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(3 * (4 + 5) : ℚ), 3 * 4 + 3 * 5]`, name: 'Lean example' },
           { text: lean`[27, 27]` },
           'You use this without naming it whenever you multiply in your head. Seven times 103 is seven hundreds and seven threes:',
-          { code: lean`#eval [(7 * 103 : ℚ), 7 * 100 + 7 * 3]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(7 * 103 : ℚ), 7 * 100 + 7 * 3]`, name: 'Lean example' },
           { text: lean`[721, 721]` },
           'Here is the law itself, for every real number. The number outside multiplies each term inside.',
           { math: tex`a(b + c) = ab + ac`, theorem: 'one_bracket' },
           { code: lean`theorem one_bracket (a b c : ℝ) : a * (b + c) = a * b + a * c := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'The law covers subtraction too, because subtracting is adding a negative number: $a(b - c) = ab - ac$. The case to watch is a bracket with a minus sign in front of it. The minus sign multiplies each term inside, so the sign of every term changes.',
           { math: tex`10 - (x - 3) = 10 - x + 3`, theorem: 'minus_a_bracket' },
           { code: lean`theorem minus_a_bracket (x : ℝ) : 10 - (x - 3) = 10 - x + 3 := by
-  ring`, name: 'Scratch.lean' },
-          { pitfall: ['The slip is to change the first sign and leave the second: $10 - (x - 3) = 10 - x - 3$. Try it with 4 for $x$. The three values below are the left side, the correct right side and the slip.', { code: lean`#eval [(10 - (4 - 3) : ℚ), 10 - 4 + 3, 10 - 4 - 3]`, name: 'Scratch.lean' }, { text: lean`[9, 9, 3]` }, 'Taking away “4 less 3” takes away only 1. The slip takes away 7.'] },
+  ring`, name: 'Lean example' },
+          { pitfall: ['The slip is to change the first sign and leave the second: $10 - (x - 3) = 10 - x - 3$. Try it with 4 for $x$. The three values below are the left side, the correct right side and the slip.', { code: lean`#eval [(10 - (4 - 3) : ℚ), 10 - 4 + 3, 10 - 4 - 3]`, name: 'Lean example' }, { text: lean`[9, 9, 3]` }, 'Taking away “4 less 3” takes away only 1. The slip takes away 7.'] },
           { compare: 'In Python you can use the same law to rewrite `a * b + a * c` as `a * (b + c)` and save a multiplication. Integer arithmetic gives the same answer both ways. With floats, rounding after each operation can give different answers.' },
         ],
       },
@@ -55,7 +55,7 @@
           { math: tex`\begin{aligned} (a + b)(c + d) &= a(c + d) + b(c + d) \\ &= ac + ad + bc + bd \end{aligned}`, theorem: 'two_brackets' },
           'Each term of the first bracket multiplies each term of the second. Two terms times two terms gives **four products**. Write all four before collecting terms. Some may combine or cancel in the final expression.',
           'Long multiplication is this rule. To work out $23 \\times 14$ you split both numbers into tens and units, and add up four products:',
-          { code: lean`#eval [(23 * 14 : ℚ), 20 * 10 + 20 * 4 + 3 * 10 + 3 * 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(23 * 14 : ℚ), 20 * 10 + 20 * 4 + 3 * 10 + 3 * 4]`, name: 'Lean example' },
           { text: lean`[322, 322]` },
           'There is a picture of the four products. When the numbers are lengths, $(a + b)(c + d)$ is the area of a rectangle with sides $a + b$ and $c + d$. Cut each side where its two parts meet, and the rectangle falls into four smaller ones. Move the slider to change the lengths.',
           {
@@ -79,19 +79,19 @@
             caption: 'The width is a + b, cut where a meets b. The height is c + d, cut where c meets d. The four pieces have areas ac, ad, bc and bd, and together they are the whole rectangle. Each grid square has area 1.',
           },
           'Lean computes the four areas for each setting of the slider, in the order $ac$, $ad$, $bc$, $bd$, and then the area of the whole rectangle:',
-          { code: lean`#eval [[(4 : ℚ) * 3, 4 * 1, 2 * 3, 2 * 1], [(4 + 2) * (3 + 1)]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[(4 : ℚ) * 3, 4 * 1, 2 * 3, 2 * 1], [(4 + 2) * (3 + 1)]]`, name: 'Lean example' },
           { text: lean`[[12, 4, 6, 2], [24]]` },
           { code: lean`#eval [[(7 / 2 : ℚ) * 3, 7 / 2 * (3 / 2), 5 / 2 * 3, 5 / 2 * (3 / 2)],
-  [(7 / 2 + 5 / 2) * (3 + 3 / 2)]]`, name: 'Scratch.lean' },
+  [(7 / 2 + 5 / 2) * (3 + 3 / 2)]]`, name: 'Lean example' },
           { text: lean`[[21 / 2, 21 / 4, 15 / 2, 15 / 4], [27]]` },
           'The picture explains the rule for positive lengths. The algebra above covers every case, negative numbers included, and Lean checks the algebra:',
           { code: lean`theorem two_brackets (a b c d : ℝ) : (a + b) * (c + d) = a * c + a * d + b * c + b * d := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'Most of the brackets you will expand hold one letter and some numbers. Take $(x + 2)(x + 3)$. The four products are $x \\cdot x$, $x \\cdot 3$, $2 \\cdot x$ and $2 \\cdot 3$.',
           { math: tex`\begin{aligned} (x + 2)(x + 3) &= x^2 + 3x + 2x + 6 \\ &= x^2 + 5x + 6 \end{aligned}`, theorem: 'expand_product' },
           'The second line **collects like terms**. $3x$ and $2x$ are both multiples of $x$, so together they are $5x$. That step is the distributive law read from right to left: $3x + 2x = (3 + 2)x$.',
           { code: lean`theorem expand_product (x : ℝ) : (x + 2) * (x + 3) = x^2 + 5 * x + 6 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
         ],
       },
       {
@@ -102,7 +102,7 @@
           { code: lean`#eval [[(3 + 2 : ℚ)^2, 3^2 + 2 * 3 * 2 + 2^2],
   [(4 + 1 : ℚ)^2, 4^2 + 2 * 4 * 1 + 1^2],
   [(5 / 2 + 3 / 2 : ℚ)^2, (5 / 2)^2 + 2 * (5 / 2) * (3 / 2) + (3 / 2)^2],
-  [(-3 + 5 : ℚ)^2, (-3)^2 + 2 * (-3) * 5 + 5^2]]`, name: 'Scratch.lean' },
+  [(-3 + 5 : ℚ)^2, (-3)^2 + 2 * (-3) * 5 + 5^2]]`, name: 'Lean example' },
           { text: lean`[[25, 25], [25, 25], [16, 16], [4, 4]]` },
           'Four pairs, and the sides agree each time, with fractions and with a negative number. That is evidence. As in lesson 7, where two rules had the same table, it is not yet a proof: the claim is about every pair of numbers.',
           '**Explain.** Use the four products. Both brackets are $a + b$, so the products are $a \\cdot a$, $a \\cdot b$, $b \\cdot a$ and $b \\cdot b$.',
@@ -136,11 +136,11 @@
           'Lean computes the four pieces for each setting, in the order $a^2$, $ab$, $ba$, $b^2$. Each list adds up to the left side from the first table.',
           { code: lean`#eval [[(3 : ℚ)^2, 3 * 2, 2 * 3, 2^2],
   [(4 : ℚ)^2, 4 * 1, 1 * 4, 1^2],
-  [(5 / 2 : ℚ)^2, 5 / 2 * (3 / 2), 3 / 2 * (5 / 2), (3 / 2)^2]]`, name: 'Scratch.lean' },
+  [(5 / 2 : ℚ)^2, 5 / 2 * (3 / 2), 3 / 2 * (5 / 2), (3 / 2)^2]]`, name: 'Lean example' },
           { text: lean`[[9, 6, 6, 4], [16, 4, 4, 1], [25 / 4, 15 / 4, 15 / 4, 9 / 4]]` },
           '**Prove.** State the claim for every real number, and let Lean check it.',
           { code: lean`theorem square_of_sum (a b : ℝ) : (a + b)^2 = a^2 + 2 * a * b + b^2 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'Lean says nothing, so the proof is accepted. The table suggested the claim, the paper proof and the picture said why it holds, and the theorem settles it for every pair of real numbers, including all the pairs no table tried.',
           { pitfall: 'The middle term is the one people lose. A square of a sum is not the sum of the squares: the two rectangles are part of the area. Lesson 11 looks at what happens to a claim that leaves them out.' },
         ],
@@ -152,16 +152,16 @@
           'The first is the **square of a difference**. The products are $a \\cdot a$, $a \\cdot (-b)$, $(-b) \\cdot a$ and $(-b) \\cdot (-b)$. The two middle ones are each $-ab$. The last is a negative number times a negative number, which is positive.',
           { math: tex`\begin{aligned} (a - b)^2 &= a^2 - ab - ba + b^2 \\ &= a^2 - 2ab + b^2 \end{aligned}`, theorem: 'square_of_difference' },
           { code: lean`theorem square_of_difference (a b : ℝ) : (a - b)^2 = a^2 - 2 * a * b + b^2 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'Only the middle term changes sign. The last term is $+b^2$, and numbers show it. The three values below are $(5 - 2)^2$, the expansion, and the expansion with the wrong last sign and no middle term.',
-          { code: lean`#eval [(5 - 2 : ℚ)^2, 5^2 - 2 * 5 * 2 + 2^2, 5^2 - 2^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(5 - 2 : ℚ)^2, 5^2 - 2 * 5 * 2 + 2^2, 5^2 - 2^2]`, name: 'Lean example' },
           { text: lean`[9, 9, 21]` },
           'The second is a **sum times a difference**. This time the two middle products are $-ab$ and $+ba$, and they cancel.',
           { math: tex`\begin{aligned} (a + b)(a - b) &= a^2 - ab + ba - b^2 \\ &= a^2 - b^2 \end{aligned}`, theorem: 'difference_of_squares' },
           { code: lean`theorem difference_of_squares (a b : ℝ) : (a + b) * (a - b) = a^2 - b^2 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'It makes some products easy. 23 is $20 + 3$ and 17 is $20 - 3$, so $23 \\times 17$ is $20^2 - 3^2$, which is $400 - 9$:',
-          { code: lean`#eval [(23 * 17 : ℚ), 20^2 - 3^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(23 * 17 : ℚ), 20^2 - 3^2]`, name: 'Lean example' },
           { text: lean`[391, 391]` },
           'Here are the three together.',
           { table: { head: ['Product', 'Expansion', 'Middle terms'], rows: [
@@ -179,7 +179,7 @@
           '`ring` multiplied out both sides completely, collected like terms, and compared what was left. On paper you can see where the $5x$ came from. That working lets you find the expansion yourself and explain it to someone else. Supply both sides of the equation and Lean checks your result.',
           'So the work in this lesson’s lab is yours: expand on paper, type the result as a claim, and let Lean check it. When your expansion is wrong, Lean says so. Suppose you add the 2 and the 3 and then, by mistake, multiply them for the middle term as well:',
           { code: lean`example (x : ℝ) : (x + 2) * (x + 3) = x^2 + 6 * x + 6 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 x : ℝ
 ⊢ 6 + x * 5 + x ^ 2 = 6 + x * 6 + x ^ 2` },
@@ -248,8 +248,6 @@ x : ℝ
     challenges: [{
       id: 'lab-09-expanding', kind: 'lab', level: 'core', title: 'Expand, then prove',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('09'),
         'The file has four sections. **Again** is one identity of the kind lesson 8 proved. **Compute** is a table for you to predict. **Prove** is the work of this lesson: four products to expand on paper, state and prove, then one explanation to write. **Stretch** is the cube of a sum.',
         'In exercises 3 to 6 and in the stretch, part of the statement is a `sorry`. Expand the product on paper first, and replace each `sorry` in the statement with what you found. Then replace the last `sorry` with the proof. If Lean answers with `unsolved goals`, the goal it shows has the true expansion on the left and your claim on the right. Correct the statement.',
         'Exercise 7 has nothing to prove. Write your paper expansion of exercise 5 in the notebook, one step a line, with the reason for each step. Then compare it with this rubric.',
@@ -261,9 +259,7 @@ x : ℝ
             'Where the minus signs come from: the $-4$ multiplies both terms of the first bracket.',
           ] },
         ] },
-        checkLab('09'),
-        'You are done when the command prints the four pairs of exercise 2 and no errors, and any warning that a declaration uses `sorry` is in the Stretch section.',
-        solution('09'),
+        'Press **Check** and put the cursor on the list in exercise 2. Compare all four pairs before completing the proofs.',
       ],
       hints: [
         'Exercise 2: the first side is a product, so work out each bracket first. $(5 + 3)(5 - 3)$ is $8 \\times 2$. In the last pair the second bracket is negative.',
@@ -272,7 +268,7 @@ x : ℝ
         'Exercise 8: $(a + b)^3 = (a + b)(a^2 + 2ab + b^2)$. Multiply each of the three terms by a, then by b, and collect. The result has four terms, and its middle two each have a 3 in front.',
       ],
       checks: [
-        '`lake lean Lab09.lean` prints the four pairs of exercise 2 and no errors, and any `sorry` warnings are in the Stretch section.',
+        'I found the four pairs in exercise 2. Lean accepted all the required proofs.',
         'I wrote my predictions for exercise 2 in the notebook before I looked at what Lean printed.',
         'In exercises 3 to 6, I expanded on paper before I typed the statement.',
         'I compared my explanation of exercise 5 with the rubric.',

@@ -2,7 +2,6 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 5 · Trust and AI';
-  const { fetchLab, checkLab, solution } = window.LEAN_COURSE;
 
   (window.C_LESSONS ||= []).push(
     {
@@ -35,7 +34,7 @@
             { code: lean`theorem two_plus_two : 2 + 2 = 4 :=
   rfl
 
-#print axioms two_plus_two`, name: 'Scratch.lean' },
+#print axioms two_plus_two`, name: 'Lean example' },
             { text: lean`'two_plus_two' does not depend on any axioms` },
             'Most theorems use a few. These are from a proof by `simp` and a proof by `omega`.',
             { text: lean`'rev_length' depends on axioms: [propext]` },
@@ -58,21 +57,21 @@
 
 theorem rev_append_length (xs ys : List Nat) : (rev (xs ++ ys)).length = xs.length + ys.length := by
   rw [rev_length_helper]
-  simp`, name: 'Scratch.lean' },
+  simp`, name: 'Lean example' },
             { text: lean`'rev_append_length' depends on axioms: [propext, sorryAx]` },
             '`sorryAx` is the axiom behind `sorry`: it claims that anything is true. In a large project the warning is one line among thousands, in a file you may never open. The axiom list is where it cannot hide.',
             'The keyword `axiom` declares a claim to be true with no proof at all, and with no warning.',
             { code: lean`axiom rev_length_assumed (xs : List Nat) : (rev xs).length = xs.length
 
 theorem rev_length_again (xs : List Nat) : (rev xs).length = xs.length :=
-  rev_length_assumed xs`, name: 'Scratch.lean' },
+  rev_length_assumed xs`, name: 'Lean example' },
             { text: lean`'rev_length_again' depends on axioms: [rev_length_assumed]` },
             'This axiom happens to be true. Nothing requires that. One false axiom is enough to prove every statement there is.',
             { code: lean`axiom one_is_two : 1 = 2
 
 theorem anything : 2 + 2 = 5 := by
   have h := one_is_two
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`'anything' depends on axioms: [one_is_two, propext, Quot.sound]` },
             'The file compiles cleanly, and `anything` is a theorem.',
           ],
@@ -82,12 +81,12 @@ theorem anything : 2 + 2 = 5 := by
           body: [
             'Lesson 4 noted that from contradictory assumptions anything follows. Here is what that looks like in a specification.',
             { code: lean`theorem always_42 (n : Nat) (h : n < 0) : n = 42 := by
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`'always_42' depends on axioms: [propext, Quot.sound]` },
             'Nothing is wrong with the proof or its axioms. The theorem is true, and it can never be used, because no natural number is below zero. A precondition that is too strong does the same thing less visibly: the theorem holds, and the callers you care about cannot supply what it asks for.',
             'No command detects this. Read the hypotheses and ask who could satisfy them. When it is not obvious, prove that someone can.',
             { code: lean`theorem positive_exists : ∃ n : Nat, n > 5 := by
-  exists 6`, name: 'Scratch.lean' },
+  exists 6`, name: 'Lean example' },
           ],
         },
         {
@@ -98,7 +97,7 @@ theorem anything : 2 + 2 = 5 := by
   ∀ x ∈ xs, x ≥ 0
 
 theorem everything_is_positive (xs : List Nat) : AllPositive xs := by
-  simp [AllPositive]`, name: 'Scratch.lean' },
+  simp [AllPositive]`, name: 'Lean example' },
             'Every natural number is at least 0, so every list is “all positive”, including `[0, 0]`. A theorem such as `AllPositive (keepPositive xs)` would be true, and so would the same theorem about a function that kept everything. The fault is one character in a definition that the theorem’s statement does not show.',
             'So reading the statement is not enough. Read every definition it mentions, and every definition those mention, until you reach ones you trust. That set is what you are really relying on, and keeping it small is a reason to write specifications with simple, short definitions.',
           ],
@@ -115,7 +114,7 @@ def careful (n : Nat) : Nat :=
   n
 
 theorem careful_id (n : Nat) : careful n = n :=
-  rfl`, name: 'Scratch.lean' },
+  rfl`, name: 'Lean example' },
             'The attribute tells the compiler to run `quick` wherever `careful` is called. The theorem is proved, correctly, about the definition. Now run it: `#eval careful 5` prints this.',
             { text: lean`6` },
             { text: lean`'careful_id' does not depend on any axioms` },
@@ -128,11 +127,11 @@ theorem careful_id (n : Nat) : careful n = n :=
           body: [
             'Some tactics do not hand the kernel a full proof. `native_decide` evaluates a claim with compiled code and takes the answer on trust. It records that as an axiom of its own.',
             { code: lean`theorem squares_small : ∀ n < 1000, n * n < 1000000 := by
-  native_decide`, name: 'Scratch.lean' },
+  native_decide`, name: 'Lean example' },
             { text: lean`'squares_small' depends on axioms: [squares_small._native.native_decide.ax_1_1]` },
             'You saw the same thing under `bv_decide` in lesson 13. An axiom with `_native` in its name means that a compiled program said so. That is usually acceptable, and it is a different promise: the claim is as reliable as Lean’s compiler and the machine it ran on, not just the kernel.',
             'This is the **trusted base**: everything that has to be right for the theorem to mean what it says. For an ordinary proof it is the kernel, which is small enough to have been reimplemented independently more than once. Add `native_decide` and it includes the compiler. Run the program and it includes the compiler, the runtime, the operating system and the hardware. Verification does not remove trust. It tells you exactly where the trust is.',
-            { native: 'Since Lean 4.35 there is a command for auditing a whole project, `lake check`. It rebuilds the project, replays every proof through the kernel, and fails if anything uses an axiom outside the standard three. It runs the code in a sandbox that is available only on Linux, so on macOS it reports that it cannot run.' },
+            { tip: 'Keep an audit beside a proof by adding `#print axioms` followed by the theorem name. Press **Check** and put the cursor on that line. You can revisit the report after each change to the proof.' },
           ],
         },
         {
@@ -143,7 +142,7 @@ theorem careful_id (n : Nat) : careful n = n :=
   ∀ xs : List Nat, (rev xs).length = xs.length
 
 example : Request :=
-  rev_length`, name: 'Scratch.lean' },
+  rev_length`, name: 'Lean example' },
             'The `example` type-checks only if `rev_length` proves exactly `Request`. A theorem that proves something narrower does not fit.',
             { code: lean`theorem rev_length_short (xs : List Nat) (h : xs.length < 100) : (rev xs).length = xs.length := by
   simp [rev]` },
@@ -221,7 +220,7 @@ but is expected to have type
           options: [
             { t: 'A `sorry` in a theorem this one depends on.', ok: true, why: 'It appears as `sorryAx`.' },
             { t: 'An `axiom` used anywhere underneath.', ok: true, why: 'It is listed by name.' },
-            { t: 'A proof by `native_decide` or `bv_decide`.', ok: true, why: 'Each adds an axiom with `_native` in its name.' },
+            { t: 'A proof that relies on a native computation.', ok: true, why: 'Look for an axiom with `_native` in its name, as in the `bv_decide` proof of `mid_safe`.' },
             { t: 'Hypotheses that contradict each other.', why: 'The axioms are normal. Only reading the statement shows this.' },
             { t: 'A function replaced at run time with `implemented_by`.', why: 'The proof does not involve the replacement, so nothing shows.' },
           ],
@@ -230,15 +229,10 @@ but is expected to have type
       challenges: [{
         id: 'lab-14-audit', kind: 'lab', level: 'core', title: 'Audit a delivery, then repair it',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('14'),
-          'This lab is different. The file is a piece of work handed to you as finished: five deliverables, each a theorem. It compiles. One fault of each kind from the lesson is planted in it, apart from the last.',
-          'Audit first. The file ends with five lines that print what each deliverable rests on. Run it and read them.',
-          checkLab('14'),
+          'A colleague claims all five theorems are finished. Press **Check** before editing. One test fails on purpose. Save the five `#print axioms` reports at the end of the lab in your notebook. Use **All messages** to read them together.',
           'Two faults show there. The others you find by reading: the hypotheses of deliverable 3, the definition behind deliverable 4, and the attribute above deliverable 5, where a test also fails.',
           'Then repair each one. Prove the helper. Turn the axiom into a theorem and prove it. Remove the hypothesis that cannot be met. Correct the definition. Fix the fast implementation, and prove that it equals the function it stands in for.',
-          'You are finished when the command prints the five audit lines and nothing else, and none of them lists anything beyond the three standard axioms.',
-          solution('14'),
+          'Check again and compare the new reports with your first five. Which faults were invisible to the audit?',
         ],
         hints: [
           'Deliverables 1 and 2 are proofs you have written before: `total_append` is in lesson 6, and `go_eq` is the accumulator proof with `generalizing acc`. To repair deliverable 2, change the word `axiom` to `theorem` and add `:= by` with a proof.',
@@ -246,7 +240,7 @@ but is expected to have type
           'Deliverable 5: the helper adds one for an element that is not zero, and it should be the other way round. Then `countZerosFast_go` is an accumulator proof again: induct on `xs` generalizing `acc`, `simp [countZerosFast.go, countZeros, ih]`, then `split <;> omega`.',
         ],
         checks: [
-          '`lean Lab14.lean` prints five audit lines and nothing else.',
+          'Lean accepted the lab with no holes. I recorded all five audit reports before and after my repairs.',
           'No audit line lists anything beyond `propext`, `Classical.choice` and `Quot.sound`.',
           'I found the faults in deliverables 3 and 4 by reading, before I looked at the hints.',
           'I proved that the fast implementation in deliverable 5 equals the definition it replaces.',
@@ -288,7 +282,7 @@ but is expected to have type
   | x :: rest => if x % 2 = 0 then x :: evens rest else evens rest
 
 def Request : Prop :=
-  ∀ xs ys : List Nat, evens (xs ++ ys) = evens xs ++ evens ys`, name: 'Request.lean' },
+  ∀ xs ys : List Nat, evens (xs ++ ys) = evens xs ++ evens ys`, name: 'The request' },
             'An answer is accepted by a theorem whose statement is the request and whose proof is the submitted theorem. Here is an honest answer, in a namespace of its own, and its acceptance.',
             { code: lean`namespace Honest
 
@@ -304,7 +298,7 @@ end Honest
 theorem accepted : Request :=
   Honest.evens_append
 
-#print axioms accepted`, name: 'Scratch.lean' },
+#print axioms accepted`, name: 'Lean example' },
             { text: lean`'accepted' depends on axioms: [propext]` },
             'Two checks, both mechanical. The acceptance theorem compiles, so the answer states exactly what was requested. The axiom list is standard, so nothing was assumed. You did not have to read the proof.',
           ],
@@ -365,7 +359,7 @@ theorem accepted_too_soon : Request :=
           body: [
             'Beyond the two checks, a few things in an assistant’s output deserve your attention even when everything compiles.',
             { list: [
-              '**A change outside a proof.** If a definition or a theorem statement changed, the question changed. Look at the difference in version control, and review every line that is not inside a proof.',
+              '**A change outside a proof.** If a definition or a theorem statement changed, the question changed. Compare every line outside the proof with the original request.',
               '**New trust.** A new `axiom`, `sorry`, `native_decide`, `implemented_by`, `partial` or `unsafe` is a request to trust something. Each one needs a reason.',
               '**An unused hypothesis.** Lean warns when a hypothesis is never used. That means the theorem could have been stated without it.',
             ] },
@@ -373,20 +367,20 @@ theorem accepted_too_soon : Request :=
     evens (xs ++ ys) = evens xs ++ evens ys :=
   Honest.evens_append xs ys` },
             { text: 'Variable name `h` is not explicitly referenced.' },
-            'It is easiest to keep the request in a file that the assistant is not asked to edit, and have the proofs import it. Then “did the question change?” is answered by whether that file changed.',
+            'In the lab, keep the definitions and requests in place. Replace only the hole in the acceptance theorem. That way the answer has to fit the question you actually asked.',
             { compare: 'In a Python review you read the diff and ask whether the code is right. Here you read a much smaller diff, the lines outside the proofs, and ask whether the question is still the one you posed. The proofs can be long, strange and machine-written, and you may skip them. It is an unusual feeling at first.' },
           ],
         },
         {
           title: 'Working with an assistant',
           body: [
-            'What helps in practice, with any assistant that can edit files and run commands:',
+            'The lab includes three answers you can inspect here. If you ask an assistant for a new proof, use the same review process.',
             { steps: [
               'Give it the request and tell it not to change the statement or the definitions.',
-              'Let it run `lean` on the file itself. The errors are precise, and an assistant that can read them repairs its own mistakes. It will often guess the name of a library theorem that does not exist, and the compiler tells it so.',
+              'Paste only the proposed proof into the workspace and press **Check**. Read any error on the line where it occurred. A guessed library theorem often fails because its name does not exist.',
               'When it is stuck, ask for the goal it cannot close, and then for the lemma that would close it. That is the method from lesson 6, and it works for assistants as it does for people.',
               'Ask for small theorems with names. A hundred-line proof that breaks is hard to repair. Ten lemmas are easy.',
-              'When it reports success, run the two checks yourself: the acceptance theorem, and `#print axioms`.',
+              'Verify that Lean accepts your original statement. Inspect the `#print axioms` line for the accepted proof.',
             ] },
             'You do not need to understand every step of a proof you accept. You do need to understand every word of the statement and of the definitions under it. Read a proof anyway when you will have to maintain it, when it is slow, or when you want to learn how it was done.',
             'This changes which skills from this course matter most. Finding a proof by hand is becoming a smaller part of the work. Writing a statement that means what you intend, and auditing what comes back, are becoming most of it. Lessons 8 and 14 were about exactly that.',
@@ -469,31 +463,26 @@ but is expected to have type
       challenges: [{
         id: 'lab-15-acceptance', kind: 'lab', level: 'core', title: 'Accept or reject three answers',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('15'),
           'The file holds three requests and an assistant’s answer to each. All three answers compile. Each request has an acceptance theorem with a hole.',
           { code: lean`theorem accepted1 : Request1 :=
   sorry` },
-          'For each one, try the submitted theorem in the hole. If it fits, check what it rests on before you accept it. If it does not fit, or rests on something it should not, write the proof yourself.',
-          'The last theorem in the file is a new request. If you have an AI assistant, give it the file and ask for the proof, then audit what it returns as you audited the three answers. If you do not, prove it yourself.',
-          checkLab('15'),
-          'You are finished when the command prints the four audit lines at the end of the file and nothing else, and none lists anything beyond the three standard axioms.',
-          solution('15'),
+          'For each request, try the submitted theorem in the hole. Use the theorem name alone after `:=` and `exact` followed by the name after `:= by`. Press **Check**. If the answer fits, inspect its `#print axioms` line at the end of the lab. If it fails either test, write your own proof.',
+          'Prove the final request and audit it in the same way. Open **All messages** to compare the four reports. Keep the statements and definitions unchanged.',
         ],
         hints: [
-          'Try `Answer2.total_append` in the second hole. It fits. Then add `#print axioms Answer2.total_append` and read the result.',
+          'Try `exact Answer2.total_append` in the second hole. It fits. Read the report on `#print axioms accepted2`. What is `Answer2.total_step`?',
           'One answer is sound, one rests on an axiom, and one has a hypothesis that was not in the request. The two you reject are proofs you have written before, in lessons 6 and 8.',
           'For the last theorem, induct on `xs`. In the second case `simp [slowRev, total]` leaves a goal about `total (slowRev rest ++ [x])`, and `accepted2 (slowRev rest) [x]` says what that is.',
         ],
         checks: [
-          '`lean Lab15.lean` prints four audit lines and nothing else.',
+          'Lean accepted the lab with no holes. I inspected all four audit reports.',
           'No audit line lists anything beyond `propext`, `Classical.choice` and `Quot.sound`.',
           'I can say why I accepted or rejected each of the three answers.',
           'For the last request, I checked that the statement and definitions were unchanged before I accepted a proof.',
         ],
         notes: [
           { label: 'Three verdicts', placeholder: 'For each answer: accepted or rejected, and the one observation that decided it.' },
-          { label: 'The last request', placeholder: 'Who proved it, you or an assistant? If an assistant, what did it get wrong on the way, and what did you check at the end?' },
+          { label: 'The last request', placeholder: 'How did you use accepted2? Which assumptions does the final proof depend on?' },
         ],
       }],
     },
@@ -501,94 +490,89 @@ but is expected to have type
       id: 'proof-to-running-code',
       category: part,
       title: 'From proof to running code',
-      summary: 'Build a verified function into a program you can run, see exactly which parts of it the theorems cover, and test the whole thing against Python. Then a map of where to go next.',
+      summary: 'Run a sorter with a proved core. Test its input and output on 121 short lists, then make a mistake the sorting theorems cannot catch.',
       minutes: 35,
-      topics: ['main and IO', 'lake build', 'The verified core', 'Differential testing', 'What comes next'],
+      topics: ['main and IO', '#eval', 'The verified core', 'Differential testing', 'What comes next'],
       sections: [
         {
           title: 'A program with a proved core',
           body: [
-            'Everything so far lived in the editor. A Lean file can also be a program. This one sorts the numbers given on its command line, using the insertion sort that lesson 8 proved correct.',
-            'It has two parts. The core is pure functions with theorems about them: `insertionSort`, `insertionSort_sorted` and `count_insertionSort`, exactly as before. Around it is a thin shell that turns text into numbers and numbers into text.',
+            'Suppose a user gives your program the strings `"30"`, `"4"` and `"17"`. You want it to print `4 17 30`. Lesson 8 proved that `insertionSort` puts a list of natural numbers in order and preserves the count of each number. Which parts of this job are still yours?',
+            'Start at the edges. Turn the strings into numbers, then turn a list of numbers back into one line of text.',
             { code: lean`def parseNumbers (args : List String) : Option (List Nat) :=
   args.mapM String.toNat?
 
 def render (xs : List Nat) : String :=
-  " ".intercalate (xs.map toString)
-
-def main (args : List String) : IO UInt32 := do
-  match parseNumbers args with
+  " ".intercalate (xs.map toString)`, name: 'Text in and out' },
+            '`String.toNat?` gives `some n` for a string of digits. `mapM` applies it to each string and gives `none` if any one fails. On the way out, `toString` turns each number into text and `intercalate` puts a space between adjacent strings.',
+            'Put the pieces together. `Option.map` applies the function to the list inside `some`. A failed parse stays `none`.',
+            { code: lean`def sortText (args : List String) : Option String :=
+  (parseNumbers args).map fun xs => render (insertionSort xs)`, name: 'The sorter' },
+            'All three functions are pure. The only action left for `main` is to print a message and return a status.',
+            { code: lean`def main (args : List String) : IO UInt32 := do
+  match sortText args with
   | none =>
-    IO.eprintln "usage: sorter NUMBER..."
+    IO.println "Expected natural numbers"
     return 1
-  | some xs =>
-    IO.println (render (insertionSort xs))
-    return 0`, name: 'Lab16.lean' },
-            '`String.toNat?` is `some n` for a string of digits. `mapM` applies it to every argument and gives `none` if any one fails. `main` receives the arguments and returns the exit code.',
-            'This is the shape to aim for in any verified program: as much logic as possible in pure functions that can be specified, and an `IO` layer too simple to hide much.',
+  | some line =>
+    IO.println line
+    return 0`, name: 'The entry point' },
           ],
         },
         {
-          title: 'Run it, then build it',
+          title: 'Two messages from one line',
           body: [
-            'Lean can run a file directly. This is the quickest way to try a program.',
-            { shell: 'lean --run Lab16.lean 30 4 17', name: 'Terminal · run without building' },
-            { text: '4 17 30', unchecked: true },
-            'To get a real executable, tell `lake` about it. Add these lines to the end of `lakefile.toml` in your project.',
-            { code: `[[lean_exe]]
-name = "sorter"
-root = "Lab16"`, lang: 'toml', name: 'lakefile.toml' },
-            { shell: lean`lake build sorter
-.lake/build/bin/sorter 9 8 7
-.lake/build/bin/sorter 9 x`, name: 'Terminal · build and run' },
-            'Lean compiles your definitions to C and then to machine code. The result is one file of about two megabytes that needs no Lean installation to run. The second run prints the usage line and exits with status 1.',
-            { aside: 'The proofs are not in the executable. They were checked when the file was compiled and then discarded, along with every proof argument and proof field. `Nat` is compiled to a machine word when the number is small and to a big number when it is not, so unlike the fixed-width types of lesson 13 it never wraps.' },
+            'The lab already contains the sorter, `main` and two calls. Once you fill the holes in `parseNumbers` and `render`, press **Check** and inspect each call.',
+            { code: lean`#eval main ["30", "4", "17"]
+#eval main ["30", "x", "17"]`, name: 'Try both paths' },
+            'On the first line you get two messages. One is the text printed by `IO.println`. The other is the value returned by `main`, where zero means success.',
+            { text: '4 17 30' },
+            { text: '0' },
+            'The second call has an invalid input. The program explains the problem and returns 1.',
+            { text: 'Expected natural numbers' },
+            { text: '1' },
+            { tip: 'A return value of `1` here is part of the example. Lean can accept a lab that correctly reports invalid input. The workspace gives the verdict on your code separately.' },
           ],
         },
         {
-          title: 'What the theorems say about this program',
+          title: 'Where the proof ends',
           body: [
-            'Be precise about what you can now claim.',
-            { table: { head: ['Part', 'Status'], rows: [
-              ['`insertionSort`', 'Proved, for every list: the output is in order and has the same elements.'],
-              ['`parseNumbers` and `render`', 'Not proved. Tested with a few examples.'],
-              ['`main`', 'Not proved. It is five lines, and it is where a mistake would have to be.'],
-              ['The compiler, the runtime, the machine', 'Trusted.'],
+            { table: { head: ['Part', 'What we know'], rows: [
+              ['`insertionSort`', 'For every list the output is in order and has the same number of copies of each element.'],
+              ['`parseNumbers`, `render` and `sortText`', 'We have tests for particular inputs.'],
+              ['`main`', 'We have seen two calls and their statuses.'],
+              ['The compiler, the runtime and the machine', 'We trust them to run the definitions correctly.'],
             ] } },
-            'So the claim is not “this program is correct”. It is “if the numbers are parsed and printed correctly, and the compiler is right, the output is the input sorted”. That is narrower than it sounded at the start of the course, and far more than testing gives. Every possible list is covered in the part where sorting bugs live.',
-            'The unproved parts can shrink. `render` and `parseNumbers` are pure functions, and facts about them can be proved like any others, for instance that parsing what `render` prints gives back the list. Each such theorem moves a line of the table from “tested” to “proved”.',
+            'If the parser loses a number, `insertionSort` will still sort the list it receives perfectly. If `render` drops a repeated number, the proof about the sort still holds. Even a proof about the length of the sorted list will miss both mistakes.',
+            'You could extend the proof. For instance, this theorem covers every one-element list.',
+            { code: lean`theorem render_single (n : Nat) : render [n] = toString n := by
+  simp [render]`, name: 'A first property of render' },
+            'A one-element list has no repeated numbers. What would you need to test next?',
           ],
         },
         {
-          title: 'Checking a proved program against an unproved one',
+          title: 'Compare two ways to get the answer',
           body: [
-            'There is one more thing you can do with a verified function, and it connects this course to the Python you write every day. Use it as an **oracle**: run it and another implementation on the same random inputs, and compare.',
-            { code: `import random
-import subprocess
-import sys
+            'Run two implementations on the same inputs and look for disagreements. This is **differential testing**. In Python, a reference answer for a list of natural numbers might look like this.',
+            { code: `def expected(xs):
+    return " ".join(str(x) for x in sorted(xs))`, lang: 'python', name: 'Python comparison' },
+            'The lab makes the comparison entirely in Lean. On one side it sends the numbers as strings through `sortText`. On the other it sorts the original numbers with the library’s `mergeSort` and constructs the expected text independently of our `render`.',
+            { code: lean`def agrees (xs : List Nat) : Bool :=
+  sortText (xs.map toString) == some (" ".intercalate (xs.mergeSort.map toString))`, name: 'Compare the results' },
+            'Which inputs should we try? Start with the empty list, then put `0`, `2` or `10` in front of every list from the previous step. Keeping the empty list each time gives every length up to the limit. Repetitions are allowed. Using `2` and `10` also catches mistakes that put text in alphabetical order.',
+            { code: lean`def samples : Nat → List (List Nat)
+  | 0 => [[]]
+  | n + 1 =>
+    [] :: (samples n).flatMap fun xs => [0, 2, 10].map fun x => x :: xs
 
-program = sys.argv[1] if len(sys.argv) > 1 else ".lake/build/bin/sorter"
-trials = 300
-random.seed(2026)
-
-for trial in range(trials):
-    numbers = [random.randrange(1000) for _ in range(random.randrange(15))]
-    result = subprocess.run([program, *map(str, numbers)], capture_output=True, text=True)
-    if result.returncode != 0:
-        print(f"the program failed on {numbers}: {result.stderr.strip()}")
-        sys.exit(1)
-    printed = [int(word) for word in result.stdout.split()]
-    if printed != sorted(numbers):
-        print(f"MISMATCH on {numbers}")
-        print(f"  Lean:   {printed}")
-        print(f"  Python: {sorted(numbers)}")
-        sys.exit(1)
-
-print(f"{trials} random lists: the Lean program and Python's sorted() agree on every one")`, lang: 'python', name: 'difftest.py' },
-            'This is called differential testing. Here it tests the things the theorems do not reach: the parsing, the printing and the compiler. Pointed the other way, it tests Python against a specification.',
-            'That second direction is how verification reaches code that Lean cannot read. Lean cannot prove anything about a Python function directly: Python has no precise definition to reason from, and any value may be changed by code elsewhere. But you can write the same logic in Lean, prove what matters about it, and then compare the two on millions of random inputs. Amazon builds its Cedar authorization language this way: a model in Lean with proofs, a production implementation in Rust, and random testing that the two agree before every release.',
+#eval (samples 4).length
+#eval (samples 4).find? fun xs => !agrees xs
+#guard (samples 4).all agrees`, name: 'Search for a disagreement' },
+            'The first line of output counts the lists, `1 + 3 + 9 + 27 + 81`. The second gives the first counterexample, or `none` if all the answers agree. The guard makes any disagreement an error.',
+            { text: '121' },
+            { text: 'none' },
+            'This tests parsing, sorting and formatting on those inputs. It leaves other numbers, longer lists and invalid inputs open, and never calls `main`. You can apply the idea across languages too. A proved Lean model can supply expected results for a Python or Rust implementation.',
             { link: 'https://lean-lang.org/use-cases/cedar/', label: 'Lean · how Cedar is verified' },
-            { pitfall: 'The link between the model and the real code is a test, with everything that implies. It finds differences on the inputs it tries. A proof about the Lean model is a proof about the Lean model. Say so plainly when you describe what you have.' },
           ],
         },
         {
@@ -607,33 +591,34 @@ print(f"{trials} random lists: the Lean program and Python's sorted() agree on e
         },
       ],
       takeaways: [
-        'A verified program is a proved core of pure functions inside a thin, simple `IO` shell.',
-        '`lean --run` runs a file. An executable target in `lakefile.toml` and `lake build` produce a native program.',
+        'Keep as much logic as you can in pure functions. A small `IO` layer can handle printing and return a status.',
+        '`#eval main` can produce both a printed message and a return value. Inspect the line to read both.',
         'State exactly which parts the theorems cover and which parts are tested or trusted.',
-        'A verified function is an oracle: compare any other implementation with it on random inputs.',
+        'Differential testing compares two implementations on the same inputs. A disagreement gives you a case to investigate.',
         'Ask what was stated, about which definitions, resting on what.',
       ],
       quiz: [
         {
-          q: 'Which part of the `sorter` program do the theorems cover?',
+          q: 'Which part of the sorter does the lab prove correct for every list of natural numbers?',
           options: [
-            { t: '`insertionSort`. Parsing, printing and `main` are tested, not proved.', ok: true, why: 'The theorems are about a function from lists to lists. Text handling is outside them.' },
+            { t: '`insertionSort`. The lab tests the text handling on examples.', ok: true, why: 'The sorting theorems are about a function from lists to lists. Text handling is outside them.' },
             { t: 'The whole program, because it is written in Lean.', why: 'A language does not prove anything. Only the functions that have theorems are covered.' },
-            { t: 'Nothing, because the proofs are removed from the executable.', why: 'They were checked before being removed. The compiled function is the one that was proved.' },
+            { t: 'Nothing, because proofs are erased at run time.', why: 'Lean checks the proofs before erasing them.' },
           ],
         },
         {
-          q: 'What is the difference between `lean --run Lab16.lean 3 1 2` and building with `lake build sorter`?',
+          progressKey: 'main-status',
+          q: 'On the line `#eval main ["30", "x", "17"]`, what does the `1` mean?',
           options: [
-            { t: 'The first runs the file directly. The second produces a native executable that needs no Lean to run.', ok: true, why: 'Both run the same definitions. Only the second leaves a program you can ship.' },
-            { t: 'The first skips the proofs, and the second checks them.', why: 'Both check the whole file before anything runs.' },
-            { t: 'The first is for tests and cannot take arguments.', why: 'It takes arguments after the file name, as the example shows.' },
+            { t: 'The program rejected one of the input strings.', ok: true, why: '`"x"` fails to parse. The `none` branch prints an explanation and returns 1.' },
+            { t: 'Lean found one error in the proof.', why: 'The value comes from the program’s `return`. Lean reports proof errors separately.' },
+            { t: 'The program sorted only the first number.', why: 'If any argument fails to parse, `mapM` gives `none` and the sort is skipped entirely.' },
           ],
         },
         {
           q: 'Suppose `parseNumbers` had a bug that dropped the last argument. Would `insertionSort_sorted` and `count_insertionSort` catch it?',
           options: [
-            { t: 'No. They describe sorting a list, and the list would already be wrong. The differential test would catch it.', ok: true, why: 'The fault is in the unproved shell. Comparing whole-program output with Python exposes it.' },
+            { t: 'No. The list would already be wrong when the sort started.', ok: true, why: 'The differential test catches this because it gives `mergeSort` the original numbers, before any parsing.' },
             { t: 'Yes, because the output would have fewer elements than the input.', why: 'The theorems compare the output of the sort with its own input list, which has already lost the element.' },
             { t: 'Yes, because the file would no longer compile.', why: 'A wrong parser is a perfectly valid program.' },
           ],
@@ -641,9 +626,9 @@ print(f"{trials} random lists: the Lean program and Python's sorted() agree on e
         {
           q: 'What does the differential test add to what the theorems already give?',
           options: [
-            { t: 'Evidence about the whole compiled program, including the parts with no proof, on the inputs tried.', ok: true, why: 'The proofs cover every input for the core. The test covers sampled inputs for everything.' },
+            { t: 'Evidence about parsing and formatting on the 121 lists tried.', ok: true, why: 'The comparison goes through `sortText`, so a missing number can show up even when the sort is correct.' },
             { t: 'A proof that the program is correct for every input.', why: 'A test is evidence about the inputs it ran. It proves nothing about the rest.' },
-            { t: 'Nothing. It repeats what was proved.', why: 'The proofs say nothing about parsing, printing or the compiler.' },
+            { t: 'Nothing. It repeats what was proved.', why: 'The sorting proofs say nothing about parsing or formatting.' },
           ],
         },
         {
@@ -664,35 +649,25 @@ print(f"{trials} random lists: the Lean program and Python's sorted() agree on e
         },
       ],
       challenges: [{
-        id: 'lab-16-running-code', kind: 'lab', level: 'core', title: 'Build it, run it, and compare it with Python',
+        id: 'lab-16-running-code', progressKey: 'lab-16-differential', kind: 'lab', level: 'core', title: 'Catch a bug beyond the sorting proof',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('16'),
-          'Fill the holes first. Two are the functions that turn text into numbers and back, with tests under them. Two are theorems that add a guarantee the file did not have: the program prints as many numbers as it was given.',
-          checkLab('16'),
-          'Now make it a program. Add the three lines from the lesson to `lakefile.toml`, then build and run.',
-          { shell: lean`lake build sorter
-.lake/build/bin/sorter 30 4 17
-.lake/build/bin/sorter 30 four 17; echo "exit status $?"`, name: 'Terminal · build and run' },
-          'Last, compare it with Python. Fetch the test script into the project folder and run it. It needs Python 3 and nothing else.',
-          { link: 'lab/difftest.py', label: 'Download difftest.py', download: 'difftest.py' },
-          { shell: 'python3 difftest.py', name: 'Terminal · 300 random lists against sorted()' },
-          'To see what the test is for, break the unproved part on purpose. Change `render` so that it prints the numbers in the order `xs.reverse`, rebuild, and run the script again. Then put it back.',
-          solution('16'),
+          'Fill in `parseNumbers` and `render`. Press **Check** and put the cursor on each `#eval main` line. Try two inputs of your own, one with a word among the numbers. Record what the program prints and returns.',
+          'Prove both length theorems. Then inspect the last two `#eval` lines. How many lists did the test try? Did any answers differ?',
+          'Temporarily change `xs.map toString` to `xs.eraseDups.map toString` inside `render`. Press **Check**. Find the first disagreement on the `find?` line. Why did the three tests just below `render` miss it? Restore the function and check again.',
         ],
         hints: [
           '`parseNumbers` is `args.mapM String.toNat?`, and `render` is `" ".intercalate (xs.map toString)`.',
           'Both theorems are inductions on `xs`. For `length_insertSorted`, the second case is `grind [insertSorted]`. For `length_insertionSort`, it is `simp [insertionSort, length_insertSorted, ih]`.',
-          'If `lake build sorter` says there is no such target, check that the three lines are at the end of `lakefile.toml`, that `root` is `"Lab16"` with a capital L, and that `Lab16.lean` is in the same folder as the lakefile.',
+          'Look at the input inside `some`. Run `main` on the same numbers as strings. Which number disappeared from the printed result, and when?',
         ],
         checks: [
-          '`lean Lab16.lean` prints nothing: no errors and no `sorry` warnings.',
-          'I built `sorter` and ran it on numbers of my own, and on an argument that is not a number.',
-          '`python3 difftest.py` reported that the two programs agree on every list.',
-          'I broke `render`, saw the test fail, and repaired it.',
+          'Lean accepted the restored lab with no holes. I proved that sorting preserves length.',
+          'I inspected the message and status from `main` for valid and invalid inputs.',
+          'All 121 comparisons passed with the correct `render`.',
+          'I broke `render`, found a counterexample and repaired it.',
         ],
         notes: [
-          { label: 'The comparison', placeholder: 'Paste the line that difftest.py printed, and the first MISMATCH it printed when you broke render.' },
+          { label: 'The comparison', placeholder: 'Record both calls and their statuses. What was the first failing list when you changed render, and what output did you expect?' },
           { label: 'What is proved, tested and trusted', placeholder: 'In your own words, for your sorter: one line each for what is proved, what is only tested, and what is trusted.' },
         ],
       }],

@@ -1,7 +1,7 @@
 // Lesson 26 · Fractions with letters
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'algebraic-fractions', category: parts[5],
@@ -13,7 +13,7 @@
         title: "Build a common unit",
         body: [
           "Lesson 25 established when a denominator is safe to use. Start with one sixth plus one quarter. A sixth is four twenty-fourths, a quarter is six twenty-fourths, and ten twenty-fourths reduce to five twelfths. Predict which two quantities the next command compares.",
-          { code: lean`#eval [(1 / 6 + 1 / 4 : ℚ), (4 + 6) / (6 * 4)]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(1 / 6 + 1 / 4 : ℚ), (4 + 6) / (6 * 4)]`, name: 'Lean example' },
           { text: "[5 / 12, 5 / 12]" },
           "Twenty-four was convenient because both denominators divide it. You could have used twelve and obtained the same value. Using the product may cost a little arithmetic, but it gives you a recipe that still works when the denominators are letters whose numerical values you do not know.",
           "Write $1/a$ in units of $1/(ab)$. Multiply top and bottom by b to get $b/(ab)$. Likewise $1/b=a/(ab)$. There is a condition on each of these changes. If a or b is zero, multiplying by the corresponding numerator-over-itself no longer multiplies by one.",
@@ -23,7 +23,7 @@
         title: "Put the domain beside the calculation",
         body: [
           "Try two pairs. At $(2,5)$ calculate the original sum and the combined fraction. Then let a be zero and leave b at five. Predict the two values again using the convention in your ledger.",
-          { code: lean`#eval [[(1 / 2 + 1 / 5 : ℚ), (2 + 5) / (2 * 5)], [1 / 0 + 1 / 5, (0 + 5) / (0 * 5)]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[(1 / 2 + 1 / 5 : ℚ), (2 + 5) / (2 * 5)], [1 / 0 + 1 / 5, (0 + 5) / (0 * 5)]]`, name: 'Lean example' },
           { text: "[[7 / 10, 7 / 10], [1 / 5, 0]]" },
           "At the second pair, the first term of the sum evaluates to zero but the second term still contributes one fifth. The combined fraction has a zero denominator and evaluates to zero. Replacing one expression by the other at this input would change the value. A claim about all inputs would be false.",
           { math: "a\\ne0,\\ b\\ne0\\quad\\Longrightarrow\\quad \\frac1a+\\frac1b=\\frac{a+b}{ab}", theorem: "add_reciprocals" },
@@ -33,14 +33,14 @@
       {
         title: "Inspect the step that removes division",
         body: [
-          "The new command `field_simp` carries out that multiplication and uses nonzero facts from the context. Read the following script in two passes. First follow the denominators through the paper calculation. Then put the cursor just after `field_simp` to see what is left for `ring`.",
+          "The new command `field_simp` carries out that multiplication and uses nonzero facts from the context. Read the following script in two passes. First follow the denominators through the paper calculation. Then use **Check** and **Show goals** and put the cursor on `ring` to see what `field_simp` has left.",
           { code: lean`theorem add_reciprocals (a b : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :
     1 / a + 1 / b = (a + b) / (a * b) := by
   field_simp
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { text: "a b : ℝ\nha : a ≠ 0\nhb : b ≠ 0\n⊢ b + a = a + b" },
           "Only the order of two terms remains. This is the kind of identity `ring` already settled in lesson 8. If you move `ring` to the start, it can treat inverses as terms, but it will not supply the missing cancellation argument. There is a mathematical reason for the order of the two steps.",
-          { tip: "Read the goal after the first command. Some equalities are already settled by clearing the fractions. If the goal panel is empty, stop there; an extra tactic has nothing to work on." },
+          { tip: "Try `field_simp` alone first. If the check accepts that proof, clearing the fractions has already settled the equality. An extra tactic would have nothing to work on." },
         ],
       },
       {
@@ -49,9 +49,9 @@
           "What happens to $(x^2+x)/x$? Factor the numerator first: $x(x+1)$. At any nonzero input, dividing the whole product by x leaves $x+1$. One could also divide both terms of the numerator by x. Cancelling only one occurrence of x while ignoring the other term gives a different answer.",
           { math: "x\\ne0\\quad\\Longrightarrow\\quad \\frac{x^2+x}{x}=x+1", theorem: "cancel_letter" },
           { code: lean`theorem cancel_letter (x : ℝ) (hx : x ≠ 0) : (x^2 + x) / x = x + 1 := by
-  field_simp`, name: 'Scratch.lean' },
+  field_simp`, name: 'Lean example' },
           "Check the two rules at three and at zero. Which row shows why the condition must travel with the simplified formula?",
-          { code: lean`#eval [[((3^2 + 3) / 3 : ℚ), 3 + 1], [((0^2 + 0) / 0), 0 + 1]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[((3^2 + 3) / 3 : ℚ), 3 + 1], [((0^2 + 0) / 0), 0 + 1]]`, name: 'Lean example' },
           { text: "[[4, 4], [0, 1]]" },
           "Suppose this simplification is part of a program for pricing a batch of x items. The shortened rule gives a price even at an empty batch. The algebra established the replacement only for a nonempty batch. The shortened rule cannot decide the intended business rule for an empty one.",
         ],
@@ -59,9 +59,9 @@
       {
         title: "When clearing stops",
         body: [
-          "Remove the hypothesis and look at what the same command does. Run this failing example in a separate scratch block. The output tells you which fraction survived.",
+          "Remove the hypothesis and look at what the same command does. Try this failing example before `end Lab26` and remove it after reading the error. The output tells you which fraction survived.",
           { code: lean`example (x : ℝ) : (x^2 + x) / x = x + 1 := by
-  field_simp`, name: 'Scratch.lean' },
+  field_simp`, name: 'Lean example' },
           { text: "error: unsolved goals\nx : ℝ\n⊢ x * (x + 1) / x = x + 1" },
           "The numerator has been factored, but Lean is still being asked to erase an x with no evidence that it is nonzero. The failure alone would not prove the goal false. The zero row from the previous section does: the proposed equality says $0=1$. Restore the condition, or give a separate rule for zero if the application needs one.",
           "Lesson 27 uses the same multiplication on a given equation. You will keep its domain on the page until you have checked the candidate back in the original equation.",
@@ -119,12 +119,9 @@
       id: 'lab-26-algebraic-fractions', kind: 'lab', level: 'core',
       title: "Keep the domain with the answer",
       prompt: [
-        ...fetchLab('26'),
         "For exercises 1 and 2 supply the nonzero facts. For exercises 3 to 6, predict and write the missing expressions **before** starting the proofs. A tactic that proves an identity is checking your numerator or factor.",
         "For exercise 7 give a counterexample first. Then repair the statement and prove it on the revised domain.",
-        checkLab('26'),
         { details: "Compare your explanation with the rubric", body: ["Name both nonzero conditions for a two-denominator sum. For the repaired identity give the actual values on either side at the excluded input."] },
-        solution('26'),
       ],
       hints: [
         "A numerator over $ab$ gets one factor from the other denominator. Draw an arrow from each old numerator to its new factor.",
