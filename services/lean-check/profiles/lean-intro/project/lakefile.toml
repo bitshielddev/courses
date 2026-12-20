@@ -1,0 +1,4 @@
+# Builds every Lean source the course shows or hands out, so nothing reaches a learner unchecked.
+# `lake build --wfail` here is run by ../checks.cjs. This folder is not published.
+name = "lean_intro_sources"
+defaultTargets = []

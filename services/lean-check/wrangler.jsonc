@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lean-check",
+  "main": "src/index.ts",
+  // The Workers runtime version. Change it on purpose, not on every deploy. `npm run dev` needs a
+  // date the installed Wrangler supports; 4.164.0 goes up to this one.
+  "compatibility_date": "2026-11-24",
+  "workers_dev": true,
+  // The first deploy creates the DNS record and certificate in the bitshield.dev zone.
+  "routes": [{ "pattern": "lean-check.bitshield.dev", "custom_domain": true }],
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "LeanBackend",
+      "scheduling_policy": "durable_object",
+      // One image per profile, from one Dockerfile. The build context is this folder.
+      "images": {
+        "core": { "dockerfile": "./container/Dockerfile", "build_context": ".", "build_vars": { "PROFILE": "lean-intro" } },
+        "mathlib": { "dockerfile": "./container/Dockerfile", "build_context": ".", "build_vars": { "PROFILE": "lean-intro-algebra" } }
+      }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "LEAN_BACKEND", "class_name": "LeanBackend" }] },
+  "exports": { "LeanBackend": { "type": "durable-object", "storage": "sqlite" } },
+  // Requests from one address. Approximate. `period` must be 10 or 60 seconds. CHECK_LIMIT counts
+  // only checks that run, not requests that find Lean starting or busy.
+  "ratelimits": [
+    { "name": "CHECK_LIMIT", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
+    { "name": "WARM_LIMIT", "namespace_id": "2002", "simple": { "limit": 12, "period": 60 } }
+  ],
+  "vars": {
+    // Pages that may call the service. "null" is the origin of a page opened from disk.
+    "ALLOWED_ORIGINS": "https://lean-intro.courses.bitshield.dev,https://lean-intro-algebra.courses.bitshield.dev,https://lean-intro.nixprivacy.workers.dev,https://lean-intro-algebra.nixprivacy.workers.dev,null",
+    // How long a container stays awake once its Durable Object is inactive, which can be up to 15
+    // minutes after the last request. docs/lean-check-api.md promises ten, and the page relies on it.
+    "IDLE_MINUTES": "10",
+    // "require": never run a check outside the sandbox. See container/server/main.mjs.
+    "SANDBOX_MODE": "require",
+    // Part of every cache key. Raise it whenever an image changes, so old answers are not reused.
+    "CACHE_EPOCH": "1"
+  }
+}

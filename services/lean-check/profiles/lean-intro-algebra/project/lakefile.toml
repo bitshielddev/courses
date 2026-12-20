@@ -1,0 +1,18 @@
+# Builds every Lean source the course shows or hands out, so nothing reaches a learner unchecked.
+# `lake build --wfail` here is run by ../checks.cjs. This folder is not published.
+name = "lean_intro_algebra_sources"
+defaultTargets = []
+
+# The same options as the project a learner makes in lesson 1 with `lake new … math`, so goals and
+# messages print here exactly as in the learner's editor (`fun x ↦ …`, Mathlib's linters).
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# The learner's project depends on the same Mathlib release (lesson 1 creates it).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"

@@ -1,0 +1,1 @@
+{ "limitSeconds": 60, "maxConcurrent": 2, "maxQueued": 16, "threads": 2 }

@@ -1,0 +1,17 @@
+{
+  "name": "lean-check",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The hosted Lean checking service for the Lean courses: a Cloudflare Worker in front of one container per profile.",
+  "scripts": {
+    "types": "wrangler types",
+    "sync-profiles": "node scripts/sync-profiles.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "wrangler": "4.164.0"
+  }
+}

@@ -1,0 +1,4 @@
+-Dpp.unicode.fun=true
+-DrelaxedAutoImplicit=false
+-Dweak.linter.mathlibStandardSet=true
+-DmaxSynthPendingDepth=3
