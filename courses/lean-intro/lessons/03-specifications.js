@@ -3,100 +3,20 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 3 · Specifications';
 
-  (window.C_LESSONS ||= []).push(
-    {
-      id: 'specifications',
-      category: part,
-      title: 'Saying what correct means',
-      summary: 'A proof establishes exactly what its statement says, and no more. Writing a statement that a wrong program cannot satisfy is the hard part of verification.',
-      minutes: 45,
-      topics: ['Weak specifications', 'Sorted', 'count', 'Refuting a claim', 'Round trips', 'Testing a specification'],
-      sections: [
-        {
-          title: 'A proof is only as good as its statement',
-          body: [
-            'Until now the statements were handed to you and your job was the proof. In practice it is the other way round. Lean will check any proof, and tools will increasingly write them. What nobody can check for you is whether the theorem says what you meant.',
-            'This lesson takes one program and tries three times to say what “correct” means for it. The program is insertion sort.',
-            { code: lean`def insertSorted (x : Nat) : List Nat → List Nat
+  // Shared source for the examples. Each check starts with the original definitions.
+  const insertionSort = lean`def insertSorted (x : Nat) : List Nat → List Nat
   | [] => [x]
   | y :: rest => if x ≤ y then x :: y :: rest else y :: insertSorted x rest
 
 def insertionSort : List Nat → List Nat
   | [] => []
-  | x :: rest => insertSorted x (insertionSort rest)`, name: 'Lean example' },
-            '`insertSorted` puts one element into its place in a list that is already in order. `insertionSort` sorts the rest of the list, then inserts the first element. `#eval insertionSort [3, 1, 2, 3, 0]` gives `[0, 1, 2, 3, 3]`.',
-            { compare: 'Python’s documentation says that `sorted` returns “a new sorted list from the items in iterable”. That sentence has two halves, and the second one, “from the items”, is easy to read past. Each half becomes part of the theorem, and you are about to see what happens when one is left out.' },
-          ],
-        },
-        {
-          title: 'First attempt: the output is in order',
-          body: [
-            'A list is in order when its first element is at most everything after it, and the rest is in order too. That sentence is a recursive definition.',
-            { code: lean`def Sorted : List Nat → Prop
+  | x :: rest => insertSorted x (insertionSort rest)`;
+  const sorted = lean`def Sorted : List Nat → Prop
   | [] => True
-  | x :: rest => (∀ y ∈ rest, x ≤ y) ∧ Sorted rest`, name: 'Lean example' },
-            'It returns a `Prop`: for each list, a claim. `simp [Sorted]` settles the claim for a particular list.',
-            { code: lean`example : Sorted [1, 2, 2, 5] := by
-  simp [Sorted]
-
-example : ¬Sorted [2, 1] := by
-  simp [Sorted]`, name: 'Lean example' },
-            'So the specification could be: for every `xs`, `Sorted (insertionSort xs)`. Before proving that, ask what else satisfies it.',
-            { code: lean`def lazySort (_ : List Nat) : List Nat :=
-  []
-
-theorem lazySort_sorted (xs : List Nat) : Sorted (lazySort xs) := by
-  simp [lazySort, Sorted]`, name: 'Lean example' },
-            'That is a real theorem, checked by Lean, about a function that throws its input away. The proof is correct. The specification is too weak to be worth proving.',
-          ],
-        },
-        {
-          title: 'Second attempt: in order, and the same length',
-          body: [
-            'The empty list gave it away by being too short, so require the length to be kept. Now this program passes.',
-            { code: lean`def zeros (xs : List Nat) : List Nat :=
-  xs.map (fun _ => 0)
-
-theorem zeros_sorted (xs : List Nat) : Sorted (zeros xs) := by
-  induction xs with
-  | nil => simp [zeros, Sorted]
-  | cons x rest ih =>
-    simp [zeros, Sorted] at *
-    exact ih
-
-theorem zeros_length (xs : List Nat) : (zeros xs).length = xs.length := by
-  simp [zeros]`, name: 'Lean example' },
-            '`zeros [3, 1, 2]` is `[0, 0, 0]`: in order, and three long. The `at *` after `simp` means “in the goal and in every hypothesis”.',
-            'Each patch rules out the last wrong program and lets in another. Guessing at properties will not get you there. Go back to the sentence: the output is made **from the items** of the input.',
-          ],
-        },
-        {
-          title: 'Third attempt: nothing lost, nothing invented',
-          body: [
-            'The output must contain the same elements as the input, the same number of times. `xs.count v` is the number of times `v` occurs in `xs`, so the requirement is that every value has the same count before and after.',
-            { code: lean`theorem insertionSort_correct (xs : List Nat) :
-    Sorted (insertionSort xs) ∧ ∀ v, (insertionSort xs).count v = xs.count v := by
-  constructor
-  · exact insertionSort_sorted xs
-  · intro v
-    exact count_insertionSort v xs` },
-            'This is the specification. Only one list is in order and has those counts, so a function that satisfies it is a sorting function, and there is no room left for a wrong one.',
-            'It rejects `zeros`, and Lean can prove that it does. A claim about every list is refuted by a single list. Assume the claim, apply it to a list of your choice, and simplify the result into something false.',
-            { code: lean`theorem zeros_wrong : ¬∀ (xs : List Nat) (v : Nat), (zeros xs).count v = xs.count v := by
-  intro h
-  have h1 := h [1] 1
-  simp [zeros] at h1`, name: 'Lean example' },
-            { text: lean`h1 : List.count 1 (zeros [1]) = List.count 1 [1]
-⊢ False` },
-            'The left side of `h1` is 0 and the right side is 1. `simp` reduces `h1` to `False`, and a false hypothesis closes any goal.',
-            { compare: 'In Python the same property is `Counter(out) == Counter(xs)`. A weaker version, `set(out) == set(xs)`, lets through a sort that drops duplicates. When you write a property-based test you face exactly this choice, and the same wrong programs slip past the weak version. A theorem does not make the choice easier. It makes the consequences permanent.' },
-          ],
-        },
-        {
-          title: 'Proving the first half',
-          body: [
-            'Insertion sort is built on `insertSorted`, so the proof is built on a theorem about it: inserting into a list that is in order gives a list that is in order. That proof needs to know which elements the result contains, so there is a helper theorem first.',
-            { code: lean`theorem mem_insertSorted (x y : Nat) (xs : List Nat) : y ∈ insertSorted x xs ↔ y = x ∨ y ∈ xs := by
+  | x :: rest => (∀ y ∈ rest, x ≤ y) ∧ Sorted rest`;
+  const zeros = lean`def zeros (xs : List Nat) : List Nat :=
+  xs.map (fun _ => 0)`;
+  const insertSortedProof = lean`theorem mem_insertSorted (x y : Nat) (xs : List Nat) : y ∈ insertSorted x xs ↔ y = x ∨ y ∈ xs := by
   induction xs with
   | nil => simp [insertSorted]
   | cons z rest ih => grind [insertSorted]
@@ -112,7 +32,182 @@ theorem insertSorted_sorted (x : Nat) (xs : List Nat) (h : Sorted xs) : Sorted (
     · simp [Sorted]
       grind
     · simp [Sorted, mem_insertSorted]
-      grind`, name: 'Lean example' },
+      grind`;
+  const sortProof = lean`theorem insertionSort_sorted (xs : List Nat) : Sorted (insertionSort xs) := by
+  induction xs with
+  | nil => simp [insertionSort, Sorted]
+  | cons x rest ih =>
+    simp [insertionSort]
+    exact insertSorted_sorted x (insertionSort rest) ih`;
+  const countProof = lean`theorem count_insertSorted (v x : Nat) (xs : List Nat) : (insertSorted x xs).count v = (x :: xs).count v := by
+  induction xs with
+  | nil => simp [insertSorted]
+  | cons y rest ih => grind [insertSorted]
+
+theorem count_insertionSort (v : Nat) (xs : List Nat) : (insertionSort xs).count v = xs.count v := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih => simp [insertionSort, count_insertSorted, List.count_cons, ih]`;
+  const sortDefinitions = [insertionSort, sorted].join('\n\n');
+  const pos = lean`def Pos : Type :=
+  { n : Nat // n > 0 }`;
+  const range = lean`structure Range where
+  lo : Nat
+  hi : Nat
+  ok : lo ≤ hi`;
+  const bisect = lean`def bisect (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) : Nat :=
+  if hlt : lo < hi then
+    let mid := lo + (hi - lo) / 2
+    if a[mid] < x then bisect a x (mid + 1) hi h
+    else bisect a x lo mid (by omega)
+  else lo
+termination_by hi - lo
+
+def bisectLeft (a : Array Nat) (x : Nat) : Nat :=
+  bisect a x 0 a.size (Nat.le_refl _)`;
+  const sortedArray = lean`def SortedArray (a : Array Nat) : Prop :=
+  ∀ i j (hi : i < a.size) (hj : j < a.size), i ≤ j → a[i] ≤ a[j]`;
+  const bisectRange = lean`theorem bisect_range (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) (hle : lo ≤ hi) :
+    lo ≤ bisect a x lo hi h ∧ bisect a x lo hi h ≤ hi := by
+  fun_induction bisect a x lo hi h with
+  | case1 lo hi h hlt mid hmid ih =>
+    have h1 := ih (by omega)
+    omega
+  | case2 lo hi h hlt mid hmid ih =>
+    have h1 := ih (by omega)
+    omega
+  | case3 lo hi h hlt => omega`;
+  const bisectSpec = lean`theorem bisect_spec (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) (hle : lo ≤ hi)
+    (hs : SortedArray a)
+    (below : ∀ i (hi' : i < a.size), i < lo → a[i] < x)
+    (above : ∀ i (hi' : i < a.size), hi ≤ i → x ≤ a[i]) :
+    (∀ i (_ : i < a.size), i < bisect a x lo hi h → a[i] < x) ∧
+    (∀ i (_ : i < a.size), bisect a x lo hi h ≤ i → x ≤ a[i]) := by
+  fun_induction bisect a x lo hi h with
+  | case1 lo hi h hlt mid hmid ih =>
+    apply ih
+    · omega
+    · intro i hi' hi2
+      have h1 := hs i mid hi' (by omega) (by omega)
+      omega
+    · exact above
+  | case2 lo hi h hlt mid hmid ih =>
+    apply ih
+    · omega
+    · exact below
+    · intro i hi' hi2
+      have h1 := hs mid i (by omega) hi' (by omega)
+      omega
+  | case3 lo hi h hlt =>
+    constructor
+    · exact below
+    · intro i hi' hi2
+      exact above i hi' (by omega)`;
+  const leftStatement = lean`theorem bisectLeft_spec (a : Array Nat) (x : Nat) (hs : SortedArray a) :
+    bisectLeft a x ≤ a.size ∧
+    (∀ i (_ : i < a.size), i < bisectLeft a x → a[i] < x) ∧
+    (∀ i (_ : i < a.size), bisectLeft a x ≤ i → x ≤ a[i])`;
+  const leftProof = lean`  := by
+  unfold bisectLeft
+  constructor
+  · exact (bisect_range a x 0 a.size (Nat.le_refl _) (by omega)).2
+  · apply bisect_spec
+    · omega
+    · exact hs
+    · intro i _ hi2
+      omega
+    · intro i hi' hi2
+      omega`;
+  const bisectDefinitions = [bisect, sortedArray].join('\n\n');
+  const bisectLemmas = [bisectDefinitions, bisectRange, bisectSpec].join('\n\n');
+  const bisectLeftSpec = lean`${leftStatement}
+${leftProof}`;
+
+  (window.C_LESSONS ||= []).push(
+    {
+      id: 'specifications',
+      category: part,
+      title: 'Saying what correct means',
+      summary: 'A proof establishes exactly what its statement says, and no more. Writing a statement that a wrong program cannot satisfy is the hard part of verification.',
+      minutes: 45,
+      topics: ['Weak specifications', 'Sorted', 'count', 'Refuting a claim', 'Round trips', 'Testing a specification'],
+      sections: [
+        {
+          title: 'A proof is only as good as its statement',
+          body: [
+            'Until now the statements were handed to you and your job was the proof. In practice it is the other way round. Lean will check any proof, and tools will increasingly write them. What nobody can check for you is whether the theorem says what you meant.',
+            'This lesson takes one program and tries three times to say what “correct” means for it. The program is insertion sort.',
+            { code: insertionSort, name: 'Lean example' },
+            '`insertSorted` puts one element into its place in a list that is already in order. `insertionSort` sorts the rest of the list, then inserts the first element. `#eval insertionSort [3, 1, 2, 3, 0]` gives `[0, 1, 2, 3, 3]`.',
+            { compare: 'Python’s documentation says that `sorted` returns “a new sorted list from the items in iterable”. That sentence has two halves, and the second one, “from the items”, is easy to read past. Each half becomes part of the theorem, and you are about to see what happens when one is left out.' },
+          ],
+        },
+        {
+          title: 'First attempt: the output is in order',
+          body: [
+            'A list is in order when its first element is at most everything after it, and the rest is in order too. That sentence is a recursive definition.',
+            { code: sorted, name: 'Lean example' },
+            'It returns a `Prop`: for each list, a claim. `simp [Sorted]` settles the claim for a particular list.',
+            { code: lean`example : Sorted [1, 2, 2, 5] := by
+  simp [Sorted]
+
+example : ¬Sorted [2, 1] := by
+  simp [Sorted]`, name: 'Lean example', leanBefore: sorted },
+            'So the specification could be: for every `xs`, `Sorted (insertionSort xs)`. Before proving that, ask what else satisfies it.',
+            { code: lean`def lazySort (_ : List Nat) : List Nat :=
+  []
+
+theorem lazySort_sorted (xs : List Nat) : Sorted (lazySort xs) := by
+  simp [lazySort, Sorted]`, name: 'Lean example', leanBefore: sorted },
+            'That is a real theorem, checked by Lean, about a function that throws its input away. The proof is correct. The specification is too weak to be worth proving.',
+          ],
+        },
+        {
+          title: 'Second attempt: in order, and the same length',
+          body: [
+            'The empty list gave it away by being too short, so require the length to be kept. Now this program passes.',
+            { code: lean`${zeros}
+
+theorem zeros_sorted (xs : List Nat) : Sorted (zeros xs) := by
+  induction xs with
+  | nil => simp [zeros, Sorted]
+  | cons x rest ih =>
+    simp [zeros, Sorted] at *
+    exact ih
+
+theorem zeros_length (xs : List Nat) : (zeros xs).length = xs.length := by
+  simp [zeros]`, name: 'Lean example', leanBefore: sorted },
+            '`zeros [3, 1, 2]` is `[0, 0, 0]`: in order, and three long. The `at *` after `simp` means “in the goal and in every hypothesis”.',
+            'Each patch rules out the last wrong program and lets in another. Guessing at properties will not get you there. Go back to the sentence: the output is made **from the items** of the input.',
+          ],
+        },
+        {
+          title: 'Third attempt: nothing lost, nothing invented',
+          body: [
+            'The output must contain the same elements as the input, the same number of times. `xs.count v` is the number of times `v` occurs in `xs`, so the requirement is that every value has the same count before and after.',
+            { code: lean`theorem insertionSort_correct (xs : List Nat) :
+    Sorted (insertionSort xs) ∧ ∀ v, (insertionSort xs).count v = xs.count v := by
+  constructor
+  · exact insertionSort_sorted xs
+  · intro v
+    exact count_insertionSort v xs`, leanBefore: [sortDefinitions, insertSortedProof, sortProof, countProof].join('\n\n') },
+            'This is the specification. Only one list is in order and has those counts, so a function that satisfies it is a sorting function, and there is no room left for a wrong one.',
+            'It rejects `zeros`, and Lean can prove that it does. A claim about every list is refuted by a single list. Assume the claim, apply it to a list of your choice, and simplify the result into something false.',
+            { code: lean`theorem zeros_wrong : ¬∀ (xs : List Nat) (v : Nat), (zeros xs).count v = xs.count v := by
+  intro h
+  have h1 := h [1] 1
+  simp [zeros] at h1`, name: 'Lean example', leanBefore: zeros },
+            { text: lean`h1 : List.count 1 (zeros [1]) = List.count 1 [1]
+⊢ False` },
+            'The left side of `h1` is 0 and the right side is 1. `simp` reduces `h1` to `False`, and a false hypothesis closes any goal.',
+            { compare: 'In Python the same property is `Counter(out) == Counter(xs)`. A weaker version, `set(out) == set(xs)`, lets through a sort that drops duplicates. When you write a property-based test you face exactly this choice, and the same wrong programs slip past the weak version. A theorem does not make the choice easier. It makes the consequences permanent.' },
+          ],
+        },
+        {
+          title: 'Proving the first half',
+          body: [
+            'Insertion sort is built on `insertSorted`, so the proof is built on a theorem about it: inserting into a list that is in order gives a list that is in order. That proof needs to know which elements the result contains, so there is a helper theorem first.',
+            { code: insertSortedProof, name: 'Lean example', leanBefore: sortDefinitions },
             'Follow the second branch of the `split`, where `x` is larger than `y` and so goes somewhere in `rest`. Here is the goal before the last `grind`.',
             { text: lean`case cons.isFalse
 x y : Nat
@@ -124,27 +219,14 @@ h✝ : ¬x ≤ y
 ⊢ (y ≤ x ∧ ∀ (a : Nat), a ∈ rest → y ≤ a) ∧ Sorted (insertSorted x rest)` },
             'Read it as an argument. `y` stays at the front, so it must be at most everything behind it. That is `x`, which is larger because the test failed, and the elements of `rest`, which `hy` covers. And the rest must still be in order, which is `ih` applied to `hrest`. Every piece is above the line, and `grind` assembles them.',
             'The whole second case can be written `grind [insertSorted, Sorted, mem_insertSorted]`. The longer version is here so that you can see what the proof is.',
-            { code: lean`theorem insertionSort_sorted (xs : List Nat) : Sorted (insertionSort xs) := by
-  induction xs with
-  | nil => simp [insertionSort, Sorted]
-  | cons x rest ih =>
-    simp [insertionSort]
-    exact insertSorted_sorted x (insertionSort rest) ih`, name: 'Lean example' },
+            { code: sortProof, name: 'Lean example', leanBefore: [sortDefinitions, insertSortedProof].join('\n\n') },
           ],
         },
         {
           title: 'Proving the second half',
           body: [
             'The same plan again: a theorem about one insertion, then an induction that uses it. Inserting `x` changes the counts exactly as putting `x` on the front would.',
-            { code: lean`theorem count_insertSorted (v x : Nat) (xs : List Nat) : (insertSorted x xs).count v = (x :: xs).count v := by
-  induction xs with
-  | nil => simp [insertSorted]
-  | cons y rest ih => grind [insertSorted]
-
-theorem count_insertionSort (v : Nat) (xs : List Nat) : (insertionSort xs).count v = xs.count v := by
-  induction xs with
-  | nil => rfl
-  | cons x rest ih => simp [insertionSort, count_insertSorted, List.count_cons, ih]`, name: 'Lean example' },
+            { code: countProof, name: 'Lean example', leanBefore: insertionSort },
             'With both halves proved, `insertionSort_correct` above is three lines. Notice how the work was divided. You chose the specification, the helper theorems and the inductions. Automation did every case.',
           ],
         },
@@ -296,7 +378,7 @@ theorem dropAll_subset (xs : List Nat) : ∀ v ∈ dropAll xs, v ∈ xs := by
           body: [
             'An array is written `#[10, 20, 30]`, and `a.size` is its length. Lesson 2 indexed a list with `xs[i]?`, which returns an `Option`. Plain `a[i]` returns the element itself, and for that Lean has to know the index is in range.',
             { code: lean`def pick (a : Array Nat) (i : Nat) : Nat :=
-  a[i]` },
+  a[i]`, expectError: true },
             { text: lean`a : Array Nat
 i : Nat
 ⊢ i < a.size` },
@@ -334,8 +416,7 @@ def nextSlot (i : Fin 4) : Fin 4 :=
           title: 'A value packaged with a fact',
           body: [
             '`Fin` is one instance of a general idea. `{ n : Nat // n > 0 }` is the type of natural numbers `n` for which `n > 0` holds. It is called a **subtype**.',
-            { code: lean`def Pos : Type :=
-  { n : Nat // n > 0 }
+            { code: lean`${pos}
 
 def five : Pos :=
   ⟨5, by decide⟩
@@ -344,7 +425,7 @@ def safeDiv (a : Nat) (b : Pos) : Nat :=
   a / b.val`, name: 'Lean example' },
             '`b.val` is the number. The proof is there too, as `b.property`. A value that breaks the condition cannot be built.',
             { code: lean`def zero : Pos :=
-  ⟨0, by decide⟩` },
+  ⟨0, by decide⟩`, leanBefore: pos, expectError: true },
             { text: lean`Tactic ` + '`decide`' + lean` proved that the proposition
   0 > 0
 is false` },
@@ -355,16 +436,13 @@ is false` },
           title: 'A structure with an invariant',
           body: [
             'A structure can have a field that is a proof. The field states something that must be true of every value of the type: an **invariant**.',
-            { code: lean`structure Range where
-  lo : Nat
-  hi : Nat
-  ok : lo ≤ hi
+            { code: lean`${range}
 
 def tenToTwenty : Range :=
   { lo := 10, hi := 20, ok := by decide }`, name: 'Lean example' },
             'A range with its ends the wrong way round does not compile.',
             { code: lean`def backwards : Range :=
-  { lo := 20, hi := 10, ok := by decide }` },
+  { lo := 20, hi := 10, ok := by decide }`, leanBefore: range, expectError: true },
             { text: lean`Tactic ` + '`decide`' + lean` proved that the proposition
   20 ≤ 10
 is false` },
@@ -375,14 +453,14 @@ is false` },
 theorem Range.lo_add_width (r : Range) : r.lo + r.width = r.hi := by
   have h := r.ok
   unfold Range.width
-  omega`, name: 'Lean example' },
+  omega`, name: 'Lean example', leanBefore: range },
             { text: lean`r : Range
 h : r.lo ≤ r.hi
 ⊢ r.lo + (r.hi - r.lo) = r.hi` },
             'Without `h` this goal is false, because subtraction stops at zero. The invariant is what makes the function make sense.',
             'A function that returns a `Range` has to prove the invariant for the value it builds.',
             { code: lean`def Range.shift (r : Range) (d : Nat) : Range :=
-  { lo := r.lo + d, hi := r.hi + d, ok := by have h := r.ok; omega }`, name: 'Lean example' },
+  { lo := r.lo + d, hi := r.hi + d, ok := by have h := r.ok; omega }`, name: 'Lean example', leanBefore: range },
             { compare: 'The Python version checks in `__post_init__` and raises `ValueError`. That check runs every time a range is made, it runs late, and a later assignment to `r.lo` can break what it established. In Lean the check is made once per place in the source that builds a `Range`, before the program exists, and values cannot be changed afterwards. The invariant holds for the lifetime of the value.' },
           ],
         },
@@ -422,7 +500,7 @@ def SortedList.empty : SortedList :=
   { items := [], sorted := by simp [Sorted] }
 
 def SortedList.insert (s : SortedList) (x : Nat) : SortedList :=
-  { items := insertSorted x s.items, sorted := insertSorted_sorted x s.items s.sorted }`, name: 'Lean example' },
+  { items := insertSorted x s.items, sorted := insertSorted_sorted x s.items s.sorted }`, name: 'Lean example', leanBefore: [sortDefinitions, insertSortedProof].join('\n\n') },
             'There are two ways to get a `SortedList`: start empty, or insert into one you have. Each proves the invariant. So any `SortedList` you are handed is in order, however it was made and whoever made it. A function that needs sorted input, such as the binary search in the next lesson, can ask for one and need no hypothesis.',
             'A type can also carry a number. `Vector Nat n` is an array of exactly `n` numbers, and the length is checked by the type checker.',
             { code: lean`def dot {n : Nat} (a b : Vector Nat n) : Nat :=
@@ -564,16 +642,7 @@ but is expected to have type
           title: 'The program in Lean',
           body: [
             'The loop becomes a recursion on the two bounds.',
-            { code: lean`def bisect (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) : Nat :=
-  if hlt : lo < hi then
-    let mid := lo + (hi - lo) / 2
-    if a[mid] < x then bisect a x (mid + 1) hi h
-    else bisect a x lo mid (by omega)
-  else lo
-termination_by hi - lo
-
-def bisectLeft (a : Array Nat) (x : Nat) : Nat :=
-  bisect a x 0 a.size (Nat.le_refl _)`, name: 'Lean example' },
+            { code: bisect, name: 'Lean example' },
             'Everything from lesson 9 is at work. The argument `h` promises that `hi` is within the array. The test is named `hlt`. From those two facts Lean proves that `a[mid]` is in range. The second recursive call has a new upper bound, so it owes a new promise, `mid ≤ a.size`, and `by omega` supplies it. `Nat.le_refl _` is the proof that `a.size ≤ a.size`.',
             'The measure `hi - lo` is the width of the range still to be searched. Lean proved, without being asked, that it gets smaller in both recursive calls. Written out as theorems, the facts it used look like this.',
             { code: lean`example (lo hi size : Nat) (hlt : lo < hi) (h : hi ≤ size) : lo + (hi - lo) / 2 < size := by
@@ -588,7 +657,7 @@ example (lo hi : Nat) (hlt : lo < hi) : hi - (lo + (hi - lo) / 2 + 1) < hi - lo 
     if a[mid] < x then bisectLoop a x mid hi h
     else bisectLoop a x lo mid (by omega)
   else lo
-termination_by hi - lo` },
+termination_by hi - lo`, expectError: true },
             { text: lean`mid : Nat := lo + (hi - lo) / 2
 h✝ : a[mid] < x
 ⊢ hi - (lo + (hi - lo) / 2) < hi - lo` },
@@ -599,14 +668,10 @@ h✝ : a[mid] < x
           title: 'The specification',
           body: [
             'First, what “sorted” means for an array: an earlier position never holds a larger element.',
-            { code: lean`def SortedArray (a : Array Nat) : Prop :=
-  ∀ i j (hi : i < a.size) (hj : j < a.size), i ≤ j → a[i] ≤ a[j]`, name: 'Lean example' },
+            { code: sortedArray, name: 'Lean example' },
             'The binders `(hi : i < a.size)` are there because the statement mentions `a[i]`. Even inside a theorem, indexing needs its proof.',
-            'Then the documentation’s two sentences, and one more saying that the answer is a valid position.',
-            { code: lean`theorem bisectLeft_spec (a : Array Nat) (x : Nat) (hs : SortedArray a) :
-    bisectLeft a x ≤ a.size ∧
-    (∀ i (_ : i < a.size), i < bisectLeft a x → a[i] < x) ∧
-    (∀ i (_ : i < a.size), bisectLeft a x ≤ i → x ≤ a[i])` },
+            'Here are the documentation’s two sentences, and one more saying that the answer is a valid position. This example shows just the statement. **Check** includes the proof we build below. You can inspect it under **Included code**.',
+            { code: leftStatement, leanBefore: bisectLemmas, leanAfter: leftProof },
             'Test it against wrong programs, as in lesson 8. Returning 0 every time fails the third line. Returning `a.size` fails the second. Only the dividing point between “less than `x`” and “at least `x`” satisfies both, and in a sorted array there is exactly one.',
           ],
         },
@@ -614,16 +679,7 @@ h✝ : a[mid] < x
           title: 'A first property: the answer stays in the range',
           body: [
             '`bisect` recurses on a shrinking range, not on a piece of a list, so the proof uses `fun_induction` from lesson 6. It gives one case for each path through the function.',
-            { code: lean`theorem bisect_range (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) (hle : lo ≤ hi) :
-    lo ≤ bisect a x lo hi h ∧ bisect a x lo hi h ≤ hi := by
-  fun_induction bisect a x lo hi h with
-  | case1 lo hi h hlt mid hmid ih =>
-    have h1 := ih (by omega)
-    omega
-  | case2 lo hi h hlt mid hmid ih =>
-    have h1 := ih (by omega)
-    omega
-  | case3 lo hi h hlt => omega`, name: 'Lean example' },
+            { code: bisectRange, name: 'Lean example', leanBefore: bisect },
             'Case 1 is the path where `a[mid] < x` and the search moved right. The function has been unfolded, so the goal already talks about the recursive call.',
             { text: lean`mid : Nat := lo + (hi - lo) / 2
 hmid : a[mid] < x
@@ -642,32 +698,7 @@ hle : lo ≤ hi
           body: [
             'The specification is about the whole array. The recursion is about a part of it. As with the accumulator in lesson 6, the theorem has to describe every call, so it needs to say what is true of the elements outside the range being searched.',
             'Draw the array. Everything to the left of `lo` has been ruled out as too small. Everything from `hi` on is known to be large enough. The search narrows the unknown part in between. That picture is the invariant, and it becomes two hypotheses.',
-            { code: lean`theorem bisect_spec (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) (hle : lo ≤ hi)
-    (hs : SortedArray a)
-    (below : ∀ i (hi' : i < a.size), i < lo → a[i] < x)
-    (above : ∀ i (hi' : i < a.size), hi ≤ i → x ≤ a[i]) :
-    (∀ i (_ : i < a.size), i < bisect a x lo hi h → a[i] < x) ∧
-    (∀ i (_ : i < a.size), bisect a x lo hi h ≤ i → x ≤ a[i]) := by
-  fun_induction bisect a x lo hi h with
-  | case1 lo hi h hlt mid hmid ih =>
-    apply ih
-    · omega
-    · intro i hi' hi2
-      have h1 := hs i mid hi' (by omega) (by omega)
-      omega
-    · exact above
-  | case2 lo hi h hlt mid hmid ih =>
-    apply ih
-    · omega
-    · exact below
-    · intro i hi' hi2
-      have h1 := hs mid i (by omega) hi' (by omega)
-      omega
-  | case3 lo hi h hlt =>
-    constructor
-    · exact below
-    · intro i hi' hi2
-      exact above i hi' (by omega)`, name: 'Lean example' },
+            { code: bisectSpec, name: 'Lean example', leanBefore: bisectDefinitions },
             'It is long, and every line is forced. Take case 1. The search moved right, to the range from `mid + 1` to `hi`. `apply ih` says: the conclusion holds for the smaller range, provided its three hypotheses do. So there are three goals. The bounds are still in order. `above` is unchanged, because `hi` did not move. And `below` must be proved again for the new left edge, `mid + 1`.',
             { text: lean`i : Nat
 hi' : i < a.size
@@ -684,25 +715,12 @@ h1 : a[i] ≤ a[mid]
           title: 'The theorem a caller wants',
           body: [
             'To get the specification, start the search on the whole array. Nothing is to the left of position 0, and nothing is at or beyond `a.size`, so both parts of the invariant hold for a reason `omega` can see.',
-            { code: lean`theorem bisectLeft_spec (a : Array Nat) (x : Nat) (hs : SortedArray a) :
-    bisectLeft a x ≤ a.size ∧
-    (∀ i (_ : i < a.size), i < bisectLeft a x → a[i] < x) ∧
-    (∀ i (_ : i < a.size), bisectLeft a x ≤ i → x ≤ a[i]) := by
-  unfold bisectLeft
-  constructor
-  · exact (bisect_range a x 0 a.size (Nat.le_refl _) (by omega)).2
-  · apply bisect_spec
-    · omega
-    · exact hs
-    · intro i _ hi2
-      omega
-    · intro i hi' hi2
-      omega`, name: 'Lean example' },
+            { code: bisectLeftSpec, name: 'Lean example', leanBefore: bisectLemmas },
             'From here on, nobody needs to read `bisect` again. A caller reasons from the specification alone. For example: if `x` is in the array at position `i`, the search returns a position no later than `i`.',
             { code: lean`theorem bisectLeft_le_of_eq (a : Array Nat) (x : Nat) (hs : SortedArray a)
     (i : Nat) (hi : i < a.size) (hx : a[i] = x) : bisectLeft a x ≤ i := by
   have h1 := (bisectLeft_spec a x hs).2.1 i hi
-  omega`, name: 'Lean example' },
+  omega`, name: 'Lean example', leanBefore: [bisectLemmas, bisectLeftSpec].join('\n\n') },
             'Be exact about what has been established. For every sorted array and every `x`, the function returns the dividing point. It has not been shown to run in logarithmic time: nothing here counts steps. And for an array that is not sorted the theorem is silent, because its hypothesis cannot be supplied.',
             { compare: 'The Python version has the same invariant. It lives in the programmer’s head, or in a comment, and nothing checks that the loop maintains it. The Lean version states it as `below` and `above`, and the proof is the check. If you change `mid + 1` to `mid`, or `<` to `≤`, some line of the proof stops working, and the goal it leaves tells you which case you broke.' },
           ],

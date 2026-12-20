@@ -3,6 +3,23 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 1 · Lean as a language';
 
+  // Shared source for the examples. Each check starts with the original definitions.
+  const double = lean`def double (n : Nat) : Nat :=
+  n * 2`;
+  const light = lean`inductive Light where
+  | red
+  | amber
+  | green
+deriving Repr
+
+def Light.next : Light → Light
+  | .red => .green
+  | .green => .amber
+  | .amber => .red`;
+  const sumTo = lean`def sumTo : Nat → Nat
+  | 0 => 0
+  | n + 1 => (n + 1) + sumTo n`;
+
   (window.C_LESSONS ||= []).push(
     {
       id: 'first-contact',
@@ -22,14 +39,13 @@
 assert double(21) == 42
 assert double(0) == 0`, lang: 'python', name: 'double.py' },
             'The two assertions check two inputs. They say nothing about 22, or about the input that arrives in production next year. You can add more cases, or generate thousands at random, and you still have a sample.',
-            'Here is the same function in Lean, with a claim about **every** natural number.',
-            { code: lean`def double (n : Nat) : Nat :=
-  n * 2
+            'Here is the same function in Lean, with a claim about **every** natural number. Press **Check** to send this example to Lean. The first check can take a minute or so while Lean starts.',
+            { code: lean`${double}
 
 theorem double_eq (n : Nat) : double n = n + n := by
   unfold double
   omega`, name: 'Lean example' },
-            'The last two lines are a proof. Lean checks it when it checks the file, the way a compiler checks types. If the proof were wrong, or the claim false, the file would not compile. Nothing runs, and no inputs are tried.',
+            'The last two lines are a proof. Lean checks that the result follows for any `n`, without trying individual inputs. Change `n * 2` to `n * 3` and check again. Which step fails? Use **Reset** to restore the example.',
             'Lean is one language with two jobs. It is a functional programming language with a compiler, and its type checker is strict enough to check proofs. In this course you write programs in Lean, state what **correct** means as a theorem, and prove it.',
             { compare: 'Think of a theorem as a test with no sample. `assert double(n) == n + n` inside a loop checks the values the loop reaches. `double_eq` is checked once, before the program exists, for all of them. It costs nothing at run time: a proof is erased when the program is compiled.' },
           ],
@@ -37,18 +53,17 @@ theorem double_eq (n : Nat) : double n = n + n := by
         {
           title: 'Ask Lean about two lines',
           body: [
-            'Open the **Lean lab** tab. The workspace already contains these lines. Press **Check** to send the whole lab to the course checker. The first check can take a minute or so while Lean starts.',
-            { code: lean`def double (n : Nat) : Nat :=
-  n * 2
+            'Predict the value of `double 21`, then press **Check** in the next example. Choose **Expand** if you want more room.',
+            { code: lean`${double}
 
 #eval double 21
-#check double`, name: 'At the top of Lab 1' },
+#check double`, name: 'A value and a type' },
             'Put the cursor on `#eval double 21`. The panel shows the value Lean computed.',
             { text: lean`42` },
             'Move to `#check double`. This command asks for a type. Lean tells you what `double` takes and what it returns.',
             { text: lean`double (n : Nat) : Nat` },
-            'Change `21` to `22`, predict the answer, then press **Check** again. The value changes. The type stays the same. Return to **Learn** when you are ready. Your draft stays in this browser.',
-            { tip: 'A `#guard` line tests whether an expression evaluates to `true`. Expect errors further down in the first lab. The tests for `triple` need a function you have yet to write. Open **All messages** to find them. The examples above still work.' },
+            'Change `21` to `22`, predict the answer, then press **Check** again. The value changes. The type stays the same.',
+            { tip: 'Each example starts with its own copy of any definitions it needs. Your edits stay in that example while you switch tabs and disappear when you reload the page. The **Lean lab** has a separate draft that this browser saves.' },
           ],
         },
         {
@@ -57,30 +72,30 @@ theorem double_eq (n : Nat) : double n = n + n := by
             'Read the definition from left to right. `(n : Nat)` is a parameter named `n` of type `Nat`, the natural numbers: 0, 1, 2 and so on, with no upper limit. The `: Nat` after it is the return type. The body follows `:=`. There is no `return`: the body is an expression, and its value is the result.',
             'A function call has no parentheses and no commas: `double 21`. Parentheses only group. Application binds tighter than any operator, so `double 2 + 1` means `(double 2) + 1`, which is 5. Write `double (2 + 1)` to get 6.',
             { compare: 'A Python type hint such as `def double(n: int) -> int` is a comment that tools may check. In Lean the types are part of the program. `double "21"` is rejected before anything runs, and so is a body whose value is not a `Nat`.' },
-            { tip: 'To try another expression, add a new `#eval` line below the existing one and press **Check**. Each lab has its own definitions. Look for a name in the workspace before copying a definition from the lesson.' },
+            { tip: 'Add `#eval double 2 + 1` and `#eval double (2 + 1)` on separate lines in the example above. Check once, then move the cursor between the two lines to compare the results.' },
           ],
         },
         {
           title: 'A first theorem',
           body: [
-            'A claim such as `double 21 = 42` is an expression too. Its type is `Prop`, the type of propositions: statements that can be proved.',
-            { code: lean`#check double 21 = 42` },
+            'A claim such as `double 21 = 42` is an expression too. Its type is `Prop`, the type of statements that can be proved. Open **Included code** below the next example to see where `double` comes from.',
+            { code: lean`#check double 21 = 42`, leanBefore: double },
             { text: lean`double 21 = 42 : Prop` },
             'A theorem gives a proposition a name and a proof.',
             { code: lean`theorem double_21 : double 21 = 42 := by
-  decide`, name: 'Lean example' },
+  decide`, name: 'Lean example', leanBefore: double },
             'It has the same shape as a definition: a name, a colon, what it claims, then `:=` and the proof. The word `by` starts a proof written as **tactics**, which are commands that work on the claim until nothing is left to show. `decide` is a tactic for claims with no variables: it evaluates both sides and compares them.',
-            'Here is a false claim. To try it, paste these two lines below `#check double` in the lab, press **Check**, then look at the `decide` line.',
+            'Here is a false claim. Press **Check**, then look at the `decide` line.',
             { code: lean`theorem double_21_wrong : double 21 = 43 := by
-  decide` },
+  decide`, leanBefore: double, expectError: true },
             { text: lean`Tactic ` + '`decide`' + lean` proved that the proposition
   double 21 = 43
 is false` },
-            'Lean rejects the proof. Remove those two lines before continuing.',
-            '`decide` needs concrete values here. To prove something for every `n`, you need an argument. Look for this proof in the lab. An `example` is a theorem without a name.',
+            'Lean rejects the proof. Change `43` to `42` and check again.',
+            '`decide` needs concrete values here. To prove something for every `n`, you need an argument. The keyword `example` introduces a theorem without a name.',
             { code: lean`example (n : Nat) : double n = n + n := by
   unfold double
-  omega`, name: 'Follow the proof in Lab 1' },
+  omega`, name: 'Follow the proof', leanBefore: double },
             'Press **Check**, then choose **Show goals**. Put the cursor on `unfold double` to see what you know and what you must prove **before** this tactic runs.',
             { text: lean`n : Nat
 ⊢ double n = n + n` },
@@ -97,11 +112,12 @@ is false` },
           body: [
             'You will not always know how to finish a proof. `sorry` closes any goal, and marks the result as unfinished.',
             { code: lean`theorem double_pos (n : Nat) (h : n > 0) : double n > 0 := by
-  sorry` },
+  sorry`, leanBefore: double },
             { text: 'declaration uses `sorry`' },
-            'Lean accepts this sketch with a warning at the declaration. This is how you can plan a large proof. State the steps, put `sorry` in each one, then fill them in. A lab starts with holes like these. Keep checking as you go until Lean reports no errors and no holes. Results from `#eval` and other information can stay.',
-            'When you finish, open **Compare with a reference solution** below the workspace. Look for a step the author handled differently. Record your observations and tick the checks in the **Lab notebook** to mark the lab complete.',
-            'This theorem also takes a second argument, `(h : n > 0)`. It is a hypothesis: the claim is only made for an `n` that is positive. Inside the proof, `h` appears above the `⊢` line.',
+            'Lean accepts this sketch with a warning at the declaration. This is how you can plan a large proof. State the steps, put `sorry` in each one, then fill them in. Try replacing `sorry` with `unfold double` and `omega` on separate lines. Check again.',
+            'This theorem also takes a second argument, `(h : n > 0)`. It is a hypothesis: the claim is only made for an `n` that is positive. Inside the proof, `h` appears above the `⊢` line. Try removing the hypothesis. Can you find a number that disproves the new claim?',
+            'In the **Lean lab** tab you will work on several exercises together. A `#guard` line checks that an expression evaluates to `true`. The tests for `triple` report errors until you fill in its definition. Choose **All messages** to find them.',
+            'When your lab has no errors or holes, open **Compare with a reference solution** below the workspace. Look for a step the author handled differently. Record your observations and tick the checks in the **Lab notebook** to mark the lab complete.',
             { pitfall: 'A theorem proved with `sorry` proves nothing, and so does every theorem that uses it. The warning is easy to miss in a large build. Lesson 14 shows how to audit a finished proof for holes.' },
           ],
         },
@@ -221,9 +237,9 @@ h : a = b + 1
 
 #eval area 3 4`, name: 'Lean example' },
             { text: lean`12` },
-            'A function of two arguments is really a function that takes the first and returns a function waiting for the second. Giving it one argument is not an error. `#check area 3` shows what you get.',
+            'A function of two arguments takes the first and returns a function waiting for the second. Add `#check area 3` on its own line and check again to see the type of that function.',
             { text: lean`area 3 : Nat → Nat` },
-            'Read `Nat → Nat` as “a function from `Nat` to `Nat`”. An argument of the wrong type is an error, found when the file is checked. Here is `#eval area "3" 4`.',
+            'Read `Nat → Nat` as “a function from `Nat` to `Nat`”. Now change the evaluation to `#eval area "3" 4` and check again. Why do the quotes matter?',
             { text: lean`Application type mismatch: The argument
   "3"
 has type
@@ -294,20 +310,11 @@ def Point.shift (p : Point) (dx : Int) : Point :=
           title: 'Enumerations and match',
           body: [
             'An `inductive` type lists its possible values, called **constructors**. A function on it gives one case for each.',
-            { code: lean`inductive Light where
-  | red
-  | amber
-  | green
-deriving Repr
-
-def Light.next : Light → Light
-  | .red => .green
-  | .green => .amber
-  | .amber => .red`, name: 'Lean example' },
+            { code: light, name: 'Lean example' },
             'The cases must cover every constructor. Leave one out and the definition is rejected.',
             { code: lean`def Light.isStop : Light → Bool
   | .red => true
-  | .green => false` },
+  | .green => false`, leanBefore: light, expectError: true },
             { text: lean`Missing cases:
 amber` },
             'A type with three values allows a proof you could not write for numbers: check each value. The tactic `cases l` splits the goal into one goal for each constructor.',
@@ -315,7 +322,7 @@ amber` },
   cases l
   · rfl
   · rfl
-  · rfl`, name: 'Lean example' },
+  · rfl`, name: 'Lean example', leanBefore: light },
             'After `cases l` there are three goals. Here is what `trace_state` shows on the next line.',
             { text: lean`case red
 ⊢ Light.red.next.next.next = Light.red
@@ -347,7 +354,7 @@ def Shape.area : Shape → Nat
             { text: lean`none` },
             '`Option Nat` is a different type from `Nat`, so you cannot use the result as a number by accident. `xs.head?` is the first element of a list, if there is one.',
             { code: lean`def firstOf (xs : List Nat) : Nat :=
-  xs.head?` },
+  xs.head?`, expectError: true },
             { text: lean`Type mismatch
   xs.head?
 has type
@@ -499,16 +506,14 @@ but is expected to have type
         total += i
     return total`, lang: 'python', name: 'sum_to.py' },
             'It works by changing `total`. Lean has no variables that change, so the same computation is written as a function that calls itself.',
-            { code: lean`def sumTo : Nat → Nat
-  | 0 => 0
-  | n + 1 => (n + 1) + sumTo n
+            { code: lean`${sumTo}
 
 #eval sumTo 100`, name: 'Lean example' },
             { text: lean`5050` },
             'The two lines are patterns for the argument. A natural number is either `0` or one more than another number. The pattern `n + 1` matches any positive number and names its predecessor `n`: called with 5, it binds `n` to 4.',
             'Because the function is defined by cases, a claim about one value can be settled by running it.',
             { code: lean`theorem sumTo_4 : sumTo 4 = 10 := by
-  decide`, name: 'Lean example' },
+  decide`, name: 'Lean example', leanBefore: sumTo },
             { aside: 'Lean does have `for` loops and mutable variables, in a notation that lesson 11 introduces. They are translated into functions like this one. Learning recursion first means that when you come to prove a loop correct, you know what it really is.' },
           ],
         },
@@ -548,7 +553,7 @@ where
           body: [
             'Lean checks that a recursive function finishes on every input. This one does not.',
             { code: lean`def forever (n : Nat) : Nat :=
-  forever n + 1` },
+  forever n + 1`, expectError: true },
             { text: lean`fail to show termination for
   forever` },
             'The reason is not tidiness. A definition is also a fact that proofs may use. If Lean accepted `forever`, then `forever 0 = forever 0 + 1` would be a fact, and from it follows `0 = 1`. Once one false statement is provable, every statement is, and the proof checker is worthless.',
@@ -569,7 +574,7 @@ where
             'Sometimes Lean cannot find a measure. This function swaps its two lists at every call, so neither list shrinks every time.',
             { code: lean`def interleave {α : Type} : List α → List α → List α
   | [], ys => ys
-  | x :: xs, ys => x :: interleave ys xs` },
+  | x :: xs, ys => x :: interleave ys xs`, expectError: true },
             { text: lean`Could not find a decreasing measure.` },
             'What shrinks is the two lengths together. Say so with `termination_by`, and Lean checks your claim.',
             { code: lean`def interleave' {α : Type} : List α → List α → List α
@@ -586,7 +591,7 @@ termination_by xs ys => xs.length + ys.length`, name: 'Lean example' },
             { code: lean`def collatz (n : Nat) : Nat :=
   if n ≤ 1 then 0
   else if n % 2 = 0 then 1 + collatz (n / 2)
-  else 1 + collatz (3 * n + 1)` },
+  else 1 + collatz (3 * n + 1)`, expectError: true },
             'Lean tries `n` as the measure and shows you the step it could not prove. It is not true, so no proof will be found.',
             { text: lean`n : Nat
 h✝¹ : ¬n ≤ 1

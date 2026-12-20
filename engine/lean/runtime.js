@@ -110,7 +110,7 @@
     return { status, messages, output: String(data.output || ''), counts: { errors, holes, warnings }, truncated: Boolean(data.truncated), exitCode: data.exitCode };
   }
 
-  async function execute(source) {
+  async function execute(source, selectMessages) {
     if (new TextEncoder().encode(source).length > limits.source) {
       return summarize({ exitCode: 1, messages: [{ severity: 'error', line: 1, column: 0, endLine: null, endColumn: null, kind: 'checker.size', text: 'The editor accepts up to 128 KB of Lean source.' }] });
     }
@@ -127,6 +127,7 @@
       if (status === 200 && Array.isArray(data.messages)) {
         if (cached) warm();
         else setState('ready');
+        if (selectMessages) data.messages = selectMessages(data.messages);
         return summarize(data);
       }
       const code = data.error?.code;
@@ -165,23 +166,13 @@
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    // Opening a lab warms Lean. Reading or editing a Learn example makes no requests.
     warm,
     // Resolves to summarize()'s object. Rejects with a message for the learner when the service fails.
-    check(source) {
-      const result = queue.then(() => execute(source));
+    check(source, selectMessages) {
+      const result = queue.then(() => execute(source, selectMessages));
       queue = result.catch(() => {});
       return result;
     },
   });
-
-  // Start the service at the first sign that a person is here, so it is ready by their first
-  // check. Crawlers load the page without touching it and so start nothing.
-  if (profile && endpoint()) {
-    const signs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
-    const begin = () => {
-      signs.forEach(name => removeEventListener(name, begin));
-      warm();
-    };
-    signs.forEach(name => addEventListener(name, begin, { passive: true }));
-  }
 })();

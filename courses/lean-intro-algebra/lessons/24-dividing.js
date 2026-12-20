@@ -27,7 +27,7 @@
         body: [
           "To find the missing assumption, try rewriting a quotient with the Mathlib theorem `div_self`. Start with a real number about which you know nothing. Look at the new goal.",
           { code: lean`example (x : ℝ) : x / x = 1 := by
-  rw [div_self]`, name: 'Lean example' },
+  rw [div_self]`, name: 'Lean example', expectError: true },
           { text: "error: unsolved goals\nx : ℝ\n⊢ x ≠ 0" },
           "Read the last line as “x is different from zero”. The symbol `≠` says that equality to the value on its right would be impossible. You can type it in the Lean editor with `\\ne` followed by a space. The new goal is the price of this rewrite. Look above it: there is a number called x, but nothing excludes the troublesome input.",
           "Repair the statement itself. Put `(hx : x ≠ 0)` beside the input. In words: for every real x **that is nonzero**, its quotient by itself is one.",

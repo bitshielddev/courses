@@ -2,6 +2,8 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const safeDenominator = lean`theorem safe_denominator (x : ℝ) : x^2 + 1 ≠ 0 := by
+  positivity`;
 
   (window.C_LESSONS ||= []).push({
     id: 'nonzero', category: parts[5],
@@ -30,10 +32,9 @@
   exact ne_of_gt h`, name: 'Lean example' },
           "What if the guarantee were only $0\\le d$? A duration of zero satisfies that condition. Trying a tactic will never supply the missing strictness. Write down a particular value first whenever you are unsure whether an assumption suffices.",
           "Now consider $x^2+1$. The input x can be positive, negative or zero. Yet $x^2$ is at least zero in every case, so adding one leaves a positive margin. Lesson 22’s `positivity` recognizes this combination.",
-          { code: lean`theorem safe_denominator (x : ℝ) : x^2 + 1 ≠ 0 := by
-  positivity`, name: 'Lean example' },
+          { code: safeDenominator, name: 'Lean example' },
           { code: lean`theorem safe_ratio (x : ℝ) : (x^2 + 1) / (x^2 + 1) = 1 := by
-  exact div_self (safe_denominator x)`, name: 'Lean example' },
+  exact div_self (safe_denominator x)`, name: 'Lean example', leanBefore: safeDenominator },
           "Read the nested application from the inside out. First `safe_denominator x` proves a fact about this particular expression. The result has exactly the type `div_self` expects. You can pass a proof into another theorem much as you pass the result of one function into another.",
         ],
       },

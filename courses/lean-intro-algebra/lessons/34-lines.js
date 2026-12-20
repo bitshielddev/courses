@@ -2,6 +2,8 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const lineQ = lean`def lineQ (m c x : ℚ) : ℚ := m * x + c`;
+  const lineR = lean`def lineR (m c x : ℝ) : ℝ := m * x + c`;
 
   (window.C_LESSONS ||= []).push({
     id: "lines",
@@ -15,8 +17,8 @@
         title: "A table with an unchanging step",
         body: [
           "The quadratic in lesson 33 fell and then rose. Try a simpler rule: start at 1 and add twice the input. Make the table with inputs from −1 to 3. Read it once across for values, then once again for the differences between neighbouring outputs.",
-          { code: lean`def lineQ (m c x : ℚ) : ℚ := m * x + c`, name: "Lean example" },
-          { code: lean`#eval [lineQ 2 1 (-1), lineQ 2 1 0, lineQ 2 1 1, lineQ 2 1 2, lineQ 2 1 3]`, name: "Lean example" },
+          { code: lineQ, name: "Lean example" },
+          { code: lean`#eval [lineQ 2 1 (-1), lineQ 2 1 0, lineQ 2 1 1, lineQ 2 1 2, lineQ 2 1 3]`, name: "Lean example", leanBefore: lineQ },
           { text: lean`[-1, 1, 3, 5, 7]` },
           "The output rises by 2 each time the input rises by 1. Plot those rows and you get equally spaced points on one straight line. Extending this particular rule to all real inputs gives a line, even between the integer rows.",
           {
@@ -33,14 +35,14 @@
       {
         title: "What the two numbers do",
         body: [
-          { code: lean`def lineR (m c x : ℝ) : ℝ := m * x + c`, name: "Lean example" },
+          { code: lineR, name: "Lean example" },
           "In $y=mx+c$, putting $x=0$ leaves $c$. This is the vertical intercept: the point on the axis is $(0,c)$. Now replace $x$ by $x+1$ and subtract the old output. The $mx$ and the $c$ cancel and one $m$ remains. We call $m$ the **slope** or **gradient**.",
           { code: lean`theorem line_intercept (m c : ℝ) : lineR m c 0 = c := by
   unfold lineR
-  ring`, name: "Lean example" },
+  ring`, name: "Lean example", leanBefore: lineR },
           { code: lean`theorem line_step (m c x : ℝ) : lineR m c (x + 1) - lineR m c x = m := by
   unfold lineR
-  ring`, name: "Lean example" },
+  ring`, name: "Lean example", leanBefore: lineR },
           "Pay attention to the spacing of the inputs when reading a table. If they advance by 2 and the heights advance by 6, the change for **one** unit of input is 3. A vertical line, with one fixed input and many heights, is outside this family of functions.",
         ],
       },
@@ -54,7 +56,7 @@
           { code: lean`theorem fits_both : lineR 2 3 1 = 5 ∧ lineR 2 3 4 = 11 := by
   constructor
   · norm_num [lineR]
-  · norm_num [lineR]`, name: "Lean example" },
+  · norm_num [lineR]`, name: "Lean example", leanBefore: lineR },
           "Why were the two different horizontal coordinates important? Two points directly above one another would ask a function to return two different values at one input. Two copies of the same point would give only one equation for the two unknowns $m$ and $c$.",
         ],
       },
@@ -63,7 +65,7 @@
         body: [
           "A colleague claims $(3,8)$ also belongs. Use the rule you recovered, keeping the same intercept. At input 3 it gives 9, so the new pair fails. Choosing a new line to fit the third point would answer a different question.",
           { code: lean`example : lineR 2 3 3 ≠ 8 := by
-  norm_num [lineR]`, name: "Lean example" },
+  norm_num [lineR]`, name: "Lean example", leanBefore: lineR },
           "Check what a picture or a rounded measurement contributes here. The proposed point may look close. For a claim of exact membership, substituting the coordinates gives an exact yes or no. If the pair came from a measurement with a tolerance, you would need to state that tolerance separately.",
         ],
       },
@@ -73,7 +75,7 @@
           "Take two lines with the same $m$ but different intercepts, $c$ and $d$. At input $x$ their heights differ by $(mx+d)-(mx+c)=d-c$. Change the input by as much as you like: the gap stays constant.",
           { code: lean`theorem fixed_gap (m c d x : ℝ) : lineR m d x - lineR m c x = d - c := by
   unfold lineR
-  ring`, name: "Lean example" },
+  ring`, name: "Lean example", leanBefore: lineR },
           "If $d-c$ is nonzero, the two heights never agree. The lines are distinct and parallel. If $d=c$, they are the same line. Lesson 35 asks what happens to the change per unit when you measure it over a longer interval or read the line in reverse.",
         ],
       },

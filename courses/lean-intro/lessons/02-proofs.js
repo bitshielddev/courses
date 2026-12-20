@@ -3,6 +3,59 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 2 · Proofs';
 
+  // Shared source for the examples. Each check starts with the original definitions.
+  const posOfBig = lean`theorem pos_of_big (n : Nat) : n > 5 → n > 0 := by
+  intro h
+  omega`;
+  const double = lean`def double (n : Nat) : Nat :=
+  n * 2`;
+  const quadruple = lean`def quadruple (n : Nat) : Nat :=
+  double (double n)`;
+  const doubleEq = lean`theorem double_eq (n : Nat) : double n = n + n := by
+  unfold double
+  omega`;
+  const twice = lean`def twice : Nat → Nat
+  | 0 => 0
+  | n + 1 => twice n + 2`;
+  const total = lean`def total : List Nat → Nat
+  | [] => 0
+  | x :: rest => x + total rest`;
+  const totalFast = lean`def totalFast (xs : List Nat) : Nat :=
+  go 0 xs
+where
+  go (acc : Nat) : List Nat → Nat
+    | [] => acc
+    | x :: rest => go (acc + x) rest`;
+  const goEq = lean`theorem go_eq (acc : Nat) (xs : List Nat) : totalFast.go acc xs = acc + total xs := by
+  induction xs generalizing acc with
+  | nil => simp [totalFast.go, total]
+  | cons x rest ih =>
+    simp [totalFast.go, total, ih]
+    omega`;
+  const slowRev = lean`def slowRev {α : Type} : List α → List α
+  | [] => []
+  | x :: rest => slowRev rest ++ [x]`;
+  const clamp = lean`def clamp (lo hi x : Int) : Int :=
+  if x < lo then lo
+  else if x > hi then hi
+  else x`;
+  const totalAppend = lean`theorem total_append (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
+  induction xs with
+  | nil => simp [total]
+  | cons x rest ih => grind [total]`;
+  const sumTo = lean`def sumTo : Nat → Nat
+  | 0 => 0
+  | n + 1 => (n + 1) + sumTo n`;
+  const light = lean`inductive Light where
+  | red
+  | amber
+  | green
+
+def Light.next : Light → Light
+  | .red => .green
+  | .green => .amber
+  | .amber => .red`;
+
   (window.C_LESSONS ||= []).push(
     {
       id: 'propositions-proofs',
@@ -34,9 +87,7 @@
           title: 'If … then',
           body: [
             'To prove `p → q`, assume `p` and prove `q`. The tactic `intro` moves the assumption above the `⊢` line and gives it a name.',
-            { code: lean`theorem pos_of_big (n : Nat) : n > 5 → n > 0 := by
-  intro h
-  omega`, name: 'Lean example' },
+            { code: posOfBig, name: 'Lean example' },
             'The goal before `intro h`, and after it:',
             { text: lean`n : Nat
 ⊢ n > 5 → n > 0` },
@@ -46,11 +97,11 @@ h : n > 5
             'This is why a hypothesis written in the signature, such as `(h : n > 5)`, means the same thing as `n > 5 →` in the statement. Either way it ends up above the line.',
             'A proved theorem is a function. `pos_of_big` takes a number `n` and a proof of `n > 5`, and returns a proof of `n > 0`. You can call it.',
             { code: lean`theorem pos_of_six (n : Nat) (h : n > 5) : n > 0 := by
-  exact pos_of_big n h`, name: 'Lean example' },
+  exact pos_of_big n h`, name: 'Lean example', leanBefore: posOfBig },
             '`exact` closes a goal with a proof of exactly that claim. `apply` runs a theorem backwards: if the theorem’s conclusion matches the goal, the goal is replaced by whatever the theorem needs.',
             { code: lean`theorem pos_of_seven (n : Nat) (h : n > 7) : n > 0 := by
   apply pos_of_big
-  omega`, name: 'Lean example' },
+  omega`, name: 'Lean example', leanBefore: posOfBig },
             'After `apply pos_of_big`, the goal is the theorem’s premise.',
             { text: lean`n : Nat
 h : n > 7
@@ -277,20 +328,18 @@ h : n > 2 ∧ n < 5
           title: 'Equal by computing',
           body: [
             'These examples use two small functions.',
-            { code: lean`def double (n : Nat) : Nat :=
-  n * 2
+            { code: lean`${double}
 
-def quadruple (n : Nat) : Nat :=
-  double (double n)`, name: 'Lean example' },
+${quadruple}`, name: 'Lean example' },
             '`rfl` proves an equation when both sides compute to the same thing.',
             { code: lean`theorem double_3 : double 3 = 6 := by
   rfl
 
 theorem add_zero_right (n : Nat) : n + 0 = n := by
-  rfl`, name: 'Lean example' },
+  rfl`, name: 'Lean example', leanBefore: double },
             'The second one has a variable and still works. Addition on `Nat` is defined by recursion on its **second** argument, and the case for `0` returns the first argument, so `n + 0` computes to `n` whatever `n` is. Swap the operands and the computation is stuck.',
             { code: lean`theorem zero_add_left (n : Nat) : 0 + n = n := by
-  rfl` },
+  rfl`, expectError: true },
             { text: lean`Tactic ` + '`rfl`' + lean` failed: The left-hand side
   0 + n
 is not definitionally equal to the right-hand side
@@ -340,14 +389,12 @@ h2 : f b = 7
           title: 'Rewriting with a theorem',
           body: [
             'A theorem that states an equation is a rewrite rule for every value of its variables.',
-            { code: lean`theorem double_eq (n : Nat) : double n = n + n := by
-  unfold double
-  omega
+            { code: lean`${doubleEq}
 
 theorem quadruple_eq (n : Nat) : quadruple n = n + n + (n + n) := by
   unfold quadruple
   rw [double_eq]
-  rw [double_eq]`, name: 'Lean example' },
+  rw [double_eq]`, name: 'Lean example', leanBefore: [double, quadruple].join('\n\n') },
             'Watch what the first `rw [double_eq]` does to the goal.',
             { text: lean`n : Nat
 ⊢ double (double n) = n + n + (n + n)` },
@@ -371,7 +418,7 @@ theorem quadruple_eq (n : Nat) : quadruple n = n + n + (n + n) := by
 ⊢ xs.length + ys.length = ys.length + xs.length` },
             'A rewrite fails when the left side of the rule does not appear in the goal.',
             { code: lean`example (n : Nat) : n + n = 2 * n := by
-  rw [double_eq]` },
+  rw [double_eq]`, leanBefore: [double, doubleEq].join('\n\n'), expectError: true },
             { text: lean`Tactic ` + '`rewrite`' + lean` failed: Did not find an occurrence of the pattern
   double ?n
 in the target expression
@@ -392,7 +439,7 @@ in the target expression
             'Give `simp` extra rules in brackets. A function name unfolds that function. `simp` often stops with arithmetic left over, and then `omega` finishes.',
             { code: lean`theorem double_add (a b : Nat) : double (a + b) = double a + double b := by
   simp [double]
-  omega`, name: 'Lean example' },
+  omega`, name: 'Lean example', leanBefore: double },
             { text: lean`a b : Nat
 ⊢ (a + b) * 2 = a * 2 + b * 2` },
             '`simp at h` simplifies a hypothesis.',
@@ -403,7 +450,7 @@ in the target expression
 h : xs.length = 4
 ⊢ xs.length = 4` },
             { pitfall: ['`simp` does not use your hypotheses unless you name them. Here it simplifies `f a + 1 = 1` to `f a = 0` and stops, with the fact it needs in plain view.', { code: lean`example (f : Nat → Nat) (a : Nat) (h : f a = 0) : f a + 1 = 1 := by
-  simp` }, { text: lean`unsolved goals
+  simp`, expectError: true }, { text: lean`unsolved goals
 f : Nat → Nat
 a : Nat
 h : f a = 0
@@ -532,9 +579,7 @@ h : f a = 0
           title: 'Why cases are not enough',
           body: [
             'Here is a function that doubles by adding 2 at each step, and a claim about it.',
-            { code: lean`def twice : Nat → Nat
-  | 0 => 0
-  | n + 1 => twice n + 2`, name: 'Lean example' },
+            { code: twice, name: 'Lean example' },
             'We want `twice n = 2 * n` for every `n`. `omega` cannot see inside `twice`, and unfolding does not help while `n` is unknown. Try splitting into the two cases of a natural number. Zero is easy. In the other case, unfolding leaves this goal.',
             { text: lean`case succ
 k : Nat
@@ -551,7 +596,7 @@ k : Nat
   | zero => rfl
   | succ k ih =>
     unfold twice
-    omega`, name: 'Lean example' },
+    omega`, name: 'Lean example', leanBefore: twice },
             { text: lean`case succ
 k : Nat
 ih : twice k = 2 * k
@@ -565,9 +610,7 @@ ih : twice k = 2 * k
           title: 'Induction on a list',
           body: [
             'A list is `[]` or `x :: rest`, so induction on a list has those two cases, and the hypothesis is about `rest`.',
-            { code: lean`def total : List Nat → Nat
-  | [] => 0
-  | x :: rest => x + total rest
+            { code: lean`${total}
 
 theorem total_append (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
   induction xs with
@@ -628,12 +671,7 @@ h✝ : x % 2 = 0
           title: 'An accumulator needs a stronger claim',
           body: [
             'Lesson 3 wrote the same sum with a running total. Proving that the two versions agree is the first real verification in this course: a fast implementation against a clear specification.',
-            { code: lean`def totalFast (xs : List Nat) : Nat :=
-  go 0 xs
-where
-  go (acc : Nat) : List Nat → Nat
-    | [] => acc
-    | x :: rest => go (acc + x) rest`, name: 'Lean example' },
+            { code: totalFast, name: 'Lean example' },
             'The helper is where the recursion is, so the proof is about the helper. Its claim has to say what `go` does for **any** starting value: `totalFast.go acc xs = acc + total xs`. Try a plain induction on `xs`, and the second case reaches this.',
             { text: lean`case cons
 acc x : Nat
@@ -641,12 +679,7 @@ rest : List Nat
 ih : totalFast.go acc rest = acc + total rest
 ⊢ totalFast.go (acc + x) rest = acc + (x + total rest)` },
             'The goal calls `go` with `acc + x`. The hypothesis is about `go` with `acc`. They do not match, and `ih` is useless. The accumulator changes at each step, so the hypothesis must hold for every accumulator. `generalizing acc` asks for that.',
-            { code: lean`theorem go_eq (acc : Nat) (xs : List Nat) : totalFast.go acc xs = acc + total xs := by
-  induction xs generalizing acc with
-  | nil => simp [totalFast.go, total]
-  | cons x rest ih =>
-    simp [totalFast.go, total, ih]
-    omega`, name: 'Lean example' },
+            { code: goEq, name: 'Lean example', leanBefore: [total, totalFast].join('\n\n') },
             { text: lean`case cons
 x : Nat
 rest : List Nat
@@ -655,7 +688,7 @@ acc : Nat
 ⊢ totalFast.go (acc + x) rest = acc + (x + total rest)` },
             'Now `ih` starts with `∀ (acc : Nat)`, so it applies to `acc + x`. With the helper done, the theorem you wanted is one line.',
             { code: lean`theorem totalFast_eq (xs : List Nat) : totalFast xs = total xs := by
-  simp [totalFast, go_eq]`, name: 'Lean example' },
+  simp [totalFast, go_eq]`, name: 'Lean example', leanBefore: [total, totalFast, goEq].join('\n\n') },
             { compare: 'This is a loop invariant. In the Python loop `for x in xs: total += x`, the invariant is “`total` equals the starting value plus the sum of the elements seen so far”. `go_eq` is that sentence, and `generalizing acc` is what lets it hold at every trip round the loop, not only the first. Lesson 12 returns to invariants with loop syntax.' },
           ],
         },
@@ -663,9 +696,7 @@ acc : Nat
           title: 'When you are stuck, state the lemma you need',
           body: [
             'This function reverses a list by moving each head to the end.',
-            { code: lean`def slowRev {α : Type} : List α → List α
-  | [] => []
-  | x :: rest => slowRev rest ++ [x]`, name: 'Lean example' },
+            { code: slowRev, name: 'Lean example' },
             'Reversing twice should give back the list. Induction on `xs`, and `simp [slowRev]` in the second case, leads here.',
             { text: lean`case cons
 α : Type
@@ -682,7 +713,7 @@ ih : slowRev (slowRev rest) = rest
 theorem slowRev_slowRev {α : Type} (xs : List α) : slowRev (slowRev xs) = xs := by
   induction xs with
   | nil => rfl
-  | cons x rest ih => simp [slowRev, slowRev_snoc, ih]`, name: 'Lean example' },
+  | cons x rest ih => simp [slowRev, slowRev_snoc, ih]`, name: 'Lean example', leanBefore: slowRev },
             'Most of the work in a real proof is this: reading a stuck goal, working out the general fact it is asking for, and proving that first.',
           ],
         },
@@ -868,7 +899,7 @@ example (a b c : Nat) : a ≤ max a (max b c) := by
   omega`, name: 'Lean example' },
             'So when `omega` fails, there are two likely causes. Either the claim is false, or it is not linear arithmetic. The message helps you tell which. Here `omega` meets a product of two variables.',
             { code: lean`example (a b : Nat) : (a + b) * (a + b) = a * a + 2 * a * b + b * b := by
-  omega` },
+  omega`, expectError: true },
             { text: lean`omega could not prove the goal:
 a possible counterexample may satisfy the constraints
   f ≥ 0
@@ -907,10 +938,7 @@ where
             { code: lean`example (f : Nat → Nat) (a b : Nat) (h1 : f a = b) (h2 : f b = a) : f (f (f a)) = b := by
   grind`, name: 'Lean example' },
             'It splits on the branches of an `if`. This theorem says that clamping always lands in the range. Give `grind` the definition to unfold.',
-            { code: lean`def clamp (lo hi x : Int) : Int :=
-  if x < lo then lo
-  else if x > hi then hi
-  else x
+            { code: lean`${clamp}
 
 theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ clamp lo hi x ≤ hi := by
   grind [clamp]`, name: 'Lean example' },
@@ -921,10 +949,10 @@ theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ c
   · omega
   · split
     · omega
-    · omega`, name: 'Lean example' },
+    · omega`, name: 'Lean example', leanBefore: clamp },
             'When `grind` fails, it prints a long report. Read the two ends of it. The top lists the facts it was working with, and the bottom shows values it could not rule out.',
             { code: lean`example (n : Nat) (h : n < 5) : n * n < 25 := by
-  grind` },
+  grind`, expectError: true },
             { text: lean`[cutsat] Assignment satisfying linear constraints
     [assign] n := 0
     [assign] 「↑n ^ 2」 := 25` },
@@ -935,20 +963,17 @@ theorem clamp_range (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ c
           title: 'No tactic does induction for you',
           body: [
             'A claim about a recursive function, for every input, needs induction. `grind [total]` fails on `total (xs ++ ys) = total xs + total ys`, and so does every other tactic in this lesson. You decide what to induct on. Automation then handles each case.',
-            { code: lean`theorem total_append (xs ys : List Nat) : total (xs ++ ys) = total xs + total ys := by
-  induction xs with
-  | nil => simp [total]
-  | cons x rest ih => grind [total]`, name: 'Lean example' },
+            { code: totalAppend, name: 'Lean example', leanBefore: total },
             'A theorem, once proved, becomes a tool for automation. Hand it to `grind` or `simp` in brackets.',
             { code: lean`example (xs ys zs : List Nat) : total (xs ++ ys ++ zs) = total zs + total ys + total xs := by
-  grind [total_append]`, name: 'Lean example' },
+  grind [total_append]`, name: 'Lean example', leanBefore: [total, totalAppend].join('\n\n') },
             'The division of labor is the same in larger proofs: you supply the structure, and automation supplies the algebra. Here is the formula for the sum of the first `n` numbers. After unfolding, the second case is an equation with products of variables in it.',
             { code: lean`theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
   induction n with
   | zero => rfl
   | succ k ih =>
     unfold sumTo
-    grind`, name: 'Lean example' },
+    grind`, name: 'Lean example', leanBefore: sumTo },
             { text: lean`case succ
 k : Nat
 ih : 2 * sumTo k = k * (k + 1)
@@ -965,7 +990,7 @@ ih : 2 * sumTo k = k * (k + 1)
             'There are two reasons to keep the longer form. It is faster, because nothing is searched. And it is stable: plain `simp` uses whatever rules the library has today, so a proof can break when you upgrade Lean, while `simp only` names its rules.',
             'One more piece of notation saves typing. `t <;> u` runs `u` on every goal that `t` produces.',
             { code: lean`theorem next_cycle (l : Light) : l.next.next.next = l := by
-  cases l <;> rfl`, name: 'Lean example' },
+  cases l <;> rfl`, name: 'Lean example', leanBefore: light },
           ],
         },
       ],

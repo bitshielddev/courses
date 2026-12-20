@@ -47,7 +47,7 @@
         body: [
           'An `↔` makes two claims, so its proof has two parts. The command that splits it is `constructor`. Put it where the `sorry` was:',
           { code: lean`example (x : ℝ) : 2 * x + 3 = 11 ↔ x = 4 := by
-  constructor`, name: 'Lean example' },
+  constructor`, name: 'Lean example', expectError: true },
           'The proof is not finished, so Lean marks it as an error for now. Press **Check** and find the unsolved goals in **All messages**. Lean lists both tasks left by `constructor`.',
           { text: lean`case mp
 x : ℝ
@@ -65,7 +65,7 @@ x : ℝ
           'Take the first goal. It is an “if … then”, and on paper you prove one of those with the word “suppose”: suppose $2x + 3 = 11$, and work towards $x = 4$. Lean’s word for “suppose” is `intro`. Add it under `constructor`:',
           { code: lean`example (x : ℝ) : 2 * x + 3 = 11 ↔ x = 4 := by
   constructor
-  intro h`, name: 'Lean example' },
+  intro h`, name: 'Lean example', expectError: true },
           { text: lean`case mp
 x : ℝ
 h : 2 * x + 3 = 11
@@ -140,7 +140,7 @@ Please focus on the current goal, for instance using ` + '`·`' + lean` (typed a
     linarith
   · intro h
     rw [h]
-    norm_num`, name: 'Lean example' },
+    norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: linarith failed to find a contradiction
 case mp.h1
 x : ℝ

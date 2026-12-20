@@ -4,6 +4,11 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const cost = lean`def cost (x : ℚ) : ℚ := 2 * x + 3`;
+  const twoRules = lean`def addThenDouble (x : ℚ) : ℚ := 2 * (x + 3)
+
+def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`;
+  const quad = lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`;
 
   // The two tables the lesson draws. The outputs are the values Lean prints in
   // lean/Reading/L07.lean, sections 3 and 5.
@@ -40,9 +45,8 @@
       {
         title: 'A rule you can run',
         body: [
-          'Each workspace starts with its own lab. If you try the examples below, paste the definition before the lines that use it, just above `end Lab07`. Press **Check**, then visit each `#eval` line. Keep a single copy of each definition in the lab.',
           'An expression with a letter in it can be the body of a function, and the letter is its parameter. Lean lets you give the function a name with `def`:',
-          { code: lean`def cost (x : ℚ) : ℚ := 2 * x + 3`, name: 'Lean example' },
+          { code: cost, name: 'Lean example' },
           'Read it from left to right.',
           { table: { head: ['Part', 'What it says'], rows: [
             ['`def`', 'A definition starts here.'],
@@ -52,13 +56,14 @@
             ['`:= 2 * x + 3`', 'How the output is worked out from the input: the expression.'],
           ] } },
           'This course calls `cost` a **rule**: give it a number, and it gives a number back by following the expression. A `def` like this one is what a programmer calls a function. The course takes up that word in lesson 32, when there are things to prove about functions. Until then a `def` is for running, and that is why its numbers are in ℚ. Lesson 6’s rule was to run on ℚ and prove on ℝ.',
-          'To use the rule, write the input after its name, with a space between them:',
-          { code: lean`#eval cost 4`, name: 'Lean example' },
+          'To use the rule, write the input after its name, with a space between them. Press **Check** below. Open **Included code** to see the definition of `cost` that Lean used.',
+          { code: lean`#eval cost 4`, name: 'Lean example', leanBefore: cost },
           { text: lean`11` },
+          { tip: 'To experiment with the rule itself, add `#eval cost 4` on a new line in the definition example above. Change the `3` in the definition to `5` and check again. The other examples still use the original rule.' },
           'Lean substitutes 4 for `x` and works out $2 \\cdot 4 + 3$, as you did by hand. Here are the three values from the last section again, without the expression being typed three times:',
-          { code: lean`#eval [cost 1, cost (5 / 2), cost 10]`, name: 'Lean example' },
+          { code: lean`#eval [cost 1, cost (5 / 2), cost 10]`, name: 'Lean example', leanBefore: cost },
           { text: lean`[5, 8, 23]` },
-          { pitfall: ['An input that is more than a single number needs brackets round it: `cost (5 / 2)`, and `cost (-2)` for a negative number. Without the brackets Lean applies the rule first and does the arithmetic afterwards. This line is `cost 5`, divided by 2:', { code: lean`#eval cost 5 / 2`, name: 'Lean example' }, { text: lean`13 / 2` }, 'The cost of two and a half hours is 8, as the list above shows.'] },
+          { pitfall: ['An input that is more than a single number needs brackets round it: `cost (5 / 2)`, and `cost (-2)` for a negative number. Without the brackets Lean applies the rule first and does the arithmetic afterwards. This line is `cost 5`, divided by 2:', { code: lean`#eval cost 5 / 2`, name: 'Lean example', leanBefore: cost }, { text: lean`13 / 2` }, 'The cost of two and a half hours is 8, as the list above shows.'] },
           { compare: ['With type hints, the same rule in Python is', { code: `from fractions import Fraction
 
 def cost(x: Fraction) -> Fraction:
@@ -71,7 +76,7 @@ print(cost(Fraction(4)))`, lang: 'python' }, 'Lean writes `cost 4` where Python 
         title: 'A table of values',
         body: [
           'One value says little about a rule. Several values side by side show how it behaves. A **table of values** lists some inputs, and for each one the output the rule gives. In this course a table is a list, written out:',
-          { code: lean`#eval [cost 0, cost 1, cost 2, cost 3, cost 4]`, name: 'Lean example' },
+          { code: lean`#eval [cost 0, cost 1, cost 2, cost 3, cost 4]`, name: 'Lean example', leanBefore: cost },
           { text: lean`[3, 5, 7, 9, 11]` },
           'Set out with its inputs, the table of $2x + 3$ looks like this.',
           { table: { head: ['Input', 'Output'], rows: [
@@ -95,17 +100,15 @@ print(cost(Fraction(4)))`, lang: 'python' }, 'Lean writes `cost 4` where Python 
         title: 'Two rules, one table',
         body: [
           'Here are two sets of instructions. The first: add 3 to a number, then double the result. The second: double the number, then add 6. As rules:',
-          { code: lean`def addThenDouble (x : ℚ) : ℚ := 2 * (x + 3)
-
-def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Lean example' },
+          { code: twoRules, name: 'Lean example' },
           'The expressions are different. One has a bracket and the other has none, and they do their adding and their doubling in opposite orders. Now tabulate both.',
-          { code: lean`#eval [addThenDouble 0, addThenDouble 1, addThenDouble 2, addThenDouble 3, addThenDouble 4]`, name: 'Lean example' },
+          { code: lean`#eval [addThenDouble 0, addThenDouble 1, addThenDouble 2, addThenDouble 3, addThenDouble 4]`, name: 'Lean example', leanBefore: twoRules },
           { text: lean`[6, 8, 10, 12, 14]` },
-          { code: lean`#eval [doubleThenAdd 0, doubleThenAdd 1, doubleThenAdd 2, doubleThenAdd 3, doubleThenAdd 4]`, name: 'Lean example' },
+          { code: lean`#eval [doubleThenAdd 0, doubleThenAdd 1, doubleThenAdd 2, doubleThenAdd 3, doubleThenAdd 4]`, name: 'Lean example', leanBefore: twoRules },
           { text: lean`[6, 8, 10, 12, 14]` },
           'The same five outputs. Try three inputs of other kinds: a negative number, a fraction and a large number. Each inner list holds the outputs of the two rules for one input.',
           { code: lean`#eval [[addThenDouble (-5), doubleThenAdd (-5)], [addThenDouble (7 / 2), doubleThenAdd (7 / 2)],
-  [addThenDouble 1000, doubleThenAdd 1000]]`, name: 'Lean example' },
+  [addThenDouble 1000, doubleThenAdd 1000]]`, name: 'Lean example', leanBefore: twoRules },
           { text: lean`[[-4, -4], [13, 13], [2006, 2006]]` },
           'Eight inputs, and the rules agree on all of them. It looks as though they give the same output for **every** input. That would be worth knowing, because then either expression could be written wherever the other appears.',
           'A table cannot tell you that. It has as many rows as somebody computed, and there is no end to the numbers. Agreement on the rows you tried is **evidence** that two rules always agree. It is not a **proof**. And evidence can point the wrong way. Here are $x^2$ and $2x$ at 0, at 2 and at 3. In Lean a power is typed with `^`, so $x^2$, which is $x$ times $x$, is `x^2`.',
@@ -121,9 +124,9 @@ def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Lean example' },
           'One expression comes back all through this course:',
           { math: tex`x^2 - 4x + 3` },
           'An expression like this one, in which the highest power of $x$ is $x^2$, is called a **quadratic**. Here it is as a rule.',
-          { code: lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Lean example' },
+          { code: quad, name: 'Lean example' },
           'Lean keeps the order of operations you know: powers first, then multiplication, then addition and subtraction. So the value at 2 is $2^2 - 4 \\cdot 2 + 3$, which is $4 - 8 + 3 = -1$. Work out the value at 0 and at 1 yourself, and then compare.',
-          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Lean example' },
+          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Lean example', leanBefore: quad },
           { text: lean`[3, 0, -1, 0, 3]` },
           { table: { head: ['Input', 'Output'], rows: [
             ['0', '3'], ['1', '0'], ['2', '−1'], ['3', '0'], ['4', '3'],

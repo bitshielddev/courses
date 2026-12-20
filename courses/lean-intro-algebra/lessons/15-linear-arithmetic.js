@@ -94,7 +94,7 @@ theorem a_quarter (x : ℝ) (h : x / 4 + 1 = 3) : x = 8 := by
   calc x = (2 * x) / 2 := by ring
     _ = 8 / 2 := by linarith
     _ = 4 := by norm_num`, name: 'Lean example' },
-          'In the workspace, use **Check** and **Show goals**, then move to the middle line ending in `linarith`. Its goal is the one step it has to prove.',
+          'On this example, use **Check** and **Show goals**, then move to the middle line ending in `linarith`. Its goal is the one step it has to prove.',
           { text: lean`x : ℝ
 h : 2 * x + 3 = 11
 ⊢ 2 * x / 2 = 8 / 2` },
@@ -113,7 +113,7 @@ h : 2 * x + 3 = 11
         body: [
           'Here is a claim that looks like the ones above: if $x^2 = 4$, then $x = 2$.',
           { code: lean`example (x : ℝ) (h : x ^ 2 = 4) : x = 2 := by
-  linarith`, name: 'Lean example' },
+  linarith`, name: 'Lean example', expectError: true },
           { text: lean`error: linarith failed to find a contradiction
 case h1
 x : ℝ

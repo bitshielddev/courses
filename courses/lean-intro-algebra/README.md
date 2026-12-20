@@ -6,6 +6,8 @@ Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain
 
 Start with [One order, two prices](https://lean-intro-algebra.courses.bitshield.dev/). Four cinema tickets and one booking fee give you two calculations. Which one matches the bill? Every lesson has a reading, five questions with feedback and a **Lean workbook** tab.
 
+In **Learn**, edit any Lean example and press **Check** to test your prediction. Expand **Included code** to see any earlier definitions supplied for that example. Changes to an example last until you reload and leave the workbook untouched.
+
 1. Make a prediction in the lab notebook. The workspace already contains the exercises.
 2. Press **Check** to send the current lab to the course’s Lean checker. Move the cursor between `#eval` lines to compare the answers. **All messages** shows the full report.
 3. From lesson 4, choose **Show goals** after checking a proof. Move the cursor to an indented tactic or proof hole to see the goal at the start of that step. A warning about `sorry` means you still have a hole to fill. Check again after editing.
@@ -67,7 +69,7 @@ The checker requires that header. A module docstring (`/-! … -/`) goes between
 
 ## What Lean checks
 
-`checks.cjs` enforces the five shared rules of `tools/lean/checks.cjs` (the reading files and lab sources build with `lake build --wfail`; `lab/` is exactly what `tools/lean/labs.cjs` produces; each starter reports only its holes; every quoted `code` and `text` block comes from the lesson's sources; the workspace loads the matching starter and solution), checks every published solution with `lake lean` and requires it to report only informational messages, and adds:
+`tools/lean/checks.cjs` builds the sources, verifies the generated labs, checks the starters and solutions, and matches the quoted code and output to each lesson. It checks each [reading example](../../docs/lean-check-api.md#reading-examples) with the context supplied by the page. The course adds five rules.
 
 6. A lab file starts with the header above, imports nothing else, opens `public section` and declares no axiom.
 7. A lab uses only the Lean its lesson or an earlier one introduced. The tables are in `checks.cjs`, in the order of section 4 of the plan.

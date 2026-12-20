@@ -6,6 +6,7 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const gap = lean`def gap (n : ℚ) : ℚ := (n + 1)^2 - (n - 1)^2`;
 
   (window.C_LESSONS ||= []).push({
     id: 'your-identity',
@@ -33,7 +34,7 @@
           'A **conjecture** is a claim that you have evidence for and no proof of yet. It is the step that earlier lessons did for you. Between computing and explaining, somebody has to guess what is true.',
           'So the cycle, with that step shown, is: compute, conjecture, explain, prove. Two points of the order are fixed. The table comes before the conjecture, because the conjecture is read off the table. The conjecture comes before the proof, because Lean checks a statement that you give it and does not invent one. The explanation is freer. You can work out the reason before Lean has seen the claim or after. The lab asks you to write it up last, so that you are explaining a formula you know to be right.',
           'This reading does not do the brief for you. It works a smaller example of the same kind from start to finish, and the lab is where you do the brief. To get the most from it, do not work out $(n + 1)^2 - n^2$ in your head now. Make the table first, in the lab.',
-          { tip: 'Use the workspace for experiments. Put a temporary `#eval` near the rule it tests. Press **Check**, inspect the message for that line and record what changed in the notebook. Remove any failed experiments before your final check.' },
+          { tip: 'Experiment with the worked example below. Add an `#eval` on a new line under the definition, press **Check** and inspect the result. The exercises in **Lean workbook** keep their own draft.' },
         ],
       },
       {
@@ -43,7 +44,7 @@
           { math: tex`(n + 1)^2 - (n - 1)^2` },
           'With 5 for $n$, the two neighbours are 4 and 6, and $36 - 16$ is 20.',
           '**Make the expression a rule.** Lesson 7 showed how: a `def` on ℚ, so that it can be run, and a list of its values.',
-          { code: lean`def gap (n : ℚ) : ℚ := (n + 1)^2 - (n - 1)^2
+          { code: lean`${gap}
 
 #eval [gap 0, gap 1, gap 2, gap 3, gap 4, gap 5]`, name: 'Lean example' },
           { text: lean`[0, 4, 8, 12, 16, 20]` },
@@ -60,7 +61,7 @@
           '**State the conjecture.** The square of the number one unit above $n$, less the square of the number one unit below $n$, appears to be four times $n$. Write that as a formula.',
           { math: tex`(n + 1)^2 - (n - 1)^2 \stackrel{?}{=} 4n` },
           '**Make it predict.** A conjecture read off six rows should say what other rows hold before you compute them. If this one is right, a half gives 2, $-3$ gives $-12$ and 100 gives 400.',
-          { code: lean`#eval [gap (1 / 2), gap (-3), gap 100]`, name: 'Lean example' },
+          { code: lean`#eval [gap (1 / 2), gap (-3), gap 100]`, name: 'Lean example', leanBefore: gap },
           { text: lean`[2, -12, 400]` },
           'All three come out as predicted, and two of them are a fraction and a negative number, which the first table did not try. The evidence is better than it was. It is still evidence.',
           '**Let `plausible` hunt.** State the conjecture over ℚ, and give lesson 11’s search a chance to break it.',
@@ -81,12 +82,12 @@
         body: [
           'In the lab nobody tells you whether your conjecture is right. Lean does, and when it objects, the objection says what to do next. Here is how that goes for a wrong guess about the smaller example.',
           'Suppose you had computed only two rows, `gap 0` and `gap 1`, which are 0 and 4. “Four times $n$” fits them. So does “four times $n$ squared”:',
-          { code: lean`#eval [[gap 0, 4 * 0^2], [gap 1, 4 * 1^2]]`, name: 'Lean example' },
+          { code: lean`#eval [[gap 0, 4 * 0^2], [gap 1, 4 * 1^2]]`, name: 'Lean example', leanBefore: gap },
           { text: lean`[[0, 0], [4, 4]]` },
           'Two rows, and two rules that fit them. This is lab 7’s stretch again, and lesson 11’s warning about tests at 0 and 1. Suppose you guess the second rule.',
           '**`plausible` says that the guess is wrong.**',
           { code: lean`example (n : ℚ) : (n + 1)^2 - (n - 1)^2 = 4 * n^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: 'Lean example' },
+  plausible (config := { randomSeed := some 42 })`, name: 'Lean example', expectError: true },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -95,19 +96,19 @@ issue: 8 = 16 does not hold
 (0 shrinks)
 -------------------` },
           'At $n = 2$ the expression is 8 and the guess says 16. That is the third row of the table, the one you did not compute. Check it yourself:',
-          { code: lean`#eval [gap 2, 4 * 2^2]`, name: 'Lean example' },
+          { code: lean`#eval [gap 2, 4 * 2^2]`, name: 'Lean example', leanBefore: gap },
           { text: lean`[8, 16]` },
           'A counterexample settles the matter. The guess is false, and there is no point in trying to prove it. What the counterexample does not say is what the right formula is.',
           '**`ring` says how the guess is wrong.** Give the same guess to `ring`, over ℝ:',
           { code: lean`example (n : ℝ) : (n + 1)^2 - (n - 1)^2 = 4 * n^2 := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 n : ℝ
 ⊢ n * 4 = n ^ 2 * 4` },
           'This is the message from lessons 9 and 11. `ring` has multiplied out each side where it stands. On the left is what the expression really is, `n * 4`. On the right is the guess, `n ^ 2 * 4`. They differ in the power of $n$: the guess has a square that the expression does not have.',
           'Here is a second wrong guess, to practise the reading. Suppose you took the values 4, 8, 12 to be the rows for 0, 1 and 2, one row out, and guessed $4n + 4$.',
           { code: lean`example (n : ℝ) : (n + 1)^2 - (n - 1)^2 = 4 * n + 4 := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 n : ℝ
 ⊢ n * 4 = 4 + n * 4` },

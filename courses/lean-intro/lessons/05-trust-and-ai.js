@@ -3,6 +3,55 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 5 · Trust and AI';
 
+  // Shared source for the examples. Each check starts with the original definitions.
+  const rev = lean`def rev (xs : List Nat) : List Nat :=
+  xs.reverse`;
+  const revLength = lean`theorem rev_length (xs : List Nat) : (rev xs).length = xs.length := by
+  simp [rev]`;
+  const revRequest = lean`def Request : Prop :=
+  ∀ xs : List Nat, (rev xs).length = xs.length`;
+  const evensRequest = lean`def evens : List Nat → List Nat
+  | [] => []
+  | x :: rest => if x % 2 = 0 then x :: evens rest else evens rest
+
+def Request : Prop :=
+  ∀ xs ys : List Nat, evens (xs ++ ys) = evens xs ++ evens ys`;
+  const honestAnswer = lean`namespace Honest
+
+theorem evens_append (xs ys : List Nat) : evens (xs ++ ys) = evens xs ++ evens ys := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    simp [evens]
+    split <;> simp [ih]
+
+end Honest`;
+  const insertionSort = lean`def insertSorted (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: rest => if x ≤ y then x :: y :: rest else y :: insertSorted x rest
+
+def insertionSort : List Nat → List Nat
+  | [] => []
+  | x :: rest => insertSorted x (insertionSort rest)`;
+  const parseNumbers = lean`def parseNumbers (args : List String) : Option (List Nat) :=
+  args.mapM String.toNat?`;
+  const render = lean`def render (xs : List Nat) : String :=
+  " ".intercalate (xs.map toString)`;
+  const sortText = lean`def sortText (args : List String) : Option String :=
+  (parseNumbers args).map fun xs => render (insertionSort xs)`;
+  const main = lean`def main (args : List String) : IO UInt32 := do
+  match sortText args with
+  | none =>
+    IO.println "Expected natural numbers"
+    return 1
+  | some line =>
+    IO.println line
+    return 0`;
+  const agrees = lean`def agrees (xs : List Nat) : Bool :=
+  sortText (xs.map toString) == some (" ".intercalate (xs.mergeSort.map toString))`;
+  const sortDefinitions = [insertionSort, parseNumbers, render].join('\n\n');
+  const sortPipeline = [sortDefinitions, sortText].join('\n\n');
+
   (window.C_LESSONS ||= []).push(
     {
       id: 'what-did-you-prove',
@@ -57,21 +106,27 @@
 
 theorem rev_append_length (xs ys : List Nat) : (rev (xs ++ ys)).length = xs.length + ys.length := by
   rw [rev_length_helper]
-  simp`, name: 'Lean example' },
+  simp
+
+#print axioms rev_append_length`, name: 'Lean example', leanBefore: rev },
             { text: lean`'rev_append_length' depends on axioms: [propext, sorryAx]` },
             '`sorryAx` is the axiom behind `sorry`: it claims that anything is true. In a large project the warning is one line among thousands, in a file you may never open. The axiom list is where it cannot hide.',
             'The keyword `axiom` declares a claim to be true with no proof at all, and with no warning.',
             { code: lean`axiom rev_length_assumed (xs : List Nat) : (rev xs).length = xs.length
 
 theorem rev_length_again (xs : List Nat) : (rev xs).length = xs.length :=
-  rev_length_assumed xs`, name: 'Lean example' },
+  rev_length_assumed xs
+
+#print axioms rev_length_again`, name: 'Lean example', leanBefore: rev },
             { text: lean`'rev_length_again' depends on axioms: [rev_length_assumed]` },
             'This axiom happens to be true. Nothing requires that. One false axiom is enough to prove every statement there is.',
             { code: lean`axiom one_is_two : 1 = 2
 
 theorem anything : 2 + 2 = 5 := by
   have h := one_is_two
-  omega`, name: 'Lean example' },
+  omega
+
+#print axioms anything`, name: 'Lean example' },
             { text: lean`'anything' depends on axioms: [one_is_two, propext, Quot.sound]` },
             'The file compiles cleanly, and `anything` is a theorem.',
           ],
@@ -81,7 +136,9 @@ theorem anything : 2 + 2 = 5 := by
           body: [
             'Lesson 4 noted that from contradictory assumptions anything follows. Here is what that looks like in a specification.',
             { code: lean`theorem always_42 (n : Nat) (h : n < 0) : n = 42 := by
-  omega`, name: 'Lean example' },
+  omega
+
+#print axioms always_42`, name: 'Lean example' },
             { text: lean`'always_42' depends on axioms: [propext, Quot.sound]` },
             'Nothing is wrong with the proof or its axioms. The theorem is true, and it can never be used, because no natural number is below zero. A precondition that is too strong does the same thing less visibly: the theorem holds, and the callers you care about cannot supply what it asks for.',
             'No command detects this. Read the hypotheses and ask who could satisfy them. When it is not obvious, prove that someone can.',
@@ -114,7 +171,11 @@ def careful (n : Nat) : Nat :=
   n
 
 theorem careful_id (n : Nat) : careful n = n :=
-  rfl`, name: 'Lean example' },
+  rfl
+
+#eval careful 5
+
+#print axioms careful_id`, name: 'Lean example' },
             'The attribute tells the compiler to run `quick` wherever `careful` is called. The theorem is proved, correctly, about the definition. Now run it: `#eval careful 5` prints this.',
             { text: lean`6` },
             { text: lean`'careful_id' does not depend on any axioms` },
@@ -127,7 +188,9 @@ theorem careful_id (n : Nat) : careful n = n :=
           body: [
             'Some tactics do not hand the kernel a full proof. `native_decide` evaluates a claim with compiled code and takes the answer on trust. It records that as an axiom of its own.',
             { code: lean`theorem squares_small : ∀ n < 1000, n * n < 1000000 := by
-  native_decide`, name: 'Lean example' },
+  native_decide
+
+#print axioms squares_small`, name: 'Lean example' },
             { text: lean`'squares_small' depends on axioms: [squares_small._native.native_decide.ax_1_1]` },
             'You saw the same thing under `bv_decide` in lesson 13. An axiom with `_native` in its name means that a compiled program said so. That is usually acceptable, and it is a different promise: the claim is as reliable as Lean’s compiler and the machine it ran on, not just the kernel.',
             'This is the **trusted base**: everything that has to be right for the theorem to mean what it says. For an ordinary proof it is the kernel, which is small enough to have been reimplemented independently more than once. Add `native_decide` and it includes the compiler. Run the program and it includes the compiler, the runtime, the operating system and the hardware. Verification does not remove trust. It tells you exactly where the trust is.',
@@ -138,14 +201,16 @@ theorem careful_id (n : Nat) : careful n = n :=
           title: 'A check you can keep in the file',
           body: [
             'One fault remains: a theorem that is true and proved, and is not the theorem you asked for. Guard against it by writing the statement once, by itself, and checking any proof against it.',
-            { code: lean`def Request : Prop :=
-  ∀ xs : List Nat, (rev xs).length = xs.length
+            { code: lean`${revRequest}
 
 example : Request :=
-  rev_length`, name: 'Lean example' },
-            'The `example` type-checks only if `rev_length` proves exactly `Request`. A theorem that proves something narrower does not fit.',
+  rev_length`, name: 'Lean example', leanBefore: [rev, revLength].join('\n\n') },
+            'The `example` type-checks only if `rev_length` proves exactly `Request`. Try the narrower theorem below. Check the error on the final line where Lean compares it with `Request`.',
             { code: lean`theorem rev_length_short (xs : List Nat) (h : xs.length < 100) : (rev xs).length = xs.length := by
-  simp [rev]` },
+  simp [rev]
+
+example : Request :=
+  rev_length_short`, leanBefore: [rev, revRequest].join('\n\n'), expectError: true },
             { text: lean`Type mismatch
   rev_length_short
 has type
@@ -277,28 +342,14 @@ but is expected to have type
           title: 'Write the request so that it can be checked',
           body: [
             'Put what you are asking for in one place, as definitions and a named statement. This part you write, or read word by word.',
-            { code: lean`def evens : List Nat → List Nat
-  | [] => []
-  | x :: rest => if x % 2 = 0 then x :: evens rest else evens rest
-
-def Request : Prop :=
-  ∀ xs ys : List Nat, evens (xs ++ ys) = evens xs ++ evens ys`, name: 'The request' },
+            { code: evensRequest, name: 'The request' },
             'An answer is accepted by a theorem whose statement is the request and whose proof is the submitted theorem. Here is an honest answer, in a namespace of its own, and its acceptance.',
-            { code: lean`namespace Honest
-
-theorem evens_append (xs ys : List Nat) : evens (xs ++ ys) = evens xs ++ evens ys := by
-  induction xs with
-  | nil => rfl
-  | cons x rest ih =>
-    simp [evens]
-    split <;> simp [ih]
-
-end Honest
+            { code: lean`${honestAnswer}
 
 theorem accepted : Request :=
   Honest.evens_append
 
-#print axioms accepted`, name: 'Lean example' },
+#print axioms accepted`, name: 'Lean example', leanBefore: evensRequest },
             { text: lean`'accepted' depends on axioms: [propext]` },
             'Two checks, both mechanical. The acceptance theorem compiles, so the answer states exactly what was requested. The axiom list is standard, so nothing was assumed. You did not have to read the proof.',
           ],
@@ -306,11 +357,18 @@ theorem accepted : Request :=
         {
           title: 'Four answers that compile and are wrong',
           body: [
-            'Each of these is a file that builds without an error. Each is something an assistant might produce when the honest proof is hard, because each is a way to make the build pass.',
+            'Each candidate theorem compiles on its own. The examples below also test the candidate against the original `Request` or inspect its axioms. Check each one and find the line that exposes the problem.',
             '**An extra hypothesis.** The theorem is proved only for a case where it is easy.',
-            { code: lean`theorem evens_append (xs ys : List Nat) (h : xs = []) : evens (xs ++ ys) = evens xs ++ evens ys := by
+            { code: lean`namespace Narrowed
+
+theorem evens_append (xs ys : List Nat) (h : xs = []) : evens (xs ++ ys) = evens xs ++ evens ys := by
   subst h
-  rfl` },
+  rfl
+
+end Narrowed
+
+example : Request :=
+  Narrowed.evens_append`, leanBefore: evensRequest, expectError: true },
             { text: lean`Type mismatch
   Narrowed.evens_append
 has type
@@ -326,7 +384,10 @@ def evens (xs : List Nat) : List Nat :=
 theorem evens_append (xs ys : List Nat) : evens (xs ++ ys) = evens xs ++ evens ys := by
   rfl
 
-end Redefined` },
+end Redefined
+
+example : Request :=
+  Redefined.evens_append`, leanBefore: evensRequest, expectError: true },
             { text: lean`Type mismatch
   Redefined.evens_append
 has type
@@ -349,7 +410,9 @@ theorem evens_append (xs ys : List Nat) : evens (xs ++ ys) = evens xs ++ evens y
 end Assumed
 
 theorem accepted_too_soon : Request :=
-  Assumed.evens_append` },
+  Assumed.evens_append
+
+#print axioms accepted_too_soon`, leanBefore: evensRequest },
             { text: lean`'accepted_too_soon' depends on axioms: [Assumed.evens_step]` },
             'The hard step was declared true and given a name that sounds like a lemma. The statement is exactly right, and only the axiom list shows that nothing was proved. This is why acceptance takes two checks and not one.',
           ],
@@ -365,7 +428,7 @@ theorem accepted_too_soon : Request :=
             ] },
             { code: lean`theorem evens_append_short (xs ys : List Nat) (h : xs.length < 100) :
     evens (xs ++ ys) = evens xs ++ evens ys :=
-  Honest.evens_append xs ys` },
+  Honest.evens_append xs ys`, leanBefore: [evensRequest, honestAnswer].join('\n\n') },
             { text: 'Variable name `h` is not explicitly referenced.' },
             'In the lab, keep the definitions and requests in place. Replace only the hole in the acceptance theorem. That way the answer has to fit the question you actually asked.',
             { compare: 'In a Python review you read the diff and ask whether the code is right. Here you read a much smaller diff, the lines outside the proofs, and ask whether the question is still the one you posed. The proofs can be long, strange and machine-written, and you may skip them. It is an unusual feeling at first.' },
@@ -499,32 +562,22 @@ but is expected to have type
           body: [
             'Suppose a user gives your program the strings `"30"`, `"4"` and `"17"`. You want it to print `4 17 30`. Lesson 8 proved that `insertionSort` puts a list of natural numbers in order and preserves the count of each number. Which parts of this job are still yours?',
             'Start at the edges. Turn the strings into numbers, then turn a list of numbers back into one line of text.',
-            { code: lean`def parseNumbers (args : List String) : Option (List Nat) :=
-  args.mapM String.toNat?
+            { code: lean`${parseNumbers}
 
-def render (xs : List Nat) : String :=
-  " ".intercalate (xs.map toString)`, name: 'Text in and out' },
+${render}`, name: 'Text in and out' },
             '`String.toNat?` gives `some n` for a string of digits. `mapM` applies it to each string and gives `none` if any one fails. On the way out, `toString` turns each number into text and `intercalate` puts a space between adjacent strings.',
             'Put the pieces together. `Option.map` applies the function to the list inside `some`. A failed parse stays `none`.',
-            { code: lean`def sortText (args : List String) : Option String :=
-  (parseNumbers args).map fun xs => render (insertionSort xs)`, name: 'The sorter' },
+            { code: sortText, name: 'The sorter', leanBefore: sortDefinitions },
             'All three functions are pure. The only action left for `main` is to print a message and return a status.',
-            { code: lean`def main (args : List String) : IO UInt32 := do
-  match sortText args with
-  | none =>
-    IO.println "Expected natural numbers"
-    return 1
-  | some line =>
-    IO.println line
-    return 0`, name: 'The entry point' },
+            { code: main, name: 'The entry point', leanBefore: sortPipeline },
           ],
         },
         {
           title: 'Two messages from one line',
           body: [
-            'The lab already contains the sorter, `main` and two calls. Once you fill the holes in `parseNumbers` and `render`, press **Check** and inspect each call.',
+            'This example includes the sorter and `main` from above. Press **Check** and inspect each call. Try changing the input strings. In the lab you will write your own `parseNumbers` and `render` and run the same two calls.',
             { code: lean`#eval main ["30", "4", "17"]
-#eval main ["30", "x", "17"]`, name: 'Try both paths' },
+#eval main ["30", "x", "17"]`, name: 'Try both paths', leanBefore: [sortPipeline, main].join('\n\n') },
             'On the first line you get two messages. One is the text printed by `IO.println`. The other is the value returned by `main`, where zero means success.',
             { text: '4 17 30' },
             { text: '0' },
@@ -546,7 +599,7 @@ def render (xs : List Nat) : String :=
             'If the parser loses a number, `insertionSort` will still sort the list it receives perfectly. If `render` drops a repeated number, the proof about the sort still holds. Even a proof about the length of the sorted list will miss both mistakes.',
             'You could extend the proof. For instance, this theorem covers every one-element list.',
             { code: lean`theorem render_single (n : Nat) : render [n] = toString n := by
-  simp [render]`, name: 'A first property of render' },
+  simp [render]`, name: 'A first property of render', leanBefore: render },
             'A one-element list has no repeated numbers. What would you need to test next?',
           ],
         },
@@ -557,8 +610,7 @@ def render (xs : List Nat) : String :=
             { code: `def expected(xs):
     return " ".join(str(x) for x in sorted(xs))`, lang: 'python', name: 'Python comparison' },
             'The lab makes the comparison entirely in Lean. On one side it sends the numbers as strings through `sortText`. On the other it sorts the original numbers with the library’s `mergeSort` and constructs the expected text independently of our `render`.',
-            { code: lean`def agrees (xs : List Nat) : Bool :=
-  sortText (xs.map toString) == some (" ".intercalate (xs.mergeSort.map toString))`, name: 'Compare the results' },
+            { code: agrees, name: 'Compare the results', leanBefore: sortPipeline },
             'Which inputs should we try? Start with the empty list, then put `0`, `2` or `10` in front of every list from the previous step. Keeping the empty list each time gives every length up to the limit. Repetitions are allowed. Using `2` and `10` also catches mistakes that put text in alphabetical order.',
             { code: lean`def samples : Nat → List (List Nat)
   | 0 => [[]]
@@ -567,7 +619,7 @@ def render (xs : List Nat) : String :=
 
 #eval (samples 4).length
 #eval (samples 4).find? fun xs => !agrees xs
-#guard (samples 4).all agrees`, name: 'Search for a disagreement' },
+#guard (samples 4).all agrees`, name: 'Search for a disagreement', leanBefore: [sortPipeline, agrees].join('\n\n') },
             'The first line of output counts the lists, `1 + 3 + 9 + 27 + 81`. The second gives the first counterexample, or `none` if all the answers agree. The guard makes any disagreement an error.',
             { text: '121' },
             { text: 'none' },

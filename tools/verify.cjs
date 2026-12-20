@@ -534,7 +534,7 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
 
 // Lab courses: walk every lesson on a narrow screen, answer the questions, fill in the
 // notebook and tick every check, and confirm that the notebook survives a reload.
-async function checkLabCourse({ browser, cdp, screenshot, course }) {
+async function checkLabCourse({ browser, cdp, screenshot, course, all }) {
   const before = problems.length;
   const expect = (condition, message) => { if (!condition) fail('lab', message); };
   const click = selector => browser(selector => document.querySelector(selector).click(), selector);
@@ -569,6 +569,23 @@ async function checkLabCourse({ browser, cdp, screenshot, course }) {
   let previousNote;
   for (const [index, lesson] of lessons.entries()) {
     await inspectView(lesson, 'learn');
+    if (course.engine.includes('lean')) {
+      const examples = [];
+      for (const section of all[index].sections) require('./lean/checks.cjs').walk(section.body, item => {
+        if (item.code !== undefined && (item.lang ?? 'lean') === 'lean') examples.push(item.code);
+      });
+      const ready = await browser(expected => {
+        const cards = [...document.querySelectorAll('.reading .lean-example')];
+        return cards.length === expected.length && cards.every((card, i) =>
+          card.querySelector('textarea')?.value === expected[i] && card.querySelector('.button-primary')
+          && card.querySelector('.lean-panel').hidden);
+      }, examples);
+      expect(ready, lesson.title + ' should have one compact editor per Lean reading example');
+      if (!index) {
+        expect(await browser(() => !performance.getEntriesByType('resource').some(r =>
+          r.name.startsWith(window.C_LEAN_SERVICE_URL + '/v1/'))), 'reading alone started the Lean service');
+      }
+    }
     await click('#lesson-footer .button-primary');
     await inspectView(lesson, 'quiz');
     if (!index) {

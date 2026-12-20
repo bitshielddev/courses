@@ -194,3 +194,36 @@ body:has(.lean-expanded[open]) { overflow: hidden; }
   .lean-panel-body { flex: auto; max-height: 35vh; }
   .lean-goals { padding: 8px 10px; }
 }
+
+/* Reading examples use the space of a code listing until the learner checks one. */
+.lean-example { min-width: 0; }
+.lean-example .lean-split:not(.has-results) { grid-template-columns: minmax(0, 1fr); }
+.lean-example .lean-current { display: none; }
+.lean-example .editor-wrap:focus-within .lean-current,
+.lean-example .has-results .lean-current { display: block; }
+.lean-example .editor-input { cursor: text; }
+.lean-example .code-filename { flex-wrap: wrap; }
+.lean-expected {
+  padding: 2px 7px;
+  border: 1px solid #826849;
+  border-radius: 4px;
+  color: #efd097;
+  font: 550 .7rem/1.4 var(--sans);
+}
+.lean-example .lean-modes { gap: 2px; padding-inline: 6px; }
+.lean-example .lean-modes .button { padding-inline: 6px; }
+.lean-example .lean-dismiss { margin-left: auto; }
+.lean-dismiss .button-label { display: none; }
+.lean-context {
+  border-top: 1px solid var(--terminal-border);
+  color: #c7d8cb;
+  font-size: .76rem;
+}
+.lean-context summary { padding: 8px 14px; font-weight: 600; }
+.lean-context summary:focus-visible { outline-color: var(--mint); outline-offset: -2px; }
+.lean-context p { margin: 0 14px; }
+.lean-context .code-view { max-height: 32vh; }
+@container (width > 43rem) {
+  .lean-example .has-results .editor-wrap { min-height: 10rem; }
+  .lean-example .has-results:has(.lean-goals:not([hidden])) .editor-wrap { min-height: 17rem; }
+}

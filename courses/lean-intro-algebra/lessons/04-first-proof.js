@@ -23,7 +23,7 @@
           'A **claim** is a different thing. It is a sentence that is either true or false: “one third plus one sixth equals one half”. A claim does not ask for a value. It says how things are, and it can be checked. Here is that claim in Lean, with its proof:',
           { code: lean`example : (1 / 3 + 1 / 6 : ℚ) = 1 / 2 := by
   norm_num`, name: 'Lean example' },
-          'Try both snippets together in the workspace before `end Lab04`. The `#eval` line and the proof use the same numbers, but ask Lean to do different jobs.',
+          'Press **Check** on each example. The `#eval` line and the proof use the same numbers, but ask Lean to do different jobs.',
           { table: { head: ['', 'The `#eval` line', 'The `example`'], rows: [
             ['You write', 'An expression: $\\tfrac{1}{3} + \\tfrac{1}{6}$', 'An equation: two expressions with `=` between them'],
             ['Lean', 'Computes the value', 'Checks a proof that the two sides are equal'],
@@ -64,11 +64,11 @@ assert Fraction(1, 3) + Fraction(1, 6) == Fraction(1, 2)  # a claim`, lang: 'pyt
         ],
       },
       {
-        title: 'Read a goal in the workspace',
+        title: 'Read a proof goal',
         body: [
-          'Press **Check**. The `#eval` you added gives a result of `1 / 2`. A correct proof usually produces no message of its own. Look at the result for the whole file and use **All messages** to find errors and unfinished proofs elsewhere.',
+          'Return to the first proof in this lesson, the one with `(1 / 3 + 1 / 6 : ℚ)`. Press **Check** if you have yet to try it. Lean accepts the proof, but the proof itself prints no value. How can you see what `norm_num` had to prove?',
           'After the check, choose **Show goals**. Lean will work out what needs proving at the start of each tactic line. Once the goals arrive, you can move between tactics without running another check.',
-          'Put the cursor on `norm_num` in the example you added to your workspace. The panel shows the goal **before** that command runs.',
+          'Put the cursor on `norm_num` in that proof. The panel shows the goal **before** that command runs.',
           { text: lean`⊢ 1 / 3 + 1 / 6 = 1 / 2` },
           'The symbol `⊢` marks the **goal**: what is still to be proved. Before `norm_num` has run, that is the whole claim. The panel leaves the annotation out, and the numbers are still rationals.',
           'The command `norm_num` settles the arithmetic. You can still see the goal it started with after Lean accepts the proof. A goal shown on a tactic line is the task for that step. An **unsolved goals** error means a task was actually left unfinished.',

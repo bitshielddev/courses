@@ -179,7 +179,7 @@
           '`ring` multiplied out both sides completely, collected like terms, and compared what was left. On paper you can see where the $5x$ came from. That working lets you find the expansion yourself and explain it to someone else. Supply both sides of the equation and Lean checks your result.',
           'So the work in this lesson’s lab is yours: expand on paper, type the result as a claim, and let Lean check it. When your expansion is wrong, Lean says so. Suppose you add the 2 and the 3 and then, by mistake, multiply them for the middle term as well:',
           { code: lean`example (x : ℝ) : (x + 2) * (x + 3) = x^2 + 6 * x + 6 := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 ⊢ 6 + x * 5 + x ^ 2 = 6 + x * 6 + x ^ 2` },
