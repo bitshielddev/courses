@@ -44,6 +44,7 @@ tools/
   new-course.mjs       creates a course folder with a sample lesson that passes the checks
   verify.cjs           checks courses in headless Chrome
   rust-local.cjs       stands in for the Rust Playground during checks, using the local rustc
+  lean-local.cjs       stands in for the Lean checking service during checks, using the local Lean
   python-bundle.mjs    packs Pyodide and pinned wheels into engine/python/pyodide/, and fm.py into fm.js
   python-projects.mjs  packs a Python course's projects/ into its lessons/00-projects.js
   build.mjs            publishes lesson pages and assets into dist/<id>/
