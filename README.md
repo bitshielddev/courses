@@ -37,6 +37,7 @@ engine/                the shared lesson engine; each course publishes the modul
   rust/                Rust Playground client and challenge test driver (Rust compiler courses)
   python/              Pyodide in a worker, behave, and the challenge test driver (Python compiler courses)
   lab/                 Linux lab notebook (lab courses)
+  lean/                client and editor for the Lean checking service (Lean lab courses)
   math/                typeset formulas with KaTeX, for pages that load it (lean-intro-algebra)
 public/                404 page, headers, health check and robots.txt, copied into every course
 tools/

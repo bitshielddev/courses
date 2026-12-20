@@ -1,6 +1,7 @@
 // The lab notebook, used by courses whose <body> has data-mode="lab".
 // The learner does the practical work on their own machine (Linux, unless the page's
-// data-lab-title says otherwise). Only the notebook lives in this page.
+// data-lab-title says otherwise), and only the notebook lives in this page. A Lean course that
+// names a checking service (engine/lean/) also lets them edit and check the lab file here.
 window.CLocalLab = (() => {
   'use strict';
 
@@ -84,7 +85,10 @@ window.CLocalLab = (() => {
     });
     updateStatus();
     notebook.append(checks, status);
-    stage.append(instructions, notebook);
+    // Courses with a checking service get an editor for the lab file between the two.
+    const workspace = window.CLeanWorkspace?.create({ lesson, lab, state, persist });
+    if (workspace) stage.classList.add('has-lean-workspace');
+    stage.append(instructions, ...(workspace ? [workspace] : []), notebook);
   }
 
   return { render };
