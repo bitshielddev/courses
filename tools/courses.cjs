@@ -72,6 +72,8 @@ function load(id) {
   course.language = body['data-language'] || 'c';
   course.storageKey = body['data-storage-key'];
   course.legacyStorageKey = body['data-legacy-storage-key'];
+  course.leanProfile = body['data-lean-profile'];
+  course.leanService = body['data-lean-service'];
   if (!modes.includes(course.mode)) problem(`<body data-mode> must be one of ${modes.join(', ')}, not ${JSON.stringify(course.mode)}`);
   if (!course.storageKey) problem('<body> needs a data-storage-key for saved progress');
   course.canonical = attributes(course.html.match(/<link\b[^>]*rel="canonical"[^>]*>/)?.[0] ?? '').href;
@@ -122,6 +124,10 @@ function load(id) {
   if (course.mode === 'lab' && course.engine.includes('python')) problem('a lab course should not load the Python runtime');
   if (course.mode === 'lab' && !course.engine.includes('lab')) problem('a lab course must load ../../engine/lab/notebook.js');
   if (course.mode === 'lab' && course.engine.includes('compiler')) problem('a lab course should not load the 23 MB browser compiler');
+  // engine/lean/ checks a lab file through a checking service (docs/lean-check-api.md).
+  if (course.engine.includes('lean') && (course.mode !== 'lab' || course.language !== 'lean')) problem('engine/lean/ is for lab courses with data-language="lean"');
+  if (course.engine.includes('lean') && !course.leanProfile) problem('a course that loads engine/lean/ needs data-lean-profile on <body>');
+  if (course.leanService && !/^https:\/\/[^/]+$/.test(course.leanService)) problem('data-lean-service must be an https address with no path, such as https://lean-check.bitshield.dev');
 
   try {
     const wrangler = readJsonc(path.join(dir, 'wrangler.jsonc'));

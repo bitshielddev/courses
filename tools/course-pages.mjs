@@ -47,6 +47,7 @@ export function publishPages(course, dist) {
   const template = course.html
     .replaceAll('"../../engine/', '"/engine/')
     .replaceAll('src="lessons/', 'src="/lessons/')
+    .replaceAll('src="lab/', 'src="/lab/')
     .replace(/href="[^"]*" data-published-href="([^"]+)"/g, 'href="$1"')
     .replace('class="brand" href="#"', 'class="brand" href="/"')
     .replace('<script defer src="/engine/core/app.js">', '<script defer src="/engine/core/pages.js"></script>\n    $&')
