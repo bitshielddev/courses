@@ -19,9 +19,9 @@
 //      comments and spacing ignored, so a block may join definitions that the source separates.
 //      A `text` block (a message or a goal) must appear whole. A block that is not Lean
 //      (`lang: 'python'`) or is marked `unchecked: true` is exempt; Python blocks must parse.
-//   5. Each lesson links to its own starter and solution, and a served copy has the same text.
+//   5. The workspace loads the checked starter and reference solution for every lesson.
 //
-// Published files are elaborated with `lake lean`, as in the learner's editor (see run.cjs).
+// Check published files with the project options used by the workspace's service (see run.cjs).
 //
 // Settings:
 //   courseDir        the course folder (its lean/ holds the Lake project)
@@ -91,7 +91,8 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
     return run(leanDir, command, args);
   };
 
-  return async function checkLean({ all, links, readLink, fail }) {
+  return async function checkLean(context) {
+    const { all, browser, fail } = context;
     if (spawnSync('lake', ['--version'], { cwd: leanDir, env }).status !== 0) {
       fail('lean', 'Lean is not installed, so the Lean in this course cannot be checked. See https://lean-lang.org/install/');
       return undefined;
@@ -117,7 +118,7 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
 
     // 2. The published lab files are current, and the build publishes them.
     const course = JSON.parse(fs.readFileSync(path.join(courseDir, 'course.json'), 'utf8'));
-    if (!course.publish?.includes('lab')) fail('lab', 'course.json does not publish lab, so the lessons\' links to the lab files would not resolve once deployed');
+    if (!course.publish?.includes('lab')) fail('lab', 'course.json must publish the lab workspace files');
     const generated = labs.generate(courseDir);
     const published = filesUnder(labDir);
     const regenerate = `run node tools/lean/labs.cjs ${id}`;
@@ -168,7 +169,8 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
     }
     await pool(tasks);
 
-    // 4 and 5. Each lesson quotes only what its sources contain, and links to its own files.
+    // 4 and 5. Check the actual bundle loaded from disk or the served site against both sources.
+    const bundle = await browser(() => ({ starters: window.C_LAB_FILES, solutions: window.C_LAB_SOLUTIONS }));
     const python = spawnSync('python3', ['--version']).status === 0;
     let quoted = 0;
     for (const [index, lesson] of all.entries()) {
@@ -186,6 +188,9 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
       const code = squash(bare(sources));
       const quotes = [];
       const collect = where => block => {
+        if (block.shell !== undefined || block.native !== undefined || block.download !== undefined) {
+          fail(lesson.id, `${where}: Lean exercises belong in the workspace, without shell, local setup or download blocks`);
+        }
         if (block.unchecked) return;
         if (block.code !== undefined) quotes.push({ where, text: block.code, lang: block.lang ?? 'lean' });
         if (block.text !== undefined) quotes.push({ where, text: block.text, lang: 'message' });
@@ -209,17 +214,11 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
           if (parsed.code !== 0) fail(lesson.id, `${quote.where}: this Python does not parse: ${shown}`);
         }
       }
-      for (const name of [lab, `solutions/${lab}`]) {
-        const link = links.find(item => new URL(item.url).pathname.endsWith(`/lab/${name}`) && item.where.startsWith(`${lesson.id} `));
-        if (!link) {
-          fail(lesson.id, `the lab does not link to lab/${name}`);
-          continue;
-        }
-        const text = await readLink(link.url).catch(error => fail(lesson.id, error.message));
-        if (typeof text === 'string' && text !== generated[name]) fail(lesson.id, `the copy of lab/${name} being served differs from the source`);
-      }
+      if (bundle.starters?.[lab] !== generated[lab]) fail(lesson.id, `the workspace starter differs from lab/${lab}`);
+      if (bundle.solutions?.[lab] !== generated[`solutions/${lab}`]) fail(lesson.id, `the workspace solution differs from lab/solutions/${lab}`);
       if (lessonCheck) await lessonCheck({ lesson, number, reading, starter: generated[lab], solution: generated[`solutions/${lab}`], fail });
     }
+    await require('./workspace.cjs')(context);
     const scope = only ? ` (only lesson ${only.join(', ')})` : '';
     return `${all.length} lessons, ${quoted} quoted blocks and ${mine.length} labs checked by Lean${scope}`;
   };

@@ -2,7 +2,7 @@
 (() => {
   const lean = String.raw;
   const tex = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "exponent-laws",
@@ -16,10 +16,10 @@
         title: "Read a power as an instruction",
         body: [
           "Lesson 27 cleared denominators by keeping track of the factors you could cancel. This time, imagine writing out every factor before you do any arithmetic. A power is a compact way to keep count. In $3^2$ the base is 3 and the exponent is 2. You multiply two copies of 3 together.",
-          { code: lean`#eval [(3 : ℚ)^2, 3^3, 3^2 * 3^3, 3^5]`, name: "Scratch.lean" },
+          { code: lean`#eval [(3 : ℚ)^2, 3^3, 3^2 * 3^3, 3^5]`, name: "Lean example" },
           { text: lean`[9, 27, 243, 243]` },
           "Cover the last two entries. What product gave the third one? Two threes followed by three more threes make five threes. The common answer 243 tells you the arithmetic worked this time. Counting the copies tells you what will happen if you replace 3 with a fraction or a negative number.",
-          { code: lean`#eval [(-2 : ℚ)^4, -(2^4), (-2)^3]`, name: "Scratch.lean" },
+          { code: lean`#eval [(-2 : ℚ)^4, -(2^4), (-2)^3]`, name: "Lean example" },
           { text: lean`[16, -16, -8]` },
           "Read the base before you count. In the first entry both minus signs in each pair of factors cancel. In the second the fourth power is taken before its sign is changed. On paper the distinction is $(-2)^4$ versus $-2^4$.",
         ],
@@ -29,11 +29,11 @@
         body: [
           "Take $x^2x^3$. Write $x\\cdot x$ on one line, then $x\\cdot x\\cdot x$ on the next. Multiplication joins the strings end to end. Nobody multiplied their lengths. Their lengths add up to five.",
           { code: lean`example (x : ℝ) : x^2 * x^3 = x^5 := by
-  ring`, name: "Scratch.lean" },
+  ring`, name: "Lean example" },
           "Now allow the two lengths to vary. An algebraic identity about exponents should work when one string has seventeen factors and when it has none. The letters $m$ and $n$ represent counts. In the theorem they therefore have type ℕ.",
           { math: tex`x^m x^n = x^{m+n}`, theorem: "join_powers" },
           { code: lean`theorem join_powers (x : ℝ) (m n : ℕ) : x^m * x^n = x^(m + n) := by
-  rw [pow_add]`, name: "Scratch.lean" },
+  rw [pow_add]`, name: "Lean example" },
           "The name `pow_add` is the direction you find it in the library: a power with an exponent that is a sum expands to a product of powers. The rewrite finds that sum on the right of our goal. The goal then has the very same product on each side.",
         ],
       },
@@ -43,11 +43,11 @@
           "In $(x^2)^3$, each of three groups contains two copies of $x$. The string has six factors. If each group has $m$ factors and there are $n$ groups, it has $mn$ factors. This counts a different arrangement from two strings placed end to end.",
           { math: tex`(x^m)^n=x^{mn}`, theorem: "power_of_power" },
           { code: lean`theorem power_of_power (x : ℝ) (m n : ℕ) : (x^m)^n = x^(m * n) := by
-  rw [pow_mul]`, name: "Scratch.lean" },
+  rw [pow_mul]`, name: "Lean example" },
           "Look at $(ab)^3$ next. The three groups are $(ab)(ab)(ab)$. Real multiplication allows you to reorder factors. Move the three copies of $a$ together and the three copies of $b$ together. This time both letters inherit the same exponent.",
           { math: tex`(ab)^n=a^n b^n`, theorem: "power_of_product" },
           { code: lean`theorem power_of_product (a b : ℝ) (n : ℕ) : (a * b)^n = a^n * b^n := by
-  exact mul_pow a b n`, name: "Scratch.lean" },
+  exact mul_pow a b n`, name: "Lean example" },
           "Try $a=2$, $b=-3$ and $n=2$ on paper. The square makes a negative product positive. Both individual squares are positive as well. The sign check is a useful way to catch a miscopied exponent.",
         ],
       },
@@ -56,7 +56,7 @@
         body: [
           "Read the operation where the two pieces meet. The product rule above groups factors. It gives no reason to split $(a+b)^2$ into two squares. Lesson 9 already drew the two rectangles that would disappear if you did. Here is lesson 11’s search for a failing input, run over the rationals.",
           { code: lean`example (a b : ℚ) : (a + b)^2 = a^2 + b^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: "Scratch.lean" },
+  plausible (config := { randomSeed := some 42 })`, name: "Lean example" },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -67,7 +67,7 @@ issue: 0 = 2 does not hold
 -------------------` },
           "A different false move replaces $x^2+x^3$ by $x^5$. The exponents sit on powers with the same base, but the powers are being added. At $x=2$ the sum is 4 plus 8. Five factors of 2 give 32.",
           { code: lean`example (x : ℚ) : x^2 + x^3 = x^5 := by
-  plausible (config := { randomSeed := some 42 })`, name: "Scratch.lean" },
+  plausible (config := { randomSeed := some 42 })`, name: "Lean example" },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -75,15 +75,15 @@ x := 2
 issue: 12 = 32 does not hold
 (0 shrinks)
 -------------------` },
-          { code: lean`#eval [[(2 + 3 : ℚ)^2, 2^2 + 3^2], [(2 : ℚ)^2 + 2^3, 2^5]]`, name: "Scratch.lean" },
+          { code: lean`#eval [[(2 + 3 : ℚ)^2, 2^2 + 3^2], [(2 : ℚ)^2 + 2^3, 2^5]]`, name: "Lean example" },
           { text: lean`[[25, 13], [12, 32]]` },
-          "For either claim, one unequal pair settles the question. You can remove either failing example after inspecting its message in Scratch.lean.",
+          "For either claim, one unequal pair settles the question. If you try the examples in the workspace, move between the two messages after **Check**, then remove both failing examples.",
         ],
       },
       {
         title: "What the exponent counts",
         body: [
-          { code: lean`#eval [(7 : ℚ)^0, 7^1, 7^2]`, name: "Scratch.lean" },
+          { code: lean`#eval [(7 : ℚ)^0, 7^1, 7^2]`, name: "Lean example" },
           { text: lean`[1, 7, 49]` },
           "A string of zero factors has product 1. That convention lets a string of length zero join any other string without changing its product. A length of one contributes the base itself. Both cases fit the counts in the three laws.",
           "A natural exponent tells you how many factors to write. You cannot write a negative number of factors. Lesson 29 starts on this last table and asks what continuing the pattern backwards would demand.",
@@ -145,13 +145,9 @@ issue: 12 = 32 does not hold
     challenges: [{
       id: "lab-28-exponent-laws", kind: "lab", level: "core", title: "Count, apply, and try to break the law",
       prompt: [
-        "Download the lab and open it in your maths_workbook project.",
-        ...fetchLab("28"),
         "Begin with the fraction equation from lesson 27. Predict the table of powers before you extend it. In exercises 3 to 6 write down which arrangement of factors the statement represents before picking a proof.",
         "In the last two exercises replace each false general statement by a true statement about a particular counterexample. A claim about all inputs falls as soon as one pair of outputs differs.",
         { details: "Compare your explanation", body: ["An exponent sum counts two strings joined end to end. A product of exponents counts equal-sized groups. A power splits across a product because its factors can be regrouped."] },
-        checkLab("28"),
-        solution("28"),
       ],
       hints: [
         "For exercise 1, clear the denominator in the hypothesis before using linear arithmetic.",

@@ -1,7 +1,7 @@
 // Lesson 24 · The zero that hides
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'dividing', category: parts[5],
@@ -13,11 +13,11 @@
         title: "Three quotients to predict",
         body: [
           "Lesson 23 used a square to find a lower bound. Another familiar move with a hidden condition is cancelling a factor. Start with the rule “a number divided by itself gives one”. Pick three inputs for it: 5, −3 and 0. Write your predictions before trying the line.",
-          { code: lean`#eval [(5 / 5 : ℚ), (-3) / (-3), 0 / 0]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(5 / 5 : ℚ), (-3) / (-3), 0 / 0]`, name: 'Lean example' },
           { text: "[1, 1, 0]" },
           "For the first quotient, ask what number you multiply 5 by to get 5. There is exactly one answer. The same reasoning works with −3. With zero that question becomes “what do you multiply zero by to get zero?” Every number answers it. It no longer singles out a quotient.",
           "In lesson 3 you recorded how Lean handles division by zero. Predict all three entries here. Which zero occurs in a numerator, which in a denominator, and which in both?",
-          { code: lean`#eval [(7 / 0 : ℚ), 0 / 7, 0 / 0]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(7 / 0 : ℚ), 0 / 7, 0 / 0]`, name: 'Lean example' },
           { text: "[0, 0, 0]" },
           "The outputs happen to look alike. Their explanations differ. Zero divided by seven is forced to be zero because seven times zero is zero. The value Lean assigns to a quotient with denominator zero is a convention.",
         ],
@@ -27,13 +27,13 @@
         body: [
           "To find the missing assumption, try rewriting a quotient with the Mathlib theorem `div_self`. Start with a real number about which you know nothing. Look at the new goal.",
           { code: lean`example (x : ℝ) : x / x = 1 := by
-  rw [div_self]`, name: 'Scratch.lean' },
+  rw [div_self]`, name: 'Lean example' },
           { text: "error: unsolved goals\nx : ℝ\n⊢ x ≠ 0" },
           "Read the last line as “x is different from zero”. The symbol `≠` says that equality to the value on its right would be impossible. You can type it in the Lean editor with `\\ne` followed by a space. The new goal is the price of this rewrite. Look above it: there is a number called x, but nothing excludes the troublesome input.",
           "Repair the statement itself. Put `(hx : x ≠ 0)` beside the input. In words: for every real x **that is nonzero**, its quotient by itself is one.",
           { math: "x\\ne0\\ \\Longrightarrow\\ x/x=1", theorem: "self_quotient" },
           { code: lean`theorem self_quotient (x : ℝ) (hx : x ≠ 0) : x / x = 1 := by
-  exact div_self hx`, name: 'Scratch.lean' },
+  exact div_self hx`, name: 'Lean example' },
           "The proof `div_self hx` uses the evidence carried by `hx`. Try renaming the hypothesis to `hn` in both places. Lean cares about the fact it proves; you choose the name. A test at five would only justify the claim for five.",
         ],
       },
@@ -43,14 +43,14 @@
           "Suppose two numbers a and b both equal 1. Multiplying their equality by a gives $a^2=ab$. Subtracting the same $b^2$ on each side and factoring gives the following chain.",
           { math: "a^2-b^2=ab-b^2,\\qquad (a-b)(a+b)=(a-b)b." },
           "Now someone strikes out the matching factors and writes $a+b=b$. Substituting the values produces $2=1$. Work backwards just one line. In the factored equation the two sides are $0\\cdot2$ and $0\\cdot1$. The equality is true. How much does it tell you about 2 and 1?",
-          { code: lean`#eval [(2 * (1 - 1) : ℚ), 1 * (1 - 1)]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 * (1 - 1) : ℚ), 1 * (1 - 1)]`, name: 'Lean example' },
           { text: "[0, 0]" },
           "Imagine carrying out the proposed division in Lean as an actual calculation. What value will the left side have after the division? What about the right?",
-          { code: lean`#eval [(2 * (1 - 1) / (1 - 1) : ℚ), 1 * (1 - 1) / (1 - 1)]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 * (1 - 1) / (1 - 1) : ℚ), 1 * (1 - 1) / (1 - 1)]`, name: 'Lean example' },
           { text: "[0, 0]" },
           "The result is still zero on both sides. It was the claim that dividing would **recover the original factors** that needed justification. Here is that cancellation rule with its premise visible. The final character in the library name `mul_div_cancel_right₀` is a subscript zero; you can copy the name from the example.",
           { code: lean`theorem erase_factor (a d : ℝ) (hd : d ≠ 0) : a * d / d = a := by
-  exact mul_div_cancel_right₀ a hd`, name: 'Scratch.lean' },
+  exact mul_div_cancel_right₀ a hd`, name: 'Lean example' },
         ],
       },
       {
@@ -114,12 +114,9 @@
       id: 'lab-24-dividing', kind: 'lab', level: 'core',
       title: "Find the zero before you cancel",
       prompt: [
-        ...fetchLab('24'),
-        "Save the starter in `maths_workbook`. Exercise 1 recalls how to use a square as a bound. For exercises 2 and 3 use the fact supplied in the statement. In exercises 4 to 6, edit the binders before filling in the proof.",
+        "Exercise 1 recalls how to use a square as a bound. For exercises 2 and 3 use the fact supplied in the statement. In exercises 4 to 6, edit the binders before filling in the proof.",
         "Exercise 7 is a written audit. Number the lines, substitute $a=b=1$ on both sides of the disputed step and record the first step you would refuse.",
-        checkLab('24'),
         { details: "Compare your explanation with the rubric", body: ["Your account should point to the transition from a zero product to an equality of the other factors. Give the actual number being cancelled and show the true equality on the preceding line."] },
-        solution('24'),
       ],
       hints: [
         "Exercise 1: expand $(x-3)^2$ and compare its constant with the expression in the goal.",

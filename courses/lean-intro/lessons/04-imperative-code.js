@@ -2,7 +2,6 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 4 · Imperative code';
-  const { fetchLab, checkLab, solution } = window.LEAN_COURSE;
 
   (window.C_LESSONS ||= []).push(
     {
@@ -21,7 +20,7 @@
   let mut total := 0
   for x in xs do
     total := total + x
-  return total`, name: 'Scratch.lean' },
+  return total`, name: 'Lean example' },
             '`do` starts a block of statements. `let mut` declares a variable that may be reassigned, and `total := …` reassigns it. The `for` loop visits each element in turn, and `return` gives the result. `Id.run` says that the block does nothing but compute a value: no input, no output, no failure.',
             '`sumLoop [1, 2, 3]` is 6. Nothing about the type gives the loop away: `sumLoop` is a function from `List Nat` to `Nat`, like `total`.',
             { compare: 'The body is the Python function line for line: `total = 0`, `for x in xs:`, `total += x`, `return total`. The differences are that a variable must be declared `mut` before it can change, and that the change is visible only inside this block. No other function can see `total` or alter it.' },
@@ -32,10 +31,10 @@
           body: [
             'A claim about one input can be settled by running the loop, as before.',
             { code: lean`theorem sumLoop_123 : sumLoop [1, 2, 3] = 6 := by
-  decide`, name: 'Scratch.lean' },
+  decide`, name: 'Lean example' },
             'More interesting is what the loop is. Ask `simp` to unfold it.',
             { code: lean`theorem sumLoop_is_fold (xs : List Nat) : sumLoop xs = xs.foldl (· + ·) 0 := by
-  simp [sumLoop]`, name: 'Scratch.lean' },
+  simp [sumLoop]`, name: 'Lean example' },
             'That proof needed nothing else, because a fold is what the loop turns into. With the claim stated against `xs.sum`, the goal after `simp [sumLoop]` shows it.',
             { text: lean`xs : List Nat
 ⊢ List.foldl (fun b a => b + a) 0 xs = xs.sum` },
@@ -58,7 +57,7 @@ def indexOf (xs : List Nat) (x : Nat) : Option Nat := Id.run do
   for y in xs do
     if y = x then return some i
     i := i + 1
-  return none`, name: 'Scratch.lean' },
+  return none`, name: 'Lean example' },
             '`indexOf [5, 6, 7] 7` is `some 2`, and `indexOf [5, 6, 7] 9` is `none`. `continue` skips to the next element and `break` leaves the loop.',
             { code: lean`def sumSmallEvens (xs : List Nat) : Nat := Id.run do
   let mut total := 0
@@ -66,7 +65,7 @@ def indexOf (xs : List Nat) (x : Nat) : Option Nat := Id.run do
     if x % 2 = 1 then continue
     if x > 100 then break
     total := total + x
-  return total`, name: 'Scratch.lean' },
+  return total`, name: 'Lean example' },
             'A range `[0:n]` counts from 0 up to, and not including, `n`. Two variables can be assigned at once. Arrays grow with `push`.',
             { code: lean`def fib (n : Nat) : Nat := Id.run do
   let mut a := 0
@@ -79,7 +78,7 @@ def squares (n : Nat) : Array Nat := Id.run do
   let mut out := #[]
   for i in [0:n] do
     out := out.push (i * i)
-  return out`, name: 'Scratch.lean' },
+  return out`, name: 'Lean example' },
             '`fib 10` is 55, and `squares 5` is `#[0, 1, 4, 9, 16]`.',
             { aside: '`out.push` looks as if it must copy the array each time, since values never change. It does not. When nothing else refers to an array, Lean reuses its memory and updates it in place. The program has the meaning of the copying version and the cost of the mutating one.' },
             { pitfall: ['Lean also has `while`. A `while` loop might not finish, so Lean builds it on a `partial` function, and proofs cannot follow it. `decide` cannot even run one.', { code: lean`def whileSum (n : Nat) : Nat := Id.run do
@@ -98,7 +97,7 @@ def squares (n : Nat) : Array Nat := Id.run do
             { code: lean`def addFirstTwo (xs : List Nat) : Option Nat := do
   let a ← xs[0]?
   let b ← xs[1]?
-  return a + b`, name: 'Scratch.lean' },
+  return a + b`, name: 'Lean example' },
             '`addFirstTwo [3, 4, 5]` is `some 7`, and `addFirstTwo [3]` is `none`. The block is shorthand for the nested matches you would otherwise write, and Lean can prove that the two are the same function.',
             { code: lean`def addFirstTwoByHand (xs : List Nat) : Option Nat :=
   match xs[0]? with
@@ -110,14 +109,14 @@ def squares (n : Nat) : Array Nat := Id.run do
 
 theorem addFirstTwo_same (xs : List Nat) : addFirstTwo xs = addFirstTwoByHand xs := by
   unfold addFirstTwo addFirstTwoByHand
-  grind`, name: 'Scratch.lean' },
+  grind`, name: 'Lean example' },
             '`Except String Nat` is a result that is either a number or an error message. `throw` produces the error, `pure` wraps a plain value, and `←` passes an error straight up to the caller.',
             { code: lean`def checkedDiv (a b : Nat) : Except String Nat :=
   if b = 0 then throw "division by zero" else pure (a / b)
 
 def average (xs : List Nat) : Except String Nat := do
   let q ← checkedDiv xs.sum xs.length
-  return q`, name: 'Scratch.lean' },
+  return q`, name: 'Lean example' },
             '`average [4, 6]` is `Except.ok 5`, and `average []` is `Except.error "division by zero"`.',
             { compare: 'This is exception handling with the exceptions in the type. In Python any call may raise, and the signature does not say so. Here a function that can fail returns an `Except`, a function that returns `Nat` cannot fail, and `←` marks every place where control might leave early. If you have seen `?` in Rust, `←` is the same idea.' },
           ],
@@ -127,8 +126,8 @@ def average (xs : List Nat) : Except String Nat := do
           body: [
             'Reading a file or printing a line is not a computation from inputs to an output, so it cannot have a type like `Nat`. Such actions have the type `IO`, and the same `do` notation sequences them.',
             { code: lean`def main : IO Unit := do
-  IO.println s!"sum = {sumLoop [1, 2, 3]}"`, name: 'Scratch.lean' },
-            'A program’s entry point is `main`. Lesson 16 builds one and runs it.',
+  IO.println s!"sum = {sumLoop [1, 2, 3]}"`, name: 'Lean example' },
+            'A program’s entry point is `main`. In lesson 16 you will run one in the workspace with `#eval`.',
             'The type is a boundary. A function whose type does not mention `IO` cannot print, read or depend on the time, so its result depends only on its arguments. Everything you have proved so far is about functions on that side of the line, and in a well-structured program most of the logic lives there, with a thin layer of `IO` around it.',
           ],
         },
@@ -209,16 +208,12 @@ def average (xs : List Nat) : Except String Nat := do
         },
       ],
       challenges: [{
-        id: 'lab-11-loops', kind: 'lab', level: 'core', title: 'Write nine loops',
+        id: 'lab-11-loops', kind: 'lab', level: 'core', title: 'Write and test loops',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('11'),
-          'Each exercise is a function to write as a loop, with tests under it. The hole is the whole body, so begin each one with `Id.run do`.',
+          'In exercises 1 to 6 write loops beginning with `Id.run do`. Read the tests below each function and press **Check** as you finish it. A test that depends on an unfinished function can wait.',
           { code: lean`def product (xs : List Nat) : Nat :=
   sorry` },
           'Exercise 7 proves two things about the first loop you wrote. Exercises 8 and 9 use `do` for values that may be missing or wrong, and those blocks have no `Id.run`.',
-          checkLab('11'),
-          solution('11'),
         ],
         hints: [
           'Exercise 3 needs a starting value for the smallest element, and 0 will not do. Match on the list first: for `first :: rest`, start both variables at `first` and loop over `rest`.',
@@ -226,7 +221,7 @@ def average (xs : List Nat) : Except String Nat := do
           'Exercise 9: `match s.toNat? with`, then `throw "not a number"` in the `none` case, and in the `some n` case `pure n` or `throw "too large"`. The tests check those exact messages.',
         ],
         checks: [
-          '`lean Lab11.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'I used an early `return` in one loop and a range in another.',
           'In exercise 7, I saw my loop turn into a fold.',
         ],
@@ -251,7 +246,7 @@ def average (xs : List Nat) : Except String Nat := do
   let mut total := 0
   for x in xs do
     total := total + x
-  return total`, name: 'Scratch.lean' },
+  return total`, name: 'Lean example' },
             'Stop it in the middle. Some elements have been visited and some have not. What can you say about `total`? It is the sum of the visited ones. That sentence is true before the first element, after the last, and at every point between. It is the loop’s **invariant**.',
             'An invariant has to meet three obligations.',
             { steps: [
@@ -263,20 +258,20 @@ def average (xs : List Nat) : Except String Nat := do
           ],
         },
         {
-          title: 'The proof, in four lines',
+          title: 'The pattern of a loop proof',
           body: [
-            'The tools for this live in the standard library. Put these lines at the top of the file.',
+            'The workspace already includes these lines for this lab. They bring in the loop verifier from the standard library.',
             { code: lean`import Std.WP
 import Std.Tactic.Do
 open Std.WP Lean.Order
 
-set_option experimental.vcgen true`, name: 'Scratch.lean' },
+set_option experimental.vcgen true`, name: 'Lean example' },
             { code: lean`theorem sumLoop_eq (xs : List Nat) : sumLoop xs = xs.sum := by
   generalize h : sumLoop xs = r
   apply Id.of_run_eq_wp h
   vcgen invariants
   · fun pref suff total => total = pref.sum
-  with finish`, name: 'Scratch.lean' },
+  with finish`, name: 'Lean example' },
             'Line by line:',
             { table: { head: ['Line', 'What it does'], rows: [
               ['`generalize h : sumLoop xs = r`', 'Gives the loop’s result a name, `r`. The goal becomes `r = xs.sum`.'],
@@ -285,8 +280,8 @@ set_option experimental.vcgen true`, name: 'Scratch.lean' },
               ['`· fun pref suff total => …`', 'The invariant. `pref` is the list of elements visited so far, `suff` is the rest, and `total` is the mutable variable.'],
               ['`with finish`', 'Runs `grind` on each obligation that is left.'],
             ] } },
-            'The four lines are the same for every loop in this lesson. The only line you have to think about is the invariant.',
-            { native: '`vcgen` arrived in Lean 4.35 and is marked experimental, which is why the `set_option` line is there: without it every use prints a warning. Its details may change in later versions. The project you created in lesson 1 is pinned to 4.36.0, so these proofs will keep working there. The idea underneath, an invariant and its three obligations, is more than fifty years old and will not change.' },
+            'The same pattern works for every loop in this lesson. The part to work out each time is the invariant.',
+            { tip: 'The workspace uses Lean 4.36.0. Its loop verifier is experimental, so keep the `set_option` line in the lab.' },
           ],
         },
         {
@@ -346,7 +341,7 @@ theorem maxLoop_ge (xs : List Nat) : ∀ x ∈ xs, x ≤ maxLoop xs := by
   apply Id.of_run_eq_wp h
   vcgen invariants
   · fun pref suff best => ∀ x ∈ pref, x ≤ best
-  with finish`, name: 'Scratch.lean' },
+  with finish`, name: 'Lean example' },
             'With two mutable variables the invariant receives them as a pair, and says something about each.',
             { code: lean`def sumAndCount (xs : List Nat) : Nat × Nat := Id.run do
   let mut total := 0
@@ -361,7 +356,7 @@ theorem sumAndCount_eq (xs : List Nat) : sumAndCount xs = (xs.sum, xs.length) :=
   apply Id.of_run_eq_wp h
   vcgen invariants
   · fun pref suff ⟨total, count⟩ => total = pref.sum ∧ count = pref.length
-  with finish`, name: 'Scratch.lean' },
+  with finish`, name: 'Lean example' },
           ],
         },
         {
@@ -380,7 +375,7 @@ theorem contains_iff (xs : List Nat) (x : Nat) : contains xs x = true ↔ x ∈ 
   · Invariant.withEarlyReturnNewDo
       (onReturn := fun ret _ => ⌜ret = true ∧ x ∈ xs⌝)
       (onContinue := fun pref suff _ => ⌜x ∉ pref⌝)
-  with finish`, name: 'Scratch.lean' },
+  with finish`, name: 'Lean example' },
             'While the loop continues, `x` has not been seen among the visited elements. If it returned early, the result is `true` and `x` is in the list. The brackets `⌜ ⌝` mark an ordinary claim, and the `_` stands for the mutable variables, of which this loop has none.',
             'The notation is heavier than the idea. If you remember one thing from this section, remember the two questions: what is true while it is still going, and what is true if it stopped?',
           ],
@@ -395,7 +390,7 @@ theorem contains_iff (xs : List Nat) (x : Nat) : contains xs x = true ↔ x ∈ 
   | cons x rest ih => simp [total, ih]
 
 theorem sumLoop_eq_total (xs : List Nat) : sumLoop xs = total xs := by
-  rw [sumLoop_eq, total_eq_sum]`, name: 'Scratch.lean' },
+  rw [sumLoop_eq, total_eq_sum]`, name: 'Lean example' },
             'This is the pattern for verified software at any scale. A clear definition says what the answer is. An efficient program computes it. A theorem connects them, and afterwards you reason about the clear one and run the fast one.',
           ],
         },
@@ -471,13 +466,9 @@ a✝ : 0 ≤ a✝¹
       challenges: [{
         id: 'lab-12-invariants', kind: 'lab', level: 'core', title: 'Find seven invariants',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('12'),
-          'The loops are written for you. Each theorem is one hole, and every hole is filled by the same four lines with a different invariant. The comment at the top of the file repeats them.',
+          'The loops are written for you. Start with the proof pattern in the comment at the top of the lab. Each loop needs its own invariant.',
           'Before you write an invariant, say it aloud as a sentence about the elements visited so far. Then use the tip from the lesson: take the right-hand side of the theorem and put `pref` where it has `xs`.',
-          'Exercise 6 asks you to try a weak invariant first and read the obligation that fails. Use `all_goals trace_state` in place of `with finish` to see the obligations.',
-          checkLab('12'),
-          solution('12'),
+          'In exercise 6, try the weak invariant first. Replace `with finish` by `all_goals trace_state`, press **Check** and read the obligations on that line. Expect an unsolved goal while you investigate. Strengthen the invariant, restore `with finish` and check again.',
         ],
         hints: [
           'Exercise 2: the theorem’s right-hand side is `(xs.filter (· % 2 = 0)).sum`, so the invariant is `fun pref suff total => total = (pref.filter (· % 2 = 0)).sum`.',
@@ -485,7 +476,7 @@ a✝ : 0 ≤ a✝¹
           'Exercise 5: with two variables, write `fun pref suff ⟨lo, hi⟩ => ∀ x ∈ pref, lo ≤ x ∧ x ≤ hi`. Exercise 7 copies the proof of `contains_iff` with `0` in place of `x`.',
         ],
         checks: [
-          '`lean Lab12.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'For exercise 6, I saw the obligation that a too-weak invariant cannot meet.',
           'I can state each invariant as a sentence about the elements visited so far.',
         ],
@@ -522,15 +513,15 @@ a✝ : 0 ≤ a✝¹
           body: [
             'Adding one makes a number larger. Over `Nat` that is a theorem.',
             { code: lean`example (x : Nat) : x + 1 > x := by
-  omega`, name: 'Scratch.lean' },
-            'State the same thing for 32-bit integers and it is false. The tactic for fixed-width integers is `bv_decide`. Add `import Std.Tactic.BVDecide` at the top of the file to use it.',
+  omega`, name: 'Lean example' },
+            'State the same thing for 32-bit integers and it is false. The tactic for fixed-width integers is `bv_decide`. The lab imports it with `import Std.Tactic.BVDecide`.',
             { code: lean`example (x : UInt32) : x + 1 > x := by
   bv_decide` },
             { text: lean`The prover found a counterexample, consider the following assignment:
 x = 4294967295` },
             'It does not just fail. It hands you the input: the largest 32-bit value, whose successor is 0. Exclude that one value and the claim is true, and `bv_decide` proves it for the other 4,294,967,295.',
             { code: lean`example (x : UInt32) (h : x < 4294967295) : x + 1 > x := by
-  bv_decide`, name: 'Scratch.lean' },
+  bv_decide`, name: 'Lean example' },
             { aside: '`bv_decide` does not try the values one at a time. It turns the claim into a formula about the individual bits and gives that to a SAT solver, a program that searches for an assignment of bits that makes a formula true. The solver either finds bits that break your claim, which become the counterexample, or produces a certificate that none exist, which Lean checks.' },
           ],
         },
@@ -551,7 +542,7 @@ lo = 4294967295` },
 
 theorem mid_safe_64 (lo hi : UInt64) (h : lo ≤ hi) :
     lo ≤ lo + (hi - lo) / 2 ∧ lo + (hi - lo) / 2 ≤ hi := by
-  bv_decide`, name: 'Scratch.lean' },
+  bv_decide`, name: 'Lean example' },
             'No test suite covers 2 to the power 128 pairs of inputs. This does.',
           ],
         },
@@ -567,7 +558,7 @@ theorem low_bits (x : UInt32) : x % 16 = x &&& 15 := by
 
 theorem average_no_overflow (a b : UInt32) :
     (a &&& b) + ((a ^^^ b) >>> 1) = a / 2 + b / 2 + (a &&& b &&& 1) := by
-  bv_decide`, name: 'Scratch.lean' },
+  bv_decide`, name: 'Lean example' },
             '`<<<` and `>>>` shift, `&&&` is bitwise and, and `^^^` is exclusive or. The third theorem is an average that never overflows: the bits the two numbers share, plus half of the bits where they differ.',
             'Signed integers have a corner of their own. The absolute value of a number should not be negative.',
             { code: lean`theorem abs_nonneg (x : Int32) : (if x < 0 then -x else x) ≥ 0 := by
@@ -584,25 +575,25 @@ x = -2147483648` },
           body: [
             'A specification is usually about true numbers: “the result is the sum”. The program computes in 8 or 64 bits. To connect them, `x.toNat` gives the natural number a machine integer stands for. Claims that mix the two are outside what `bv_decide` handles, and `grind` takes over.',
             { code: lean`theorem add_exact (a b : UInt8) (h : a.toNat + b.toNat < 256) : (a + b).toNat = a.toNat + b.toNat := by
-  grind`, name: 'Scratch.lean' },
+  grind`, name: 'Lean example' },
             'Read it as a contract: if the true sum fits, the machine sum is the true sum. The hypothesis is the precondition a caller has to meet.',
             'A program can also detect the overflow. This is the standard test: an unsigned sum has wrapped exactly when it is smaller than one of its operands.',
             { code: lean`theorem overflow_test (a b : UInt8) : (a + b < a) ↔ (a.toNat + b.toNat ≥ 256) := by
-  grind`, name: 'Scratch.lean' },
+  grind`, name: 'Lean example' },
             'With that test you can write an addition that stops at the largest value, and prove what it computes against the real numbers.',
             { code: lean`def satAdd (a b : UInt8) : UInt8 :=
   if a + b < a then 255 else a + b
 
 theorem satAdd_spec (a b : UInt8) : (satAdd a b).toNat = min 255 (a.toNat + b.toNat) := by
   unfold satAdd
-  grind`, name: 'Scratch.lean' },
+  grind`, name: 'Lean example' },
             'This is the shape of a verified low-level function. The code is in machine integers, with the tricks a machine needs. The theorem is in true numbers, and says what the code means.',
           ],
         },
         {
           title: 'What these proofs rest on',
           body: [
-            'One thing is different about a proof by `bv_decide`, and lesson 14 will come back to it. Ask Lean what a theorem depends on.',
+            'Some `bv_decide` proofs rely on a native computation. To find out whether this one does, ask Lean what the theorem depends on.',
             { code: lean`#print axioms mid_safe` },
             { text: lean`'mid_safe' depends on axioms: [propext, Classical.choice, Quot.sound, mid_safe._native.bv_decide.ax_1_5]` },
             'The first three are standard and appear under most theorems. The fourth was added by `bv_decide`. Checking the solver’s certificate is a large computation, so Lean runs it as compiled code and records, as an axiom, that it trusts the outcome. The theorem is as reliable as Lean’s compiler, which is a larger thing to trust than its kernel.',
@@ -616,7 +607,7 @@ theorem satAdd_spec (a b : UInt8) : (satAdd a b).toNat = min 255 (a.toNat + b.to
         '`bv_decide` proves a claim for every bit pattern, or shows the input that breaks it.',
         '`(lo + hi) / 2` overflows. `lo + (hi - lo) / 2` does not, and that is a theorem.',
         '`toNat` connects a machine integer to the number it stands for, and `grind` handles claims that mix the two.',
-        'A timeout is not a counterexample, and a proof by `bv_decide` trusts the compiler as well as the kernel.',
+        'A timeout leaves the question open. An extra `_native` axiom in a `bv_decide` proof means you are trusting the compiler as well as the kernel.',
       ],
       quiz: [
         {
@@ -679,15 +670,11 @@ theorem satAdd_spec (a b : UInt8) : (satAdd a b).toNat = min 255 (a.toNat + b.to
       challenges: [{
         id: 'lab-13-machine-integers', kind: 'lab', level: 'core', title: 'Prove the tricks and find the corners',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('13'),
           'Most holes are one line: `bv_decide`, sometimes after `unfold`. The work is in the statements. Three of them are false as written.',
           { code: lean`theorem pred_lt (x : UInt8) : x - 1 < x := by
   sorry` },
-          'For those, put `bv_decide` in place of `sorry`, read the counterexample, and repair the statement with the weakest hypothesis that makes it true. Then the same `bv_decide` proves it.',
-          'Exercises 5 and 6 connect machine integers to natural numbers with `toNat`. Those are for `grind`.',
-          checkLab('13'),
-          solution('13'),
+          'For each false claim, replace `sorry` with `bv_decide`. Press **Check** and read the counterexample on that line. Repair the statement and try the same proof again.',
+          'Exercises 5 and 6 connect machine integers to natural numbers with `toNat`. Those are for `grind`. Finally, compare the two `#print axioms` messages at the end of the lab. Which proof needed a native computation?',
         ],
         hints: [
           'Exercise 3: with both inputs below 128 the true sum is below 256, so it cannot wrap. That is the largest bound that works.',
@@ -695,7 +682,7 @@ theorem satAdd_spec (a b : UInt8) : (satAdd a b).toNat = min 255 (a.toNat + b.to
           'Exercise 7: the one input that breaks `neg_pos` is the most negative value, `-128`. Add the hypothesis `(hmin : x ≠ -128)`.',
         ],
         checks: [
-          '`lean Lab13.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'For each false statement, I read the counterexample before I changed anything.',
           'I ran `#print axioms` on one theorem proved by `bv_decide` and one proved by `grind`, and compared them.',
         ],

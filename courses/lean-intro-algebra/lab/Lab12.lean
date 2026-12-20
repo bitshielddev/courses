@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 12 · Your turn: find an identity
 
-Four sections: Again, Compute, Prove and Stretch. Check the file from the `maths_workbook`
-folder with
-
-    lake lean Lab12.lean
-
-You are done when it prints the results of your `#eval` lines and no errors, and any warning
-about `sorry` is in the Stretch section, which you may leave for later.
+Add your tables and inspect each `#eval` result after Check. Explain the pattern in the
+notebook, then prove it holds for every input.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

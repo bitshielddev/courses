@@ -5,7 +5,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'the-other-direction',
@@ -20,10 +20,10 @@
         body: [
           'Lesson 14 ended with a remark about its theorem `only_four`: it says that any solution of $2x + 3 = 11$ is 4, and it does not say that 4 is a solution. This lesson takes up that other question. Here is the theorem again, in the one line lesson 15 gave it.',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'Read the statement as a sentence: for any real number $x$, **if** $2x + 3 = 11$, **then** $x = 4$. It is about the numbers that satisfy the equation, and it says that every one of them is 4. It does not say that 4 satisfies the equation. It does not even say that some number does.',
           'You can see that 4 does:',
-          { code: lean`#eval (2 * 4 + 3 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (2 * 4 + 3 : ℚ)`, name: 'Lean example' },
           { text: lean`11` },
           'But that was a separate piece of work: you put 4 in and did the arithmetic. School calls it **checking the answer**, and treats it as a guard against slips. It is more than that. It is a second claim, with the “if” and the “then” changed round: **if** $x = 4$, **then** $2x + 3 = 11$.',
           'From here on the course calls the first claim **nothing else works**, and the second **4 works**. On paper, the second is proved by a substitution and a sum.',
@@ -35,8 +35,8 @@
           'In Lean these are the two commands of lesson 13. `rw [h]` substitutes, and `norm_num` does the arithmetic.',
           { code: lean`theorem four_works (x : ℝ) (h : x = 4) : 2 * x + 3 = 11 := by
   rw [h]
-  norm_num`, name: 'Scratch.lean' },
-          'Between the two commands, the goal panel shows the middle of the paper proof:',
+  norm_num`, name: 'Lean example' },
+          'With **Show goals**, the second tactic line shows the middle of the paper proof.',
           { text: lean`x : ℝ
 h : x = 4
 ⊢ 2 * 4 + 3 = 11` },
@@ -76,18 +76,18 @@ print(all(x == 5 for x in solutions))   # True`, lang: 'python' }, '“Every sol
         body: [
           'Here is an equation that looks like the ones you have solved: $2x + 1 = 2x + 3$. **Compute** first. Each inner list holds its two sides for one value of $x$: 0, 1, $\\tfrac{7}{2}$ and $-5$.',
           { code: lean`#eval [[(2 * 0 + 1 : ℚ), 2 * 0 + 3], [2 * 1 + 1, 2 * 1 + 3],
-  [2 * (7 / 2) + 1, 2 * (7 / 2) + 3], [2 * (-5) + 1, 2 * (-5) + 3]]`, name: 'Scratch.lean' },
+  [2 * (7 / 2) + 1, 2 * (7 / 2) + 3], [2 * (-5) + 1, 2 * (-5) + 3]]`, name: 'Lean example' },
           { text: lean`[[1, 3], [3, 5], [8, 10], [-9, -7]]` },
           'The right side is always 2 more than the left. **Explain.** On paper, subtract $2x$ from both sides:',
           { math: tex`2x + 1 = 2x + 3 \quad\Longrightarrow\quad 1 = 3`, caption: 'A solution would make this last equality true.', theorem: 'no_solution' },
           'The $x$ has gone, and what is left is a false statement about two numbers. Read the working as section 2 did: if a number satisfied the top line, the bottom line would be true. It is not. So no number satisfies the top line, and the equation has **no solution**.',
           '**Prove.** The statement needs a way to say “this cannot happen”. Lean’s is `False`, the claim that is never true. You met it in lesson 5, where a false claim about numbers left `⊢ False` behind, and in lesson 15’s failure message, where it meant “show that this case cannot happen”. Here it is the goal you choose.',
           { code: lean`theorem no_solution (x : ℝ) (h : 2 * x + 1 = 2 * x + 3) : False := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'Read it as a sentence: for any real number $x$, if $2x + 1 = 2x + 3$, then `False`. A proof guarantees that whenever the hypothesis holds, the goal holds. This goal never holds. So the guarantee can be kept only if the hypothesis never holds either: **no real number satisfies the equation**.',
           'That is what the paper working found, and `linarith` proves it by the paper step. Subtracting $2x$ from both sides of `h` leaves $1 = 3$, and that contradiction is its proof of `False`.',
           { pitfall: ['Lean has not proved something false. `False` was proved **from** `h`, a supposition that turned out to be impossible. Without the hypothesis, the same command has nothing to work from:', { code: lean`example (x : ℝ) : False := by
-  linarith`, name: 'Scratch.lean' }, { text: lean`error: linarith failed to find a contradiction
+  linarith`, name: 'Lean example' }, { text: lean`error: linarith failed to find a contradiction
 x : ℝ
 ⊢ False
 failed` }, 'No command proves `False` outright. If one did, every claim could be proved, and a proof would mean nothing.'] },
@@ -96,9 +96,9 @@ failed` }, 'No command proves `False` outright. If one did, every claim could be
   linarith
 
 example (x : ℝ) (h : 2 * x + 1 = 2 * x + 3) : x = 5 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'Both theorems are true, and neither 4 nor 5 is a solution. Only the check says so. Put 4 into both sides:',
-          { code: lean`#eval [(2 * 4 + 1 : ℚ), 2 * 4 + 3]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 * 4 + 1 : ℚ), 2 * 4 + 3]`, name: 'Lean example' },
           { text: lean`[9, 11]` },
           '9 is not 11. Checking the answer is the half of the proof that says a solution exists.',
         ],
@@ -108,16 +108,16 @@ example (x : ℝ) (h : 2 * x + 1 = 2 * x + 3) : x = 5 := by
         body: [
           'Now the opposite case: $3x + 6 = 3(x + 2)$, at the same four values of $x$.',
           { code: lean`#eval [[(3 * 0 + 6 : ℚ), 3 * (0 + 2)], [3 * 1 + 6, 3 * (1 + 2)],
-  [3 * (7 / 2) + 6, 3 * (7 / 2 + 2)], [3 * (-5) + 6, 3 * (-5 + 2)]]`, name: 'Scratch.lean' },
+  [3 * (7 / 2) + 6, 3 * (7 / 2 + 2)], [3 * (-5) + 6, 3 * (-5 + 2)]]`, name: 'Lean example' },
           { text: lean`[[6, 6], [9, 9], [33 / 2, 33 / 2], [-9, -9]]` },
           'Every row agrees. On paper, expand the bracket as in lesson 9, and then subtract $3x$ from both sides:',
           { math: tex`\begin{aligned} 3x + 6 &= 3(x + 2) \\ 3x + 6 &= 3x + 6 \\ 6 &= 6 \end{aligned}`, theorem: 'every_number' },
           'Again the $x$ has gone, and this time what is left is true, whatever $x$ was. Each of these steps can be climbed back up, so every real number satisfies the equation. Lesson 8 gave an equation like that a name: it is an **identity**. State it with no hypothesis, because nothing is supposed about $x$, and prove it with `ring`.',
           { code: lean`theorem every_number (x : ℝ) : 3 * x + 6 = 3 * (x + 2) := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           'This is the second gap of section 2. “4 works” is true of this equation, and so is “5 works”: the table above is four passed checks. A check shows that a number is a solution, and cannot show that it is the only one. Here the claim that fails is the first, “any solution is 4”:',
           { code: lean`example (x : ℝ) (h : 3 * x + 6 = 3 * (x + 2)) : x = 4 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           { text: lean`error: linarith failed to find a contradiction
 case h1
 x : ℝ
@@ -208,15 +208,11 @@ failed` },
     challenges: [{
       id: 'lab-16-the-other-direction', kind: 'lab', level: 'core', title: 'Check three answers, and meet the other two outcomes',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('16'),
         'The file has three sections. **Again** is one equation solved as lesson 15 solved it. **Prove** is the work of this lesson: three answers to check, an equation with no solution, and an equation every number solves. **Stretch** is a question to answer in the notebook.',
         'Exercises 1 and 2 are the two directions for one equation, $5x - 4 = 26$. Compare their statements before you prove them: the hypothesis of one is the goal of the other.',
         'In exercises 5 and 6, do the paper working first, and write its last line in the notebook. That line tells you which of the three outcomes the equation has, and so why the statement in the file is the right one to prove.',
         'Exercise 7 has nothing for Lean to check. Write the three equations it asks for, decide the outcome of each, and answer its question in the notebook.',
-        checkLab('16'),
-        'You are done when the command prints no errors and no warning that a declaration uses `sorry`. Exercise 7 may be left for later.',
-        solution('16'),
+        'Check each direction. Compare the hypothesis above `⊢` with the equation you are asked to prove. You may leave exercise 7 for later.',
       ],
       hints: [
         'Exercises 2 to 4: a check is the same two lines each time. `rw [h]` writes the answer in place of $x$, and `norm_num` does the arithmetic that is left.',
@@ -225,7 +221,7 @@ failed` },
         'Exercise 7: for $a = 2$ the equation is $2x = 2$, and halving both sides gives one answer. For $a = 0$ it is $0 \\cdot x = 0$. What is $0 \\cdot x$, whatever $x$ is?',
       ],
       checks: [
-        '`lake lean Lab16.lean` prints no errors and no `sorry` warnings.',
+        'Lean accepted all the proofs without errors or holes.',
         'I compared the statements of exercises 1 and 2, and can say which is “6 works” and which is “nothing else works”.',
         'In exercises 2 to 4, I did the arithmetic of each check myself before Lean did.',
         'In exercises 5 and 6, I wrote the last line of my paper working in the notebook before I proved the statement.',

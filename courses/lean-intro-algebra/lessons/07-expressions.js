@@ -3,7 +3,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   // The two tables the lesson draws. The outputs are the values Lean prints in
   // lean/Reading/L07.lean, sections 3 and 5.
@@ -24,10 +24,10 @@
         body: [
           'Part 1 was about particular numbers. $\\tfrac{1}{3} + \\tfrac{1}{6}$ is $\\tfrac{1}{2}$, and lesson 6 proved facts like that one about real numbers. Part 2 is about many numbers at once, and it starts with a letter.',
           'A bike hire charges 3 pounds to unlock a bike and 2 pounds for each hour you keep it. For 4 hours that is 2 times 4, plus 3:',
-          { code: lean`#eval (2 * 4 + 3 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (2 * 4 + 3 : ℚ)`, name: 'Lean example' },
           { text: lean`11` },
           'For 1 hour, for two and a half hours and for 10 hours the sum has the same shape. Only one number in it changes.',
-          { code: lean`#eval [(2 * 1 + 3 : ℚ), 2 * (5 / 2) + 3, 2 * 10 + 3]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 * 1 + 3 : ℚ), 2 * (5 / 2) + 3, 2 * 10 + 3]`, name: 'Lean example' },
           { text: lean`[5, 8, 23]` },
           'Algebra writes the shape once, with a letter where the changing number goes:',
           { math: tex`2x + 3` },
@@ -40,9 +40,9 @@
       {
         title: 'A rule you can run',
         body: [
-          'For this lesson, start a fresh page in `Scratch.lean`. Keep the header through `public section` and replace the examples below it. Keep this lesson’s definitions together so the later examples can use them. You can start each new lesson the same way.',
+          'Each workspace starts with its own lab. If you try the examples below, paste the definition before the lines that use it, just above `end Lab07`. Press **Check**, then visit each `#eval` line. Keep a single copy of each definition in the lab.',
           'An expression with a letter in it can be the body of a function, and the letter is its parameter. Lean lets you give the function a name with `def`:',
-          { code: lean`def cost (x : ℚ) : ℚ := 2 * x + 3`, name: 'Scratch.lean' },
+          { code: lean`def cost (x : ℚ) : ℚ := 2 * x + 3`, name: 'Lean example' },
           'Read it from left to right.',
           { table: { head: ['Part', 'What it says'], rows: [
             ['`def`', 'A definition starts here.'],
@@ -53,12 +53,12 @@
           ] } },
           'This course calls `cost` a **rule**: give it a number, and it gives a number back by following the expression. A `def` like this one is what a programmer calls a function. The course takes up that word in lesson 32, when there are things to prove about functions. Until then a `def` is for running, and that is why its numbers are in ℚ. Lesson 6’s rule was to run on ℚ and prove on ℝ.',
           'To use the rule, write the input after its name, with a space between them:',
-          { code: lean`#eval cost 4`, name: 'Scratch.lean' },
+          { code: lean`#eval cost 4`, name: 'Lean example' },
           { text: lean`11` },
           'Lean substitutes 4 for `x` and works out $2 \\cdot 4 + 3$, as you did by hand. Here are the three values from the last section again, without the expression being typed three times:',
-          { code: lean`#eval [cost 1, cost (5 / 2), cost 10]`, name: 'Scratch.lean' },
+          { code: lean`#eval [cost 1, cost (5 / 2), cost 10]`, name: 'Lean example' },
           { text: lean`[5, 8, 23]` },
-          { pitfall: ['An input that is more than a single number needs brackets round it: `cost (5 / 2)`, and `cost (-2)` for a negative number. Without the brackets Lean applies the rule first and does the arithmetic afterwards. This line is `cost 5`, divided by 2:', { code: lean`#eval cost 5 / 2`, name: 'Scratch.lean' }, { text: lean`13 / 2` }, 'The cost of two and a half hours is 8, as the list above shows.'] },
+          { pitfall: ['An input that is more than a single number needs brackets round it: `cost (5 / 2)`, and `cost (-2)` for a negative number. Without the brackets Lean applies the rule first and does the arithmetic afterwards. This line is `cost 5`, divided by 2:', { code: lean`#eval cost 5 / 2`, name: 'Lean example' }, { text: lean`13 / 2` }, 'The cost of two and a half hours is 8, as the list above shows.'] },
           { compare: ['With type hints, the same rule in Python is', { code: `from fractions import Fraction
 
 def cost(x: Fraction) -> Fraction:
@@ -71,7 +71,7 @@ print(cost(Fraction(4)))`, lang: 'python' }, 'Lean writes `cost 4` where Python 
         title: 'A table of values',
         body: [
           'One value says little about a rule. Several values side by side show how it behaves. A **table of values** lists some inputs, and for each one the output the rule gives. In this course a table is a list, written out:',
-          { code: lean`#eval [cost 0, cost 1, cost 2, cost 3, cost 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [cost 0, cost 1, cost 2, cost 3, cost 4]`, name: 'Lean example' },
           { text: lean`[3, 5, 7, 9, 11]` },
           'Set out with its inputs, the table of $2x + 3$ looks like this.',
           { table: { head: ['Input', 'Output'], rows: [
@@ -97,19 +97,19 @@ print(cost(Fraction(4)))`, lang: 'python' }, 'Lean writes `cost 4` where Python 
           'Here are two sets of instructions. The first: add 3 to a number, then double the result. The second: double the number, then add 6. As rules:',
           { code: lean`def addThenDouble (x : ℚ) : ℚ := 2 * (x + 3)
 
-def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Scratch.lean' },
+def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Lean example' },
           'The expressions are different. One has a bracket and the other has none, and they do their adding and their doubling in opposite orders. Now tabulate both.',
-          { code: lean`#eval [addThenDouble 0, addThenDouble 1, addThenDouble 2, addThenDouble 3, addThenDouble 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [addThenDouble 0, addThenDouble 1, addThenDouble 2, addThenDouble 3, addThenDouble 4]`, name: 'Lean example' },
           { text: lean`[6, 8, 10, 12, 14]` },
-          { code: lean`#eval [doubleThenAdd 0, doubleThenAdd 1, doubleThenAdd 2, doubleThenAdd 3, doubleThenAdd 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [doubleThenAdd 0, doubleThenAdd 1, doubleThenAdd 2, doubleThenAdd 3, doubleThenAdd 4]`, name: 'Lean example' },
           { text: lean`[6, 8, 10, 12, 14]` },
           'The same five outputs. Try three inputs of other kinds: a negative number, a fraction and a large number. Each inner list holds the outputs of the two rules for one input.',
           { code: lean`#eval [[addThenDouble (-5), doubleThenAdd (-5)], [addThenDouble (7 / 2), doubleThenAdd (7 / 2)],
-  [addThenDouble 1000, doubleThenAdd 1000]]`, name: 'Scratch.lean' },
+  [addThenDouble 1000, doubleThenAdd 1000]]`, name: 'Lean example' },
           { text: lean`[[-4, -4], [13, 13], [2006, 2006]]` },
           'Eight inputs, and the rules agree on all of them. It looks as though they give the same output for **every** input. That would be worth knowing, because then either expression could be written wherever the other appears.',
           'A table cannot tell you that. It has as many rows as somebody computed, and there is no end to the numbers. Agreement on the rows you tried is **evidence** that two rules always agree. It is not a **proof**. And evidence can point the wrong way. Here are $x^2$ and $2x$ at 0, at 2 and at 3. In Lean a power is typed with `^`, so $x^2$, which is $x$ times $x$, is `x^2`.',
-          { code: lean`#eval [[(0 : ℚ)^2, 2 * 0], [(2 : ℚ)^2, 2 * 2], [(3 : ℚ)^2, 2 * 3]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[(0 : ℚ)^2, 2 * 0], [(2 : ℚ)^2, 2 * 2], [(3 : ℚ)^2, 2 * 3]]`, name: 'Lean example' },
           { text: lean`[[0, 0], [4, 4], [9, 6]]` },
           'They agree at 0 and at 2. Somebody who stopped there would have two rows of agreement for two rules that differ at almost every number. The third row settles it: one input where the outputs differ is enough to show that two rules are different.',
           'Nothing settles the question the other way so cheaply. So this lesson leaves it open: do $2(x + 3)$ and $2x + 6$ agree at every number, or only at the eight that were tried? Lesson 8 answers it.',
@@ -121,9 +121,9 @@ def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Scratch.lean' },
           'One expression comes back all through this course:',
           { math: tex`x^2 - 4x + 3` },
           'An expression like this one, in which the highest power of $x$ is $x^2$, is called a **quadratic**. Here it is as a rule.',
-          { code: lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Scratch.lean' },
+          { code: lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Lean example' },
           'Lean keeps the order of operations you know: powers first, then multiplication, then addition and subtraction. So the value at 2 is $2^2 - 4 \\cdot 2 + 3$, which is $4 - 8 + 3 = -1$. Work out the value at 0 and at 1 yourself, and then compare.',
-          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Scratch.lean' },
+          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Lean example' },
           { text: lean`[3, 0, -1, 0, 3]` },
           { table: { head: ['Input', 'Output'], rows: [
             ['0', '3'], ['1', '0'], ['2', '−1'], ['3', '0'], ['4', '3'],
@@ -204,15 +204,11 @@ def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Scratch.lean' },
     challenges: [{
       id: 'lab-07-expressions', kind: 'lab', level: 'core', title: 'Rules and their tables',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('07'),
         'The file has three sections. **Again** is one fact about real numbers, of the kind lesson 6 proved. **Compute** is the work of this lesson: four rules and their tables. **Stretch** is a pair of rules that agree three times.',
         'In exercises 2 and 5 the rule is written for you. Predict its table by hand and write your prediction in the notebook. Only then check the file.',
         'In exercises 3, 4 and 6 the rule has a `sorry` in it, and the line under it starts `-- #eval`. The two dashes make that line a comment, so Lean ignores it. It has to wait, because Lean will not run a rule that still has a `sorry` in it. Replace each `sorry`, then delete the dashes and the space after them.',
         'Exercise 5 is the table of the course’s quadratic. Copy its seven inputs and seven outputs into the notebook field called **The table of x² − 4x + 3**. Lesson 10 asks you to look it up, and so do several lessons after it.',
-        checkLab('07'),
-        'You are done when the command prints the tables of exercises 2 to 5 and no errors, and any warning that a declaration uses `sorry` is in the Stretch section.',
-        solution('07'),
+        'Press **Check** and look at the `#eval` below each rule in exercises 2 to 5. You should have four tables. Only Stretch may still have holes.',
       ],
       hints: [
         'Exercise 1: the proof is the command lesson 4 introduced for facts about particular numbers. To check the claim by hand, write both fractions as twelfths.',
@@ -221,7 +217,7 @@ def doubleThenAdd (x : ℚ) : ℚ := 2 * x + 6`, name: 'Scratch.lean' },
         'Exercise 6: call the two numbers p and q, so that the rule is $px^2 + qx$. At 1 it gives $p + q$, which has to be 1. At 2 it gives $4p + 2q$, which has to be 8. Try $p = 2$, and then $p = 3$.',
       ],
       checks: [
-        '`lake lean Lab07.lean` prints the tables of exercises 2 to 5 and no errors, and any `sorry` warnings are in the Stretch section.',
+        'I saw the four tables for exercises 2 to 5. The check reports no errors and any remaining holes are in Stretch.',
         'I wrote my predictions for exercises 2 and 5 in the notebook before I looked at what Lean printed.',
         'The table Lean printed for exercise 4 is 7, 5, 3, 1, −1.',
         'I copied the table of exercise 5 into the notebook field called “The table of x² − 4x + 3”.',

@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 06 · The numbers the maths is about
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab06.lean
-
-You are done when it prints the results of the three `#eval` lines and no errors, and any warning
-about `sorry` is in the Stretch section, which you may leave for later.
+Press Check and read each `#eval` result in ℚ. Use it to predict the matching claim in ℝ, then
+prove the claim and check again.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

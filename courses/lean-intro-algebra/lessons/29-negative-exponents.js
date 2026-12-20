@@ -2,7 +2,7 @@
 (() => {
   const lean = String.raw;
   const tex = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "negative-exponents",
@@ -16,7 +16,7 @@
         title: "Run the table backwards",
         body: [
           "Lesson 28 read $2^3$ as three factors of 2. Draw a row of boxes labelled 3, 2, 1, 0, −1 and −2. Put 8 in the first box. Moving to the right undoes a multiplication by 2. Fill every box before you run the line below.",
-          { code: lean`#eval [(2 : ℚ)^3, 2^2, 2^1, 2^0, 2^(-1 : ℤ), 2^(-2 : ℤ)]`, name: "Scratch.lean" },
+          { code: lean`#eval [(2 : ℚ)^3, 2^2, 2^1, 2^0, 2^(-1 : ℤ), 2^(-2 : ℤ)]`, name: "Lean example" },
           { text: lean`[8, 4, 2, 1, 1 / 2, 1 / 4]` },
           "Going from exponent 1 to exponent 0 divides 2 by 2, producing 1. One more step divides 1 by 2. The values below zero are exact fractions. The minus sign in the exponent changes which operation you perform; it gives a positive answer for a positive base.",
           "With 3 in place of 2, the last two boxes would be $1/3$ and $1/9$. With a negative base the magnitude changes by the same rule and the signs alternate. Try predicting the sign three boxes below zero for a base of $-3$.",
@@ -27,10 +27,10 @@
         body: [
           "If $x$ is nonzero, moving back from $x^1$ to $x^0$ gives $x/x=1$. From there $x^{-1}=1/x$. Another step gives $x^{-2}=1/x^2$. You have used a hypothesis already: division by the base has to undo multiplication by that base.",
           { code: lean`theorem no_factors (x : ℝ) : x^0 = 1 := by
-  norm_num`, name: "Scratch.lean" },
+  norm_num`, name: "Lean example" },
           "The statement Lean accepts about exponent zero has no hypothesis. Lesson 28 gives another route to it: a product of zero factors is 1, even when the base is 0. The backwards division argument explains the pattern at nonzero bases. The empty-product convention tells you what Lean defines at every base.",
           { code: lean`theorem inverse_power (x : ℝ) : x^(-1 : ℤ) = 1 / x := by
-  rw [zpow_neg_one, one_div]`, name: "Scratch.lean" },
+  rw [zpow_neg_one, one_div]`, name: "Lean example" },
           "Read `(-1 : ℤ)` as the integer minus one. The library spelling of the reciprocal is `x⁻¹`. The first rewrite turns the power into that inverse. The second makes the fraction on the other side use the same spelling.",
         ],
       },
@@ -38,12 +38,12 @@
         title: "The exponent has its own type",
         body: [
           "In lesson 3 the same division sign meant different things in different number types. Focus on the exponent in this expression. Predict what Lean will print before you try it.",
-          { code: lean`#eval (2 : ℚ) ^ (1 / 2)`, name: "Scratch.lean" },
+          { code: lean`#eval (2 : ℚ) ^ (1 / 2)`, name: "Lean example" },
           { text: lean`1` },
-          { code: lean`#eval (1 / 2 : ℕ)`, name: "Scratch.lean" },
+          { code: lean`#eval (1 / 2 : ℕ)`, name: "Lean example" },
           { text: lean`0` },
           "Only the **base** has been labelled ℚ. For this unannotated exponent Lean selects a natural exponent. The division in that exponent is whole-number division, and one divided by two there is zero. The calculation Lean carried out is $2^0$. If you were expecting a square root, the result tells you to inspect the types before trusting the notation on the screen.",
-          { code: lean`#eval [(3 / 2 : ℚ)^(-2 : ℤ), (-3 : ℚ)^(-2 : ℤ), (-3 : ℚ)^(-3 : ℤ)]`, name: "Scratch.lean" },
+          { code: lean`#eval [(3 / 2 : ℚ)^(-2 : ℤ), (-3 : ℚ)^(-2 : ℤ), (-3 : ℚ)^(-3 : ℤ)]`, name: "Lean example" },
           { text: lean`[4 / 9, 1 / 9, -1 / 27]` },
           "Read the first entry as the reciprocal of $(3/2)^2$. Read the third as the reciprocal of three factors whose product is negative. The annotations on the exponents keep each operation in the intended type.",
         ],
@@ -51,13 +51,13 @@
       {
         title: "The point where stepping backwards breaks",
         body: [
-          { code: lean`#eval [(0 : ℚ)^0, (0 : ℚ)^(-1 : ℤ), (0 : ℚ) * 0^(-1 : ℤ)]`, name: "Scratch.lean" },
+          { code: lean`#eval [(0 : ℚ)^0, (0 : ℚ)^(-1 : ℤ), (0 : ℚ) * 0^(-1 : ℤ)]`, name: "Lean example" },
           { text: lean`[1, 0, 0]` },
           "These three entries are useful together. A zero exponent gives the empty product. Exponent −1 gives the inverse of zero, which Lean defines as zero. Multiplying that value by zero still gives zero. The familiar cancellation $x\\,x^{-1}=1$ needs to rule this case out.",
           { math: tex`x\,x^{-1}=1\qquad(x\ne 0)`, theorem: "cancel_inverse_power" },
           { code: lean`theorem cancel_inverse_power (x : ℝ) (hx : x ≠ 0) : x * x^(-1 : ℤ) = 1 := by
   rw [zpow_neg_one]
-  exact mul_inv_cancel₀ hx`, name: "Scratch.lean" },
+  exact mul_inv_cancel₀ hx`, name: "Lean example" },
           "The theorem `mul_inv_cancel₀` takes the proof that the base is nonzero. At zero there is no proof of that hypothesis to hand it. This is the same gate as lesson 24’s cancellation of $x/x$. Add both exponent conventions to the ledger you started in lesson 3. Lesson 30 returns to the square-root question directly.",
         ],
       },
@@ -117,13 +117,9 @@
     challenges: [{
       id: "lab-29-negative-exponents", kind: "lab", level: "core", title: "Follow the exponent below zero",
       prompt: [
-        "Download the lab and open it in your maths_workbook project.",
-        ...fetchLab("29"),
         "Write the first power law using lesson 28’s factor count. Predict each fraction in exercises 2 and 3 before evaluating it. In exercise 5 look at the parity of the exponent as well as its sign.",
         "Open Read earlier observations and find the ledger from lessons 3 and 24. Add the type of the exponent and the value Lean assigns to the inverse of zero. The last repair is optional.",
         { details: "Compare your explanation", body: ["At a nonzero base the backwards step divides by the base. The empty product defines the zero power at every base. The inverse of zero is zero in Lean, so multiplying by the inverse can only be cancelled under a nonzero assumption."] },
-        checkLab("29"),
-        solution("29"),
       ],
       hints: [
         "Write the square of 2/3 first. Then ask which number multiplies it to give 1.",
@@ -133,7 +129,7 @@
       checks: [
         "I calculated the negative powers and checked the exact fractions in Lean.",
         "My ledger entry includes the type Lean inferred for the exponent 1/2 and the value of zero to exponent −1.",
-        "Every required proof checks in the downloaded file.",
+        "Lean accepted every required proof in my workspace.",
       ],
       notes: [
         { label: "Two predictions", placeholder: "Record the signed fractions from exercises 2, 3 and 5 and how you chose their signs." },

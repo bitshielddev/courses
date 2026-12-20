@@ -1,12 +1,9 @@
 /-!
 # Lab 16 · From proof to running code
 
-Replace every `sorry`, then build this file into a program and run it.
-
-    lean Lab16.lean
-
-prints nothing when the holes are filled. The lesson shows how to build and run the
-executable, and how to compare it with Python on random inputs.
+The sort is proved. Can a mistake around it still spoil the result? Fill in
+`parseNumbers` and `render` first so that Lean can run the tests. Press Check and
+inspect each `#eval` line in turn. Then finish the two proofs and try the experiment.
 -/
 
 /-! ## The verified part
@@ -55,7 +52,7 @@ theorem count_insertionSort (v : Nat) (xs : List Nat) : (insertionSort xs).count
 
 /-! ## 1. Text in
 
-Turn the command-line arguments into numbers. `String.toNat?` is `some n` for a string of
+Turn the input strings into numbers. `String.toNat?` is `some n` for a string of
 digits and `none` for anything else. Return `none` if any argument is not a number.
 `List.mapM` applies a function that may fail to each element, and stops at the first failure. -/
 
@@ -81,21 +78,28 @@ def render (xs : List Nat) : String :=
 
 /-! ## 3. The program
 
-`main` is complete. It returns the exit code: 1 when an argument is not a number. -/
+`sortText` puts the pieces together. `main` prints the result and returns a status.
+Try your own inputs on the `#eval` lines. Which ones give status 1? -/
+
+def sortText (args : List String) : Option String :=
+  (parseNumbers args).map fun xs => render (insertionSort xs)
 
 def main (args : List String) : IO UInt32 := do
-  match parseNumbers args with
+  match sortText args with
   | none =>
-    IO.eprintln "usage: sorter NUMBER..."
+    IO.println "Expected natural numbers"
     return 1
-  | some xs =>
-    IO.println (render (insertionSort xs))
+  | some line =>
+    IO.println line
     return 0
+
+#eval main ["30", "4", "17"]
+#eval main ["30", "x", "17"]
 
 /-! ## 4. One more guarantee
 
-Nothing above says the program prints as many numbers as it was given. Prove it. Both
-theorems follow from `count_insertionSort` or need only a short induction of their own. -/
+Prove directly that sorting preserves the length of the list. Where in the program
+could a number still go missing? -/
 
 theorem length_insertSorted (x : Nat) (xs : List Nat) : (insertSorted x xs).length = xs.length + 1 := by
   induction xs with
@@ -106,3 +110,22 @@ theorem length_insertionSort (xs : List Nat) : (insertionSort xs).length = xs.le
   induction xs with
   | nil => rfl
   | cons x rest ih => simp [insertionSort, length_insertSorted, ih]
+
+/-! ## 5. Try to fool the tests
+
+Compare our result with the library sort on all lists of up to four entries drawn
+from 0, 2 and 10. The second `#eval` reports the first input that fails, if any.
+In `render`, temporarily use `xs.eraseDups` in place of `xs`. Check again. Which
+tests catch the mistake? Record the first failing input, then restore `render`. -/
+
+def samples : Nat → List (List Nat)
+  | 0 => [[]]
+  | n + 1 =>
+    [] :: (samples n).flatMap fun xs => [0, 2, 10].map fun x => x :: xs
+
+def agrees (xs : List Nat) : Bool :=
+  sortText (xs.map toString) == some (" ".intercalate (xs.mergeSort.map toString))
+
+#eval (samples 4).length
+#eval (samples 4).find? fun xs => !agrees xs
+#guard (samples 4).all agrees

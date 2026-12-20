@@ -1,7 +1,7 @@
 // Lesson 22 · Squares are never negative
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "squares",
@@ -20,10 +20,10 @@
         title: "Three inputs and their squares",
         body: [
           "Lesson 21 tracked where numbers go after multiplying by a fixed scale. Try a different operation. Give a number its own value as the multiplier. Predict the squares of $-3$, $0$, and $3$. For each, first write the sign you expect and then the actual value.",
-          { code: lean`#eval [(-3 : ℚ)^2, (0 : ℚ)^2, (3 : ℚ)^2]`, name: "Scratch.lean" },
+          { code: lean`#eval [(-3 : ℚ)^2, (0 : ℚ)^2, (3 : ℚ)^2]`, name: "Lean example" },
           { text: lean`[9, 0, 9]` },
           "Two different inputs landed on the same positive number. The middle one landed exactly on zero. Any rule about **every** square has to admit all three rows, including that middle one. The candidate statement is that every square is nonnegative, meaning greater than or equal to zero.",
-          { code: lean`#eval [(-2 : ℚ)^2, -(2 : ℚ)^2, (-1 / 2 : ℚ)^2]`, name: "Scratch.lean" },
+          { code: lean`#eval [(-2 : ℚ)^2, -(2 : ℚ)^2, (-1 / 2 : ℚ)^2]`, name: "Lean example" },
           { text: lean`[4, -4, 1 / 4]` },
           "Examine the first and second outputs closely. Squaring a negative input puts the negative sign inside the base. A negative sign written before an unparenthesized power is applied after the squaring. The last entry uses a negative fraction, so the pattern reaches beyond the whole numbers. Can you predict which other fraction has the same square as that last entry?",
         ],
@@ -70,19 +70,19 @@
           {
             code: lean`theorem square_lower (x : ℝ) : 0 ≤ x^2 := by
   exact sq_nonneg x`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "This uses lesson 20’s `exact` to supply a proof of precisely the current target. Change the target on paper to $0<x^2+1$. The library fact alone now stops just short. A square may be zero, but adding the strictly positive 1 always puts the sum above zero.",
           {
             code: lean`theorem square_plus_one (x : ℝ) : 0 < x^2 + 1 := by
   positivity`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The new command `positivity` follows the visible operations. For this sum it can obtain nonnegativity of the square and strict positivity of the constant. Together these imply strict positivity of the sum. You still choose whether the statement needs a strict or a weak sign. Try substituting zero into a proposed statement before asking Lean to check it.",
           {
             code: lean`theorem shifted_square (x : ℝ) : 0 ≤ (x - 2)^2 := by
   positivity`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The base of a square may be an entire expression. Here it is $x-2$. That base might be negative, positive, or zero; the general sign rule for squaring works in every case. It even tells you where to look for equality. The square vanishes when the base vanishes.",
         ],
@@ -90,17 +90,17 @@
       {
         title: "A positive expression with the square hidden",
         body: [
-          "Now try $x^2-4x+5$. Its first term is nonnegative and its last term is positive. The middle term can be negative. Do the signs of the three separate terms tell you whether the sum is positive? Try the following attempt in Scratch.lean.",
+          "Now try $x^2-4x+5$. Its first term is nonnegative and its last term is positive. The middle term can be negative. Do the signs of the three separate terms tell you whether the sum is positive? Exercise 6 in the workspace lets you test the following attempt.",
           {
             code: lean`example (x : ℝ) : 0 < x^2 - 4 * x + 5 := by
   positivity`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           { text: lean`error: failed to prove positivity/nonnegativity/nonzeroness` },
           "The command could see the square of $x$ in the first term, but the sign of the whole expanded expression does not follow by adding the visible signs. A diagnostic from a tactic is evidence about the attempted proof. To refute the mathematical claim you would need a specific $x$ that made the value zero or negative.",
-          { code: lean`#eval [(1 : ℚ)^2 - 4 * 1 + 5, 2^2 - 4 * 2 + 5, 3^2 - 4 * 3 + 5]`, name: "Scratch.lean" },
+          { code: lean`#eval [(1 : ℚ)^2 - 4 * 1 + 5, 2^2 - 4 * 2 + 5, 3^2 - 4 * 3 + 5]`, name: "Lean example" },
           { text: lean`[2, 1, 2]` },
-          "These inputs are 1, 2 and 3, with the smallest of **these three** values at 2. What would be needed to turn that observation into a lower bound for every $x$? Save the row in your notebook and remove the failed proof from Scratch.lean. Lesson 23 will return to it by finding a square involving $x-2$.",
+          "These inputs are 1, 2 and 3, with the smallest of **these three** values at 2. What would be needed to turn that observation into a lower bound for every $x$? Save the row in your notebook and put the comment marks back on the failed proof. Lesson 23 will return to it by finding a square involving $x-2$.",
         ],
       },
     ],
@@ -163,23 +163,19 @@
         level: "core",
         title: "Recognize the available sign information",
         prompt: [
-          "Open Lab22.lean in your maths_workbook project.",
-          ...fetchLab('22'),
           "After shifting an interval, work through four sign claims. For each one, identify the base of a square and decide whether zero is allowed. Try one input that would make the square vanish.",
-          "Exercise 6 belongs in Scratch.lean and the notebook. Keep the lab file clean and put the actual diagnostic in your notes. You will revisit this expression in the next lesson.",
+          "Exercise 6 contains a deliberately failing proof. Remove the comment marks and press **Check**. Read the message at `positivity`, copy it to the notebook, then put the comment marks back and check again. You will revisit this expression in the next lesson.",
           {
             details: "Compare your explanation",
             body: [
               "Give the diagnostic and explain why the sign of the middle term depends on the input. The two numerical values are evidence. A proof that the whole expression stays positive still needs another step.",
             ],
           },
-          checkLab('22'),
-          solution('22'),
         ],
         hints: [
           "The square in exercise 4 has base x − 5. At x = 5 you will need a comparison that allows equality.",
           "For exercise 5, let x be zero on paper and inspect what the hypothesis says about the remaining term.",
-          "The experiment in exercise 6 is the failing Scratch.lean example in the final reading section. Delete it once you have recorded the result.",
+          "In exercise 6 remove the two dashes and one space from the start of each line. Leave `positivity` indented by two spaces.",
         ],
         checks: [
           "I tested a square at a base of zero before choosing between a strict and a weak inequality.",

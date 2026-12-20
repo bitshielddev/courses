@@ -1,16 +1,23 @@
 /-!
 # Lab 01 · First contact
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab01.lean
-
-Keep the goal panel open while you work. Put the cursor at the end of a tactic line to see
-what is left to prove.
+Press Check. Move the cursor between `#eval` and `#check` to compare a value and a type.
+The exercises below start with holes. A test that needs an unfinished function will
+report an error until you replace its `sorry` and check again.
 -/
 
 def double (n : Nat) : Nat :=
   n * 2
+
+#eval double 21
+#check double
+
+/-! Choose Show goals. Compare the goal before `unfold double` with the goal
+before `omega`. What changed? -/
+
+example (n : Nat) : double n = n + n := by
+  unfold double
+  omega
 
 /-! ## 1. Write a function
 
@@ -31,7 +38,8 @@ theorem triple_7 : triple 7 = 21 := by
 
 /-! ## 3. A fact about every input
 
-Unfold the definition first. Then the goal is plain arithmetic. -/
+Unfold the definition first. Inspect the goal before and after that step as in
+the example above, then finish the arithmetic. -/
 
 theorem triple_eq (n : Nat) : triple n = n + n + n := by
   sorry

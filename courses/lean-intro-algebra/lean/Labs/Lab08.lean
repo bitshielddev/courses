@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 08 · True for every number
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab08.lean
-
-You are done when it prints the result of the `#eval` line and no errors, and any warning about
-`sorry` is in the Stretch section, which you may leave for later.
+Compare the `#eval` row with the claim in exercise 4. Fill the statement before proving it.
+Press Check to test the proof for every real input.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

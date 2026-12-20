@@ -1,15 +1,14 @@
 /-!
 # Lab 14 · What did you prove?
 
-A colleague hands you this file and says that the five deliverables in it are done. It
-compiles. Lean reports a warning near the top and one failing test, and you are told that
-neither matters. Audit the file, then repair it. (The two warnings near the end are holes
-left for you: they are part of the repair of deliverable 5.)
+A colleague says the five deliverables in this lab are done. In the starter, Lean
+reports a warning near the top and one failing test. You are told that neither matters.
+Audit the work, then repair it. The two holes near the end belong to the repair of
+deliverable 5.
 
-You are done when this command prints the five `#print axioms` lines, with nothing in them
-beyond `propext`, `Classical.choice` and `Quot.sound`, and prints nothing else:
-
-    lean Lab14.lean
+Press Check and put the cursor on each of the five `#print axioms` lines below.
+When you finish, the lab should pass with no holes and the only axioms listed
+should be drawn from `propext`, `Classical.choice` and `Quot.sound`.
 
 Five faults are planted, one for each kind the lesson described. Find each before you fix
 it, and note how you found it.
@@ -104,9 +103,10 @@ theorem deliverable4 (xs : List Nat) : AllPositive (keepPositive xs) := by
 
 /-! ## Deliverable 5 · a count, with a faster implementation behind it
 
-The theorem is proved, and the test under it fails: `#guard_msgs` compares what `#eval`
-prints with the comment above it. Find out what runs when `countZeros` is called. Repair the implementation, then prove the theorem that entitles it to stand in
-for the definition. -/
+The theorem is proved. Why does the test under it fail in the starter? `#guard_msgs`
+compares the result of `#eval` with the comment above it. Find out what runs when
+`countZeros` is called. Repair the implementation, then prove the theorem that
+entitles it to stand in for the definition. -/
 
 def countZerosFast (xs : List Nat) : Nat :=
   go 0 xs

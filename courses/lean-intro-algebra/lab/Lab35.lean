@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 35 · The slope of a line
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab35.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Inspect the rate table after Check. Compare the changes when the endpoints swap, then explain
+why the inputs must differ.
+Finish with no errors and no holes left.
 -/
 
 public section

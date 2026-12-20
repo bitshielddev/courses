@@ -1,6 +1,6 @@
 // Lesson 39: When does x² = a have two answers?
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "two-answers",
     category: parts[8],
@@ -13,7 +13,7 @@
         title: "Two inputs give four",
         body: [
           "In lesson 15 an attempted proof started from $x^2=4$ and tried to conclude $x=2$. The tactic could not close the goal. Lesson 38 now gives you a way to find exactly what the hypothesis entails. First run three inputs.",
-          { code: "#eval [(-2 : ℚ)^2, (0 : ℚ)^2, (2 : ℚ)^2]", name: "Scratch.lean" },
+          { code: "#eval [(-2 : ℚ)^2, (0 : ℚ)^2, (2 : ℚ)^2]", name: "Lean example" },
           { text: "[4, 0, 4]" },
           "There are two copies of four in the output. The first one belongs to a negative input. A single such input disproves the claim that every solution is positive two. You can still use squaring in the forward direction. If someone hands you $x=2$, replacing x by two shows that $x^2=4$. The lost information is the sign of the original input.",
         ],
@@ -44,7 +44,7 @@
       norm_num
     · rw [h₂]
       norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
         ],
       },
@@ -64,14 +64,14 @@
   · intro h
     rw [h]
     norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Now move the target below zero. The nonnegativity fact from lesson 22 applies to every real input. An input whose square is minus one would have to give an output both nonnegative and strictly negative.",
           {
             code: String.raw`theorem no_negative_square (x : ℝ) : x^2 ≠ -1 := by
   have h := sq_nonneg x
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "For a positive real target a, its positive square root and its negative give two distinct inputs. For zero the inputs coincide and for a negative target there is no real input. In Lean `Real.sqrt` returns one chosen nonnegative value. Solving a square equation asks for all inputs.",
         ],
@@ -100,7 +100,7 @@
       norm_num
     · rw [h₂]
       norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Seen on the number line, the two answers sit one unit either side of two. Try checking $x=2$ itself. The bracket vanishes and its square is zero, so the midpoint is not one of the answers. The same observation will locate the centre of a general quadratic in lesson 40.",
           {
@@ -163,8 +163,6 @@
         level: "core",
         title: "Keep both signs",
         prompt: [
-          "Save Lab39.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('39'),
           "In exercises 1 and 2 write your list of roots before you prove it. The negative-target exercise uses the sign of a square. For exercise 4, enter a counterexample in your notebook and change the false statement in the file itself.",
           "Before checking the shifted square, place its two answers on the number line. The stretch asks what happens if a number equals its own square.",
           {
@@ -173,8 +171,6 @@
               "State whether you are moving from an input to its square or recovering all possible inputs. Include the sign that the false argument omitted.",
             ],
           },
-          checkLab('39'),
-          solution('39'),
         ],
         hints: [
           "Subtract the target to form a difference of squares.",

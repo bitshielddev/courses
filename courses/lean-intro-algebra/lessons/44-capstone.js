@@ -1,7 +1,7 @@
 // Lesson 44 · One quadratic, the whole way
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'capstone', category: parts[8],
@@ -14,9 +14,9 @@
         body: [
           "Lesson 43 used the discriminant to tell how many real roots a quadratic has. Today you choose the steps. Your subject is $x^2-2x-8$. Give someone who has never seen it a reason to believe where its graph crosses the axis, where it turns and how its output changes. Start with the workbook if you want to try the brief before seeing the sample points.",
           "Choose rational inputs on either side of zero and make a table. Look for outputs that repeat, inputs that give zero and a place where the outputs switch from decreasing to increasing. The next block provides a rule and a set of inputs for comparison.",
-          { code: lean`def finalTable (x : ℚ) : ℚ := x^2 - 2 * x - 8`, name: 'Scratch.lean' },
+          { code: lean`def finalTable (x : ℚ) : ℚ := x^2 - 2 * x - 8`, name: 'Lean example' },
           { code: lean`#eval [finalTable (-3), finalTable (-2), finalTable 0, finalTable 1, finalTable 2,
-  finalTable 4, finalTable 5]`, name: 'Scratch.lean' },
+  finalTable 4, finalTable 5]`, name: 'Lean example' },
           { text: "[7, 0, -8, -9, -8, 0, 7]" },
           {
             widget: 'plot', title: 'The capstone quadratic',
@@ -41,27 +41,27 @@
         title: "One more question for the original quadratic",
         body: [
           "Return to $q(x)=x^2-4x+3$, whose first table you saved in lesson 7. What was its average rate of change from 1 to 3? Make a prediction, then change just the right endpoint to 4. The two intervals begin at the same place.",
-          { code: lean`def oldQuad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Scratch.lean' },
-          { code: lean`#eval [((oldQuad 3 - oldQuad 1) / (3 - 1)), ((oldQuad 4 - oldQuad 1) / (4 - 1))]`, name: 'Scratch.lean' },
+          { code: lean`def oldQuad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Lean example' },
+          { code: lean`#eval [((oldQuad 3 - oldQuad 1) / (3 - 1)), ((oldQuad 4 - oldQuad 1) / (4 - 1))]`, name: 'Lean example' },
           { text: "[0, 1]" },
           "On the first interval both endpoints are roots, so the net change is zero even though the curve goes down and back up between them. On the second interval the output increases by 3 across a width of 3. One curve has two different average rates. For a line, lesson 35 showed that changing endpoints could never change the answer.",
           "Compute the numerator on paper with arbitrary endpoints. The two constant terms cancel. The square terms give $(b-a)(b+a)$, and the linear terms give $-4(b-a)$. Take their common factor.",
           { code: lean`theorem quadratic_change (a b : ℝ) :
     (b^2 - 4 * b + 3) - (a^2 - 4 * a + 3) = (b - a) * (a + b - 4) := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { math: "\\frac{q(b)-q(a)}{b-a}=a+b-4\\qquad(a\\ne b)", theorem: "quadratic_rate" },
           { code: lean`theorem quadratic_rate (a b : ℝ) (hab : a ≠ b) :
     ((b^2 - 4 * b + 3) - (a^2 - 4 * a + 3)) / (b - a) = a + b - 4 := by
   have hd : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
   field_simp
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           "The numerator identity works even when the endpoints coincide. The quotient proof has an extra assumption because its cancellation uses the width of the interval. At equal endpoints the geometric question about a rate **over an interval** has lost that interval. In exercise 7 repeat the calculation on your capstone polynomial. Predict which coefficient changes the result and which disappears.",
         ],
       },
       {
         title: "Hand the account to a reader",
         body: [
-          "Close the solution file and read your explanation on its own. Can a reader reconstruct the variable, the two roots and the least value? Can they point to the premise that made the final division legal? If a sentence says only “by `ring`”, replace it with the identity you asked Lean to check and the reason you chose that identity.",
+          "Collapse the reference solution and read your explanation on its own. Can a reader reconstruct the variable, the two roots and the least value? Can they point to the premise that made the final division legal? If a sentence says only “by `ring`”, replace it with the identity you asked Lean to check and the reason you chose that identity.",
           "Look back at your notebook. Lesson 3 asked what number type an expression lives in. Lesson 11 asked you to distinguish evidence, a counterexample and a proof. Lesson 17 made you check both directions; lesson 24 put conditions beside a cancellation. All those decisions occur in this one short investigation.",
           "An advanced algebra course can take the same questions to higher-degree polynomials and new families of functions. Calculus later asks how to describe change at a single point of a curve. This course ends with a question you can already answer exactly: how much did the output change between two distinct inputs, and how does that answer depend on the interval?",
         ],
@@ -120,12 +120,9 @@
       id: 'lab-44-capstone', kind: 'lab', level: 'core',
       title: "One quadratic from start to finish",
       prompt: [
-        ...fetchLab('44'),
-        "Start with the eight numbered tasks in the file. Use the graph to read off predictions, and keep their proofs separate in the notebook. Solve for the roots in two ways. Give both a bound and an example attaining the bound.",
+        "Work through the eight tasks in the workspace. Press **Check** as you finish each proof. Use the graph to read off predictions, and keep their proofs separate in the notebook. Solve for the roots in two ways. Give both a bound and an example attaining the bound.",
         "Exercise 7 changes the original quadratic from the reading back to the capstone quadratic. Compute its rate at two different intervals. In exercise 8 write an account a reader could follow on paper before opening the reference solution.",
-        checkLab('44'),
         { details: "Compare your explanation with the rubric", body: ["Roots: state the factorization, invoke the zero-product rule, and check both candidates. Include the discriminant check from the original coefficients.", "Minimum: identify the completed square, show it is nonnegative at every input, and give an input where it vanishes.", "Rate: show what factors out of the difference of the outputs. Say why the width must be nonzero and illustrate dependence on the endpoints."] },
-        solution('44'),
       ],
       hints: [
         "For the factors, two constants must multiply to −8 and add to −2. For a completed square, halve the coefficient of x. These are different ways of grouping the same terms.",

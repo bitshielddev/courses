@@ -1,10 +1,6 @@
 /-!
 # Lab 04 · Propositions and proofs
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab04.lean
-
 Read the shape of the goal before you choose a tactic. The table in the lesson says which
 tactic proves each shape, and which one uses a hypothesis of that shape.
 -/
@@ -86,7 +82,8 @@ theorem ex8 (n : Nat) (h : ∃ k, n = 4 * k) : ∃ m, n = 2 * m := by
 
 /-! ## 9. For all, in a hypothesis
 
-`h` is a function. Apply it to the values you need and name the results with `have`. -/
+`h` is a function. Apply it to the values you need and name the results with `have`.
+After checking, use Show goals on the final tactic to inspect the facts you added. -/
 
 theorem ex9 (f : Nat → Nat) (h : ∀ x, f x = x + 1) : f (f 5) = 7 := by
   have h5 := h 5

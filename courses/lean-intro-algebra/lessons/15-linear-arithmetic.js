@@ -4,7 +4,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'linear-arithmetic',
@@ -19,7 +19,7 @@
         body: [
           'Lesson 14 proved that any solution of $2x + 3 = 11$ is 4, as a `calc` chain of three steps, and its lab had you write more chains like it. By the last of them the work was routine: undo, use the equation, do the arithmetic. This lesson introduces the command that does routine work of exactly that kind. The mathematics is lesson 14’s, and only the command is new.',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'One line, and Lean accepts it. `linarith` is short for **linear arithmetic**. It looks at every hypothesis above the line, and tries to reach the goal from them with two moves only.',
           { list: [
             '**Scale**: multiply both sides of an equation by a number.',
@@ -37,7 +37,7 @@
   linarith
 
 theorem a_quarter (x : ℝ) (h : x / 4 + 1 = 3) : x = 8 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'In the first, adding $7 - 2x$ to both sides leaves $x = 12$. In the second, adding $-1$ to both sides and then scaling by 4 leaves $x = 8$.',
           'With two hypotheses, the adding is of one given equation to another. Suppose $2a + b = 7$ and $b = 1$. Then:',
           { table: { head: ['Equation', 'How it is reached'], rows: [
@@ -48,7 +48,7 @@ theorem a_quarter (x : ℝ) (h : x / 4 + 1 = 3) : x = 8 := by
           ] } },
           { math: tex`2a + b = 7 \ \text{ and } \ b = 1 \quad \Longrightarrow \quad a = 3`, theorem: 'two_facts' },
           { code: lean`theorem two_facts (a b : ℝ) (h1 : 2 * a + b = 7) (h2 : b = 1) : a = 3 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           '`linarith` used both hypotheses, and you named neither. Compare `rw [h]`, which uses one hypothesis, the one you name, in one way.',
           { aside: 'How does it search? `linarith` looks for a number to multiply each hypothesis by, so that the sum of the results settles the goal. Finding those numbers is a problem in linear programming, and there are standard methods for it. The numbers it finds are then checked by Lean like any other proof, so a mistake in the search could not prove something false.' },
         ],
@@ -67,15 +67,15 @@ theorem a_quarter (x : ℝ) (h : x / 4 + 1 = 3) : x = 8 := by
           ] } },
           '`linarith` multiplies out brackets before it starts, so the third row is within its reach. On paper: $3x - 6 = x + 4$, so $2x = 10$, so $x = 5$.',
           { code: lean`theorem with_a_bracket (x : ℝ) (h : 3 * (x - 2) = x + 4) : x = 5 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'A term that is not linear does not stop `linarith`. It treats the term as a sealed box: one more unknown, whose inside it never looks at. Sometimes that is enough. If $x^2 = 4$ then $x^2 + 1 = 5$, and to see it you only add 1 to both sides, carrying $x^2$ along unopened:',
           { code: lean`theorem carried_along (x : ℝ) (h : x ^ 2 = 4) : x^2 + 1 = 5 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           'And sometimes it is not enough. If $x = 2$ and $y = 3$, then $x \\cdot y = 6$. That is true, and `linarith` fails to prove it. To `linarith` the product `x * y` is a sealed box with no connection to `x` or to `y`, and no scaling and adding of the two hypotheses will produce a product. The step that is needed puts 2 in place of x and 3 in place of y. That is substitution, which is lesson 13’s `rw`:',
           { code: lean`theorem a_product (x y : ℝ) (h1 : x = 2) (h2 : y = 3) : x * y = 6 := by
   rw [h1]
   rw [h2]
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'So a failure of `linarith` does not by itself mean that a claim is false. Section 4 comes back to this.',
         ],
       },
@@ -93,8 +93,8 @@ theorem a_quarter (x : ℝ) (h : x / 4 + 1 = 3) : x = 8 := by
           { code: lean`theorem school_order (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
   calc x = (2 * x) / 2 := by ring
     _ = 8 / 2 := by linarith
-    _ = 4 := by norm_num`, name: 'Scratch.lean' },
-          'Click on that `linarith`, and the goal panel shows the one step it has to prove:',
+    _ = 4 := by norm_num`, name: 'Lean example' },
+          'In the workspace, use **Check** and **Show goals**, then move to the middle line ending in `linarith`. Its goal is the one step it has to prove.',
           { text: lean`x : ℝ
 h : 2 * x + 3 = 11
 ⊢ 2 * x / 2 = 8 / 2` },
@@ -113,7 +113,7 @@ h : 2 * x + 3 = 11
         body: [
           'Here is a claim that looks like the ones above: if $x^2 = 4$, then $x = 2$.',
           { code: lean`example (x : ℝ) (h : x ^ 2 = 4) : x = 2 := by
-  linarith`, name: 'Scratch.lean' },
+  linarith`, name: 'Lean example' },
           { text: lean`error: linarith failed to find a contradiction
 case h1
 x : ℝ
@@ -123,7 +123,7 @@ a✝ : x < 2
 failed` },
           'The message describes how `linarith` works. To prove $x = 2$ it tries to rule out everything else, starting with x being less than 2. The line `a✝ : x < 2` is that case, which `linarith` added for itself, and `⊢ False` is the goal from lesson 5, here meaning: show that this case cannot happen. It could not. Read the message as “I could not rule out that x is less than 2”.',
           'A failure has two possible explanations. Section 2 showed one: the claim is true, and a step is not linear. The other is that the claim is false. So before you look for a cleverer proof, look for a **counterexample**, lesson 11’s word: here, a number that satisfies the hypothesis and not the goal. The message says where to look. Is there a number less than 2 whose square is 4?',
-          { code: lean`#eval [(-2 : ℚ)^2, 2^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(-2 : ℚ)^2, 2^2]`, name: 'Lean example' },
           { text: lean`[4, 4]` },
           'There is: $-2$. Its square is 4, so it satisfies the hypothesis, and it is not 2. One counterexample settles the matter. The claim is false, no command can prove it, and the failure was the right answer. Squaring loses the sign of a number, so a complete list of solutions must include both 2 and $-2$. Lesson 39 proves that these are the only two.',
           { tip: 'Lesson 11’s `plausible` can do the looking for you. State the claim over ℚ, as lesson 11 did, and put `plausible` where `linarith` was. On the run pinned for this page, with lesson 11’s seed, it reported `x := -2`.' },
@@ -132,8 +132,8 @@ failed` },
             '**Is the claim false?** Look for numbers that satisfy the hypotheses and not the goal. If you find some, repair the statement. There is no proof to find.',
             '**If not, which step is not linear?** Do that step yourself, with `rw` or inside a `calc` chain, and let `linarith` do the rest.',
           ] },
-          { native: ['Write `x ^ 2` with spaces when it is inside a hypothesis, as this page does. Your workbook runs Mathlib’s style checks, which accept `x^2` after the colon and ask for the spaces in the brackets before it:', { code: lean`example (x : ℝ) (h : x^2 = 4) : x^2 + 1 = 5 := by
-  linarith`, name: 'Scratch.lean' }, { text: lean`warning: missing space in the source
+          { tip: ['Write `x ^ 2` with spaces when it is inside a hypothesis, as this page does. Your workbook runs Mathlib’s style checks, which accept `x^2` after the colon and ask for the spaces in the brackets before it:', { code: lean`example (x : ℝ) (h : x^2 = 4) : x^2 + 1 = 5 := by
+  linarith`, name: 'Lean example' }, { text: lean`warning: missing space in the source
 
 This part of the code
   'x^2 = 4)'
@@ -204,14 +204,10 @@ should be written as
     challenges: [{
       id: 'lab-15-linear-arithmetic', kind: 'lab', level: 'core', title: 'Two chains, five equations and a false claim',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('15'),
         'The file has two sections. **Again** is two `calc` chains, as in lesson 14: one with its reasons missing, and one to write in full. Use `ring`, `rw [h]` and `norm_num` there, and not `linarith`, so that the chain stays in your hands. **Prove** is the work of this lesson: five equations for `linarith`, and one claim that is false.',
         'In exercises 5 to 7 the answer in the statement is a `sorry`. Solve the equation on paper, put your answer in the statement, and then prove it with `linarith`. `linarith` checks an answer that you give it. It does not find one.',
         'Exercise 8 claims an answer that someone reached by a wrong step. Try `linarith` on it first, and read the message. Then ask the lesson’s two questions: is the claim false, or is a step not linear? Find the wrong line in the working, solve the equation again, correct the statement and prove it. Write what you found in the notebook.',
-        checkLab('15'),
-        'You are done when the command prints nothing at all: no errors, and no warning that a declaration uses `sorry`.',
-        solution('15'),
+        'Check your chains and your shorter proofs together. Use the first error in **All messages** to find a step that still needs attention.',
       ],
       hints: [
         'Exercise 1: the first step holds for every x, the second only because of `h`, and the third is about numbers alone. Exercise 2: the equation divides x by 3 and then adds 2, so undo in reverse: subtract 2, then multiply by 3.',
@@ -220,7 +216,7 @@ should be written as
         'Exercise 8: the second line of the working multiplies out $4(x - 1)$ as $4x - 1$. Both terms in the bracket are multiplied by 4, so it is $4x - 4$. Carry on from there.',
       ],
       checks: [
-        '`lake lean Lab15.lean` prints nothing: no errors and no `sorry` warnings.',
+        'The chains and the `linarith` proofs pass without errors or holes.',
         'In exercises 1 and 2, every reason in my chains is `ring`, `rw [h]` or `norm_num`.',
         'In exercises 5 to 7, I solved each equation on paper before I typed my answer into the statement.',
         'In exercise 8, I read what `linarith` said about the false claim before I repaired it.',

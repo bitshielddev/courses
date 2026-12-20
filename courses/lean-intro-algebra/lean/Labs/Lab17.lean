@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 17 · If and only if
 
-Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab17.lean
-
-You are done when it prints the result of the `#eval` line, no errors and no warning about
-`sorry`.
+Use Check and Show goals to follow the two directions. In each branch, compare the hypothesis
+after `intro h` with the claim you must prove.
+Finish with no errors and no holes left.
 -/
 
 public section
@@ -60,8 +57,8 @@ theorem exactly_three (x : ℝ) : 4 * x - 5 = 7 ↔ x = 3 := by
 ### 4. Two bullets to fill (core)
 
 `constructor` has split the statement into its two directions. In each bullet, replace the `sorry`
-with `intro h` and then the proof of that direction. Put the cursor at the end of each line as you
-go, and read the goal panel. -/
+with `intro h` and then the proof of that direction. Check and use Show goals on the tactic
+below each `intro h` to compare the two hypotheses. -/
 
 theorem exactly_minus_two (x : ℝ) : 5 - 3 * x = 11 ↔ x = -2 := by
   constructor

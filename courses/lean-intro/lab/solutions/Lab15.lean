@@ -8,10 +8,9 @@ namespace, and every one of them compiles.
 For each request there is an acceptance theorem with a hole. If the answer is sound, fill
 the hole with the name of the submitted theorem. If it is not, write the proof yourself.
 
-You are done when this command prints the four `#print axioms` lines, with nothing in them
-beyond `propext`, `Classical.choice` and `Quot.sound`, and prints nothing else:
-
-    lean Lab15.lean
+Press Check and put the cursor on each of the four `#print axioms` lines below.
+When you finish, the lab should pass with no holes and the only axioms listed
+should be drawn from `propext`, `Classical.choice` and `Quot.sound`.
 -/
 
 /-! ## The requests -/
@@ -98,10 +97,9 @@ theorem accepted3 : Request3 := by
 
 /-! ## A request of your own
 
-If you have an AI assistant, give it this theorem, with everything above it, and ask for a
-proof. Then audit what comes back as you audited the three answers: is the statement
-unchanged, are the definitions unchanged, and what does it rest on? If you have no
-assistant, prove it yourself. It follows from `accepted2`. -/
+Prove this last theorem using `accepted2`. If you ask an assistant for a proof, insert
+only its proof steps. Audit the result as you did for the three answers. Are the
+statement and the definitions unchanged? What does the proof rest on? -/
 
 def slowRev : List Nat → List Nat
   | [] => []

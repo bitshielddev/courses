@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 25 · Showing a number is not zero
 
-Check this file with `lake lean Lab25.lean` in your maths_workbook folder.
-Finish the numbered exercises and record the requested observations in the workbook tab.
-Only the optional Stretch section may still have a warning about `sorry`.
+Identify what guarantees each denominator is nonzero. Press Check to test the proofs, then
+explain one of the guarantees in the notebook.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

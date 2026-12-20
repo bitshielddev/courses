@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 43 · Two, one or none
 
-Run `lake lean Lab43.lean` in your `maths_workbook` folder. Finish the numbered exercises,
-record the requested observations in your notebook and check the file again. Each core proof
-should be accepted without errors or warnings. You may leave a Stretch exercise for later.
+Check your discriminants and classify the four equations in the notebook. Match each proof to
+the number of possible solutions.
+Finish with no errors and no holes left.
 -/
 
 public section

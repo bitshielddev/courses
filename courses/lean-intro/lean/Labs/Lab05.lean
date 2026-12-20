@@ -1,10 +1,6 @@
 /-!
 # Lab 05 · Equality and rewriting
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab05.lean
-
 Most of these mention an unknown function `f`. Arithmetic cannot see inside `f`, so `omega`
 alone will not do: you have to rewrite.
 -/
@@ -86,7 +82,9 @@ theorem ex6 (xs ys : List Nat) : (xs ++ ys).reverse.length = xs.length + ys.leng
   rw [List.length_reverse, List.length_append]
   --! end solution
 
-/-! ## 7. Let `simp` find the lemmas -/
+/-! ## 7. Let `simp` find the lemmas
+
+Try `simp?` first. Press Check and read its suggestion on that line. -/
 
 theorem ex7 (xs : List Nat) : ([0] ++ xs ++ [0]).reverse.length = xs.length + 2 := by
   --! begin solution

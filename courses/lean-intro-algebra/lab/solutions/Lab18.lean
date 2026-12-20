@@ -5,13 +5,9 @@ public import Mathlib
 /-!
 # Lab 18 · From words to an equation
 
-Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab18.lean
-
-You are done when the file holds a theorem of your own for each of exercises 2, 3 and 4, and the
-command prints no errors and no warning about `sorry`. Exercises 5 and 6 are written in the
-notebook.
+Write a theorem in the workspace for each of exercises 2 to 4. Check the proofs, then explain
+the meaning of each answer in the notebook.
+Finish with no errors and no holes left.
 -/
 
 public section

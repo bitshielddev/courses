@@ -423,6 +423,7 @@ window.CUI = (() => {
     return {
       node: wrap,
       input,
+      replace,
       get value() { return input.value; },
       set value(text) {
         input.value = text;

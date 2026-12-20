@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 19 · Less than, on the number line
 
-Open the lab in your maths_workbook project. From the project folder, run
-
-    lake lean Lab19.lean
-
-Finish the core and warm-up exercises and record the requested evidence in the notebook.
-The finished file has no errors. The finished file has no warnings.
+Predict each comparison from your number line. Fill in the missing statements and press Check.
+Test your final boundary in the notebook.
+Finish with no errors and no holes left.
 -/
 
 public section

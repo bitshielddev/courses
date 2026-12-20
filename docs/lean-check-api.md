@@ -5,6 +5,12 @@ service and shows the messages Lean reports. This document is the whole interfac
 and the service. `engine/lean/runtime.js` is the client. `tools/lean-local.cjs` implements the
 service on this machine; `services/lean-check/` is the hosted implementation.
 
+## How the workspace uses a check
+
+**Check** submits the draft as written. The panel uses the returned positions to match messages to the cursor line, treating the end of a range as exclusive. **All messages** shows the complete response, including unpositioned output. Editing the source hides outdated results.
+
+**Show goals** submits a separate copy through the same endpoint. `engine/lean/goals.js` inserts a Lean command after the imports to read Lean's elaboration information. It emits `lab.goals` before the first tactic on each line and `lab.expected` for the expected type of a term written as `sorry`. The client subtracts the inserted lines and displays only those informational messages. The original response alone determines the file's verdict. This extra request has the same limits as a check. Moving between lines or hiding and revealing the returned goals needs no new requests.
+
 ## Addresses
 
 A service has a base address with no trailing slash, such as `https://lean-check.bitshield.dev`.

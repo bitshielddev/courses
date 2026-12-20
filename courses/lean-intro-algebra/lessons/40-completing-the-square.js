@@ -1,6 +1,6 @@
 // Lesson 40: Completing the square.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "completing-the-square",
     category: parts[8],
@@ -16,7 +16,7 @@
           {
             code: String.raw`#eval [(0 : ℚ)^2 - 4 * 0 + 1, (1 : ℚ)^2 - 4 * 1 + 1, (2 : ℚ)^2 - 4 * 2 + 1,
   (3 : ℚ)^2 - 4 * 3 + 1, (4 : ℚ)^2 - 4 * 4 + 1]`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           { text: "[1, -2, -3, -2, 1]" },
           "The output changes sign between zero and one and again between three and four. Can you find two integers that multiply to $1$ and sum to $-4$? The only possibilities for the pair are $(1,1)$ and $(-1,-1)$, and their sums are $2$ and $-2$. An integer factor search has run out. The values still hint at a mirror around two.",
@@ -53,18 +53,18 @@
             caption: "Remove the full top strip and the full right strip, both of width two. Their overlap is the small square in the top right.",
           },
           "With $x=5$, the two full strips have area $10$ each. Starting from 25 and subtracting both gives 5. Yet the remaining square is three by three, with area 9. The corner with area four was subtracted twice. Adding it once gives $25-10-10+4=9$. The same cutting argument works when $x\\ge 2$. Expansion proves the resulting identity even for x values that cannot be lengths in that picture.",
-          { code: "#eval [(5 : ℚ)^2, 5 * 2, 5 * 2, (2 : ℚ)^2, (5 - 2 : ℚ)^2]", name: "Scratch.lean" },
+          { code: "#eval [(5 : ℚ)^2, 5 * 2, 5 * 2, (2 : ℚ)^2, (5 - 2 : ℚ)^2]", name: "Lean example" },
           { text: "[25, 10, 10, 4, 9]" },
           {
             code: String.raw`theorem corner (x : ℝ) : x^2 - 4 * x + 4 = (x - 2)^2 := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Our polynomial has a three where the completed square requires four. Add four to make the square, then subtract one to restore the original constant.",
           {
             code: String.raw`theorem course_square (x : ℝ) : x^2 - 4 * x + 3 = (x - 2)^2 - 1 := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
         ],
       },
@@ -76,7 +76,7 @@
           {
             code: String.raw`theorem monic_square (b c x : ℝ) : x^2 + b * x + c = (x + b / 2)^2 + (c - (b / 2)^2) := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "For a nonzero leading coefficient a, take a outside the squared term. A middle term $bx$ now requires a shift $b/(2a)$ because twice that shift is multiplied by a. This accounts for the assumption you need if the leading coefficient is a letter. Try the leading-two exercise in the lab, then compare it with this general identity.",
           {
@@ -87,7 +87,7 @@
     a * x^2 + b * x + c = a * (x + b / (2 * a))^2 + c - b^2 / (4 * a) := by
   field_simp
   ring`,
-                name: "Scratch.lean",
+                name: "Lean example",
               },
             ],
           },
@@ -117,7 +117,7 @@
       linarith
     · rw [hm]
       linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "You have exact answers without a decimal approximation or an integer factorization. Lesson 41 uses the same completed form to answer a different question: how low can the polynomial go?",
         ],
@@ -177,8 +177,6 @@
         level: "core",
         title: "Make a quadratic into a square",
         prompt: [
-          "Save Lab40.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('40'),
           "Begin with the two roots of nine. For the next four exercises write out what your proposed square contributes to the middle and constant terms before editing the statement.",
           "Exercise 6 uses your second identity to solve an equation. The final optional exercise changes the leading coefficient, so keep the outside factor when you calculate the correction.",
           {
@@ -187,8 +185,6 @@
               "Explain why doubling the shift reproduces the middle coefficient. Compute what is added to the constant and account for it outside the square.",
             ],
           },
-          checkLab('40'),
-          solution('40'),
         ],
         hints: [
           "Use the coefficient of x, including its sign, when choosing the shift.",

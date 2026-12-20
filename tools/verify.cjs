@@ -534,7 +534,7 @@ async function checkCompilerCourse({ browser, screenshot, all, course, standIn }
 
 // Lab courses: walk every lesson on a narrow screen, answer the questions, fill in the
 // notebook and tick every check, and confirm that the notebook survives a reload.
-async function checkLabCourse({ browser, cdp, screenshot }) {
+async function checkLabCourse({ browser, cdp, screenshot, course }) {
   const before = problems.length;
   const expect = (condition, message) => { if (!condition) fail('lab', message); };
   const click = selector => browser(selector => document.querySelector(selector).click(), selector);
@@ -598,6 +598,13 @@ async function checkLabCourse({ browser, cdp, screenshot }) {
     expect(solved.length === lesson.questions && solved.length > 0 && solved.every(Boolean), lesson.title + ' quiz did not accept and explain each correct answer');
     await click('#lesson-footer .button-primary');
     await inspectView(lesson, 'challenge');
+    if (course.engine.includes('lean')) {
+      expect(await browser(index => {
+        const file = 'Lab' + String(index + 1).padStart(2, '0') + '.lean';
+        return document.querySelector('.lean-card textarea')?.value === window.C_LAB_FILES[file]
+          && !!document.querySelector('.lean-panel') && !!document.querySelector('.lean-solution:not([open])');
+      }, index), lesson.title + ' did not load the matching workspace, results panel and solution');
+    }
     const note = lesson.notes ? 'Captured evidence for ' + lesson.title : '';
     if (previousNote) {
       expect(await browser(previous => [...document.querySelectorAll('.earlier-notes pre')].some(entry => entry.textContent === previous), previousNote), lesson.title + ' is missing the previous observation');

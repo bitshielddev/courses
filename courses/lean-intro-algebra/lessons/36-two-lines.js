@@ -1,7 +1,7 @@
 // Lesson 36. Where two lines cross.
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "two-lines",
@@ -16,8 +16,8 @@
         body: [
           "In lesson 35 a single line supplied two readings. This time two different rules have to describe the **same** reading. Take $y=2x+1$ and $y=-x+7$. What pair of numbers makes both true at once? Instead of comparing slopes alone, compare the heights at the same input.",
           { code: lean`def routeA (x : ℚ) : ℚ := 2 * x + 1
-def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
-          { code: lean`#eval [[routeA 1, routeB 1], [routeA 2, routeB 2], [routeA 3, routeB 3]]`, name: "Scratch.lean" },
+def routeB (x : ℚ) : ℚ := -x + 7`, name: "Lean example" },
+          { code: lean`#eval [[routeA 1, routeB 1], [routeA 2, routeB 2], [routeA 3, routeB 3]]`, name: "Lean example" },
           { text: lean`[[3, 6], [5, 5], [7, 4]]` },
           {
             widget: 'plot', title: 'The common point of the two lines', x: [-1, 5], y: [-1, 10],
@@ -30,7 +30,7 @@ def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
           { code: lean`example : (5 : ℝ) = 2 * 2 + 1 ∧ (5 : ℝ) = -2 + 7 := by
   constructor
   · norm_num
-  · norm_num`, name: "Scratch.lean" },
+  · norm_num`, name: "Lean example" },
           "The conjunction here establishes that the point works. Could there be another shared point? Choose an arbitrary pair meeting the requirements and find what the equations force. This is the other direction of the argument you learned in lesson 16.",
         ],
       },
@@ -45,7 +45,7 @@ def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
   constructor
   · exact hx
   · rw [ha, hx]
-    norm_num`, name: "Scratch.lean" },
+    norm_num`, name: "Lean example" },
           "The first rewrite changes the second hypothesis. It leaves `ha` available for the final substitution. The temporary fact `hx` supplies the first part of the answer and lets you evaluate $y$ in the second. `constructor` asks for both coordinates; neither alone identifies the point.",
         ],
       },
@@ -57,7 +57,7 @@ def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
     x = 2 ∧ y = 5 := by
   constructor
   · linarith
-  · linarith`, name: "Scratch.lean" },
+  · linarith`, name: "Lean example" },
           "Compare the two proofs at the moment each uses both hypotheses. Substitution replaces the letter by a formula for its value. Elimination combines equations so its coefficient is zero. In the short proof `linarith` finds linear combinations of the facts you give it. On paper you can still say which combination gave you the first coordinate.",
         ],
       },
@@ -66,10 +66,10 @@ def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
         body: [
           "What if the new line were $y=2x+4$? The same input would have to give both $2x+1$ and $2x+4$. Subtract $2x$ and you demand $1=4$. In Lean the hypotheses lead to `False`. Two parallel lines with different intercepts have no point in common.",
           { code: lean`example (x y : ℝ) (ha : y = 2 * x + 1) (hb : y = 2 * x + 4) : False := by
-  linarith`, name: "Scratch.lean" },
+  linarith`, name: "Lean example" },
           "What if the second equation were $2y=4x+2$? Dividing it by 2 recovers the first. Every point of the first line also satisfies the second; the two equations trace one coincident line.",
           { code: lean`example (x y : ℝ) (h : y = 2 * x + 1) : 2 * y = 4 * x + 2 := by
-  linarith`, name: "Scratch.lean" },
+  linarith`, name: "Lean example" },
           "“All points of the line” matters. For instance $(0,1)$ works in both coincident equations but $(0,0)$ fails both. Coincidence gives infinitely many solutions without making every pair a solution.",
         ],
       },
@@ -136,13 +136,9 @@ def routeB (x : ℚ) : ℚ := -x + 7`, name: "Scratch.lean" },
     challenges: [{
       id: "lab-36-two-lines", kind: "lab", level: "core", title: "Solve for two unknowns at the ticket desk",
       prompt: [
-        "Download the lab and open it in your maths_workbook project.",
-        ...fetchLab("36"),
         "Run the rate warm-up, then solve the three systems on paper before completing the conclusions in Lean. For each candidate check both original equations. Use exact fractions where needed.",
         "Read the ticket story twice: once for the count and once for the money. Write your own theorem and state what both letters measure. Your written explanation should make sense to a colleague who has never read a Lean proof.",
         { details: "Compare your explanation", body: ["Write the two quantities and units. Explain the count equation and the takings equation. Describe how charging the lower price for every ticket eliminates one unknown. Check both totals and that the two answers are admissible counts."] },
-        checkLab("36"),
-        solution("36"),
       ],
       hints: [
         "For exercise 3, adding the equations removes y. For exercise 4 substitute 2x for y in the second rule.",

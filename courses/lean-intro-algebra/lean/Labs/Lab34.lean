@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 34 · Lines
 
-Open this file in your maths_workbook project. From that folder run `lake lean Lab34.lean`.
-Finish the core work when Lean reports no errors or unfinished required proofs and your notebook
-contains the requested predictions and explanations. A stretch exercise is optional.
+Predict one extra row of each table. Check the `#eval` results and test whether both points
+lie on the line you found.
+Finish with no errors and no holes left.
 -/
 
 public section

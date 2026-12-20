@@ -1,6 +1,6 @@
 // Lesson 42: The quadratic formula.
 (() => {
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
   (window.C_LESSONS ||= []).push({
     id: "quadratic-formula",
     category: parts[8],
@@ -19,7 +19,7 @@
             code: String.raw`theorem discriminant_identity (a b c x : ℝ) :
     (2 * a * x + b)^2 = 4 * a * (a * x^2 + b * x + c) + (b^2 - 4 * a * c) := by
   ring`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Write $D=b^2-4ac$. If a real number s satisfies $s^2=D$, the new equation is $(2ax+b)^2=s^2$. Lesson 39 tells you that $2ax+b=s$ or $2ax+b=-s$. In each case subtract b, then divide by $2a$. The two fractions below are the answers. You used the assumption on a at the division step.",
           { math: "x=\\frac{-b+s}{2a}\\qquad\\text{or}\\qquad x=\\frac{-b-s}{2a}" },
@@ -33,7 +33,7 @@
             code: String.raw`theorem formula_with_witness (a b c s x : ℝ) (ha : a ≠ 0) (hs : discrim a b c = s * s) :
     a * (x * x) + b * x + c = 0 ↔ x = (-b + s) / (2 * a) ∨ x = (-b - s) / (2 * a) := by
   exact quadratic_eq_zero_iff ha hs x`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The input s is a witness. For a numeric square such as 25, five is a convenient choice. Minus five would also satisfy the premise and would exchange the order of the answers. When $D\\ge0$, the nonnegative real square root gives a witness via `Real.sq_sqrt` from lesson 30. When $D<0$, there is no real witness.",
           "Notice how Lean writes the left side: `a * (x * x) + b * x + c`. A handwritten quadratic often has a subtraction or an implicit leading one. The two forms describe identical arithmetic but can have different syntax. A short identity checked with `ring` will let you rewrite to the form the theorem expects.",
@@ -43,7 +43,7 @@
         title: "Apply it to the familiar two roots",
         body: [
           "Copy the three coefficients of $x^2-4x+3$ with their signs: $a=1$, $b=-4$, $c=3$. Calculate the discriminant before looking for a witness. For comparison, do the same for $2x^2+x-3$.",
-          { code: "#eval [(-4 : ℚ)^2 - 4 * 1 * 3, (1 : ℚ)^2 - 4 * 2 * (-3)]", name: "Scratch.lean" },
+          { code: "#eval [(-4 : ℚ)^2 - 4 * 1 * 3, (1 : ℚ)^2 - 4 * 2 * (-3)]", name: "Lean example" },
           { text: "[4, 25]" },
           "For the course quadratic the discriminant is four, so take $s=2$. The two numerators are $4+2$ and $4-2$, and each denominator is two. That gives three and one. In lesson 38 the factors gave them the other way round. Read the two statements as sets of possible inputs and they agree.",
           {
@@ -53,7 +53,7 @@
   have form : x^2 - 4 * x + 3 = 1 * (x * x) + (-4) * x + 3 := by ring
   rw [form, quadratic_eq_zero_iff ha hd]
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The lines `ha` and `hd` discharge the two assumptions separately. Writing `norm_num [discrim]` asks the numerical tactic to use the definition when it checks the witness. The `form` line connects our spelling to the theorem. Rewriting with that theorem gives the two fractions; the final `norm_num` reduces them to the numbers you already found on paper.",
         ],
@@ -69,7 +69,7 @@
   have form : 2 * x^2 + x - 3 = 2 * (x * x) + 1 * x + (-3) := by ring
   rw [form, quadratic_eq_zero_iff ha hd]
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Check the fraction by substitution: twice $9/4$ gives $9/2$. Adding $-3/2$ and subtracting three leaves zero. Substitution is a useful independent check on signs, even though the equivalence has already proved that both roots work.",
         ],
@@ -136,8 +136,6 @@
         level: "core",
         title: "Use the theorem with a square witness",
         prompt: [
-          "Save Lab42.lean in your maths_workbook project, then work through the numbered exercises in order.",
-          ...fetchLab('42'),
           "Compute the three discriminants on paper in exercise 2 before running your list. For each of the next two exercises supply the leading coefficient, the witness and its check. Write the two fractions before reducing them.",
           "Compare your solution of the course quadratic with its factorization from lesson 38. In the optional last exercise show why the discriminant appears in the first place.",
           {
@@ -146,8 +144,6 @@
               "Identify the coefficient that permits division and show that the chosen witness really squares to D. In the comparison explain both the order of the roots and why neither method misses any.",
             ],
           },
-          checkLab('42'),
-          solution('42'),
         ],
         hints: [
           "Include the minus sign when copying b or c.",

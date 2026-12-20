@@ -5,12 +5,9 @@ public import Mathlib
 /-!
 # Lab 13 · Using what you are given
 
-Three sections: Again, Prove and Stretch. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab13.lean
-
-You are done when it prints no errors, and any warning about `sorry` is in the Stretch section,
-which you may leave for later.
+Press Check, then Show goals. Read the hypothesis above ⊢. Compare the goal on the rewrite
+line with the one on the following tactic line.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section
@@ -29,14 +26,13 @@ theorem consecutive_squares (n : ℝ) : (n + 1)^2 - n^2 = 2 * n + 1 := by
 
 /-! ## Prove
 
-Every statement from here on has a hypothesis. Before you type, put the cursor at the start of
-the proof and read the goal panel: what you have is above the line, and what you must show is
-below it.
+Every statement from here on has a hypothesis. Use Show goals after Check and put the cursor
+on the first tactic or proof hole. What you have is above ⊢. What you must show follows it.
 
 ### 2. One line missing (warm-up)
 
-`rw [h]` has already put 5 in place of x. Put the cursor after it, read the goal that is left,
-and finish the proof. -/
+`rw [h]` puts 5 in place of x. Move from that line to the `sorry` below to see the new goal.
+Then finish the proof. -/
 
 theorem given_five (x : ℝ) (h : x = 5) : x + 2 = 7 := by
   rw [h]
@@ -82,7 +78,7 @@ theorem one_more (a b : ℝ) (h : a = b + 1) : a^2 - b^2 = 2 * b + 1 := by
 ### 7. Two given facts (stretch)
 
 Two hypotheses, `h1` and `h2`, and each needs a `rw` of its own. The order matters: `rw [h1]`
-looks for x in the goal, and `rw [h2]` looks for y. Watch the goal panel after each line. -/
+looks for x in the goal, and `rw [h2]` looks for y. Compare the goals before the two rewrites. -/
 
 theorem two_given (x y : ℝ) (h1 : x = 3) (h2 : y = 2 * x) : x + y = 9 := by
   sorry

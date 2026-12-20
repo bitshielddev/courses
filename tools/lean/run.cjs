@@ -1,9 +1,9 @@
 // How the Lean tools run Lean on one file, shared by checks.cjs and fill-guards.cjs.
 //
-// `lake lean <file>` elaborates the file the way the learner's editor does: it builds the file's
+// `lake lean <file>` elaborates the file with the checker's project settings. It builds the file's
 // imports and applies the root package's `[leanOptions]`. `lake env lean` and plain `lean` skip
 // those options, so a Mathlib project (whose template turns on `pp.unicode.fun` and Mathlib's
-// linters) would print goals and messages differently from the editor.
+// linters) would print goals and messages differently from the workspace.
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');

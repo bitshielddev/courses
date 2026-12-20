@@ -2,7 +2,6 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const part = 'Part 3 · Specifications';
-  const { fetchLab, checkLab, solution } = window.LEAN_COURSE;
 
   (window.C_LESSONS ||= []).push(
     {
@@ -24,7 +23,7 @@
 
 def insertionSort : List Nat → List Nat
   | [] => []
-  | x :: rest => insertSorted x (insertionSort rest)`, name: 'Scratch.lean' },
+  | x :: rest => insertSorted x (insertionSort rest)`, name: 'Lean example' },
             '`insertSorted` puts one element into its place in a list that is already in order. `insertionSort` sorts the rest of the list, then inserts the first element. `#eval insertionSort [3, 1, 2, 3, 0]` gives `[0, 1, 2, 3, 3]`.',
             { compare: 'Python’s documentation says that `sorted` returns “a new sorted list from the items in iterable”. That sentence has two halves, and the second one, “from the items”, is easy to read past. Each half becomes part of the theorem, and you are about to see what happens when one is left out.' },
           ],
@@ -35,19 +34,19 @@ def insertionSort : List Nat → List Nat
             'A list is in order when its first element is at most everything after it, and the rest is in order too. That sentence is a recursive definition.',
             { code: lean`def Sorted : List Nat → Prop
   | [] => True
-  | x :: rest => (∀ y ∈ rest, x ≤ y) ∧ Sorted rest`, name: 'Scratch.lean' },
+  | x :: rest => (∀ y ∈ rest, x ≤ y) ∧ Sorted rest`, name: 'Lean example' },
             'It returns a `Prop`: for each list, a claim. `simp [Sorted]` settles the claim for a particular list.',
             { code: lean`example : Sorted [1, 2, 2, 5] := by
   simp [Sorted]
 
 example : ¬Sorted [2, 1] := by
-  simp [Sorted]`, name: 'Scratch.lean' },
+  simp [Sorted]`, name: 'Lean example' },
             'So the specification could be: for every `xs`, `Sorted (insertionSort xs)`. Before proving that, ask what else satisfies it.',
             { code: lean`def lazySort (_ : List Nat) : List Nat :=
   []
 
 theorem lazySort_sorted (xs : List Nat) : Sorted (lazySort xs) := by
-  simp [lazySort, Sorted]`, name: 'Scratch.lean' },
+  simp [lazySort, Sorted]`, name: 'Lean example' },
             'That is a real theorem, checked by Lean, about a function that throws its input away. The proof is correct. The specification is too weak to be worth proving.',
           ],
         },
@@ -66,7 +65,7 @@ theorem zeros_sorted (xs : List Nat) : Sorted (zeros xs) := by
     exact ih
 
 theorem zeros_length (xs : List Nat) : (zeros xs).length = xs.length := by
-  simp [zeros]`, name: 'Scratch.lean' },
+  simp [zeros]`, name: 'Lean example' },
             '`zeros [3, 1, 2]` is `[0, 0, 0]`: in order, and three long. The `at *` after `simp` means “in the goal and in every hypothesis”.',
             'Each patch rules out the last wrong program and lets in another. Guessing at properties will not get you there. Go back to the sentence: the output is made **from the items** of the input.',
           ],
@@ -86,7 +85,7 @@ theorem zeros_length (xs : List Nat) : (zeros xs).length = xs.length := by
             { code: lean`theorem zeros_wrong : ¬∀ (xs : List Nat) (v : Nat), (zeros xs).count v = xs.count v := by
   intro h
   have h1 := h [1] 1
-  simp [zeros] at h1`, name: 'Scratch.lean' },
+  simp [zeros] at h1`, name: 'Lean example' },
             { text: lean`h1 : List.count 1 (zeros [1]) = List.count 1 [1]
 ⊢ False` },
             'The left side of `h1` is 0 and the right side is 1. `simp` reduces `h1` to `False`, and a false hypothesis closes any goal.',
@@ -113,8 +112,8 @@ theorem insertSorted_sorted (x : Nat) (xs : List Nat) (h : Sorted xs) : Sorted (
     · simp [Sorted]
       grind
     · simp [Sorted, mem_insertSorted]
-      grind`, name: 'Scratch.lean' },
-            'Follow the second branch of the `split`, where `x` is larger than `y` and so goes somewhere in `rest`. Before the last `grind`, the goal panel shows this.',
+      grind`, name: 'Lean example' },
+            'Follow the second branch of the `split`, where `x` is larger than `y` and so goes somewhere in `rest`. Here is the goal before the last `grind`.',
             { text: lean`case cons.isFalse
 x y : Nat
 rest : List Nat
@@ -130,7 +129,7 @@ h✝ : ¬x ≤ y
   | nil => simp [insertionSort, Sorted]
   | cons x rest ih =>
     simp [insertionSort]
-    exact insertSorted_sorted x (insertionSort rest) ih`, name: 'Scratch.lean' },
+    exact insertSorted_sorted x (insertionSort rest) ih`, name: 'Lean example' },
           ],
         },
         {
@@ -145,7 +144,7 @@ h✝ : ¬x ≤ y
 theorem count_insertionSort (v : Nat) (xs : List Nat) : (insertionSort xs).count v = xs.count v := by
   induction xs with
   | nil => rfl
-  | cons x rest ih => simp [insertionSort, count_insertSorted, List.count_cons, ih]`, name: 'Scratch.lean' },
+  | cons x rest ih => simp [insertionSort, count_insertSorted, List.count_cons, ih]`, name: 'Lean example' },
             'With both halves proved, `insertionSort_correct` above is three lines. Notice how the work was divided. You chose the specification, the helper theorems and the inductions. Automation did every case.',
           ],
         },
@@ -173,7 +172,7 @@ def decode : List (Nat × Nat) → List Nat
 theorem decode_encode (xs : List Nat) : decode (encode xs) = xs := by
   induction xs with
   | nil => rfl
-  | cons x rest ih => grind [encode, decode]`, name: 'Scratch.lean' },
+  | cons x rest ih => grind [encode, decode]`, name: 'Lean example' },
             'A specification can be wrong in the same way a program can, so test it the same way. Write the definition, then check it against examples where you know the answer, including ones where it should be false.',
             { code: lean`def IsMax (m : Nat) (xs : List Nat) : Prop :=
   m ∈ xs ∧ ∀ x ∈ xs, x ≤ m
@@ -184,7 +183,7 @@ example : IsMax 3 [1, 3, 2] := by
 
 example : ¬IsMax 5 [1, 3, 2] := by
   unfold IsMax
-  decide`, name: 'Scratch.lean' },
+  decide`, name: 'Lean example' },
             'The second example is the important one. Leave out `m ∈ xs`, and 5 counts as the maximum of `[1, 3, 2]`, because it is at least as large as every element. The negative test catches that.',
           ],
         },
@@ -262,23 +261,19 @@ theorem dropAll_subset (xs : List Nat) : ∀ v ∈ dropAll xs, v ∈ xs := by
       challenges: [{
         id: 'lab-08-specifications', kind: 'lab', level: 'core', title: 'Write a specification and finish a proof',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('08'),
           'The lab has four parts. In part 1 you prove that a wrong program meets a weak specification, then prove that it fails the right one.',
-          'In part 2 you write a specification yourself. The hole is a definition, and three tests below it tell you whether your statement says what you meant.',
+          'In part 2 you write a specification yourself. Press **Check** after filling in `IsMax`. Inspect the three `example` proofs below it. If one fails, look at which value it proposes as the maximum.',
           { code: lean`def IsMax (m : Nat) (xs : List Nat) : Prop :=
   sorry` },
           'In part 3 you finish the sorting proof from the lesson: the half about counts. Part 4 is the round trip.',
-          checkLab('08'),
-          solution('08'),
         ],
         hints: [
           'Exercise 2 follows `zeros_wrong` in the lesson line for line: `intro h`, then `have h1 := h [1] 1`, then `simp [zeros] at h1`.',
           'Exercise 3: the maximum of a list is an element of the list, and no element is larger. Two claims joined by `∧`.',
-          'Exercises 5 to 7 are in the lesson under “Proving the second half”. Type them in and watch the goals. For the stretch, `grind [encode, decode]` closes the second case of the induction.',
+          'For exercises 5 to 7, revisit “Proving the second half” under **Learn**. After checking your proof, use **Show goals** to see where the induction hypothesis applies. For the stretch, `grind [encode, decode]` closes the second case of the induction.',
         ],
         checks: [
-          '`lean Lab08.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'My definition of `IsMax` passes all three tests, including the two where it must be false.',
           'I can say which wrong program each half of the sorting specification rules out.',
         ],
@@ -321,16 +316,16 @@ i : Nat
             { code: lean`def firstTwo (a : Array Nat) (h : a.size ≥ 2) : Nat :=
   a[0] + a[1]
 
-#eval firstTwo #[10, 20, 30] (by decide)`, name: 'Scratch.lean' },
+#eval firstTwo #[10, 20, 30] (by decide)`, name: 'Lean example' },
             'The second way is to test. Writing `if h : …` gives the outcome of the test a name, so the branch where it succeeded has a proof to use.',
             { code: lean`def getOr (a : Array Nat) (i fallback : Nat) : Nat :=
-  if h : i < a.size then a[i] else fallback`, name: 'Scratch.lean' },
+  if h : i < a.size then a[i] else fallback`, name: 'Lean example' },
             'The third way is to change the type of the index. `Fin n` is the type of natural numbers below `n`. A value of it is a number together with a proof that it is small enough, so an index of type `Fin a.size` is always valid.',
             { code: lean`def pickFin (a : Array Nat) (i : Fin a.size) : Nat :=
   a[i]
 
 def nextSlot (i : Fin 4) : Fin 4 :=
-  ⟨(i.val + 1) % 4, by omega⟩`, name: 'Scratch.lean' },
+  ⟨(i.val + 1) % 4, by omega⟩`, name: 'Lean example' },
             'The angle brackets build a `Fin 4` from its two parts: the number, and the proof that it is below 4. `nextSlot 3` is `0`.',
             { compare: 'In Python you choose between `a[i]`, which may raise `IndexError`, and a guard such as `if i < len(a)`. The guard and the access are separate lines, and nothing connects them: delete the guard and the code still runs until the day it fails. In Lean the access does not compile without the guard, or without a promise from the caller.' },
           ],
@@ -346,7 +341,7 @@ def five : Pos :=
   ⟨5, by decide⟩
 
 def safeDiv (a : Nat) (b : Pos) : Nat :=
-  a / b.val`, name: 'Scratch.lean' },
+  a / b.val`, name: 'Lean example' },
             '`b.val` is the number. The proof is there too, as `b.property`. A value that breaks the condition cannot be built.',
             { code: lean`def zero : Pos :=
   ⟨0, by decide⟩` },
@@ -366,7 +361,7 @@ is false` },
   ok : lo ≤ hi
 
 def tenToTwenty : Range :=
-  { lo := 10, hi := 20, ok := by decide }`, name: 'Scratch.lean' },
+  { lo := 10, hi := 20, ok := by decide }`, name: 'Lean example' },
             'A range with its ends the wrong way round does not compile.',
             { code: lean`def backwards : Range :=
   { lo := 20, hi := 10, ok := by decide }` },
@@ -380,14 +375,14 @@ is false` },
 theorem Range.lo_add_width (r : Range) : r.lo + r.width = r.hi := by
   have h := r.ok
   unfold Range.width
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             { text: lean`r : Range
 h : r.lo ≤ r.hi
 ⊢ r.lo + (r.hi - r.lo) = r.hi` },
             'Without `h` this goal is false, because subtraction stops at zero. The invariant is what makes the function make sense.',
             'A function that returns a `Range` has to prove the invariant for the value it builds.',
             { code: lean`def Range.shift (r : Range) (d : Nat) : Range :=
-  { lo := r.lo + d, hi := r.hi + d, ok := by have h := r.ok; omega }`, name: 'Scratch.lean' },
+  { lo := r.lo + d, hi := r.hi + d, ok := by have h := r.ok; omega }`, name: 'Lean example' },
             { compare: 'The Python version checks in `__post_init__` and raises `ValueError`. That check runs every time a range is made, it runs late, and a later assignment to `r.lo` can break what it established. In Lean the check is made once per place in the source that builds a `Range`, before the program exists, and values cannot be changed afterwards. The invariant holds for the lifetime of the value.' },
           ],
         },
@@ -406,7 +401,7 @@ theorem Percent.complement_complement (p : Percent) : p.complement.complement = 
   cases p with
   | mk v h =>
     simp [Percent.complement]
-    omega`, name: 'Scratch.lean' },
+    omega`, name: 'Lean example' },
             '`cases p with | mk v h` takes the structure apart into its number `v` and its proof `h`. After `simp`, the goal is about the number alone.',
             { text: lean`case mk
 v : Nat
@@ -427,11 +422,11 @@ def SortedList.empty : SortedList :=
   { items := [], sorted := by simp [Sorted] }
 
 def SortedList.insert (s : SortedList) (x : Nat) : SortedList :=
-  { items := insertSorted x s.items, sorted := insertSorted_sorted x s.items s.sorted }`, name: 'Scratch.lean' },
+  { items := insertSorted x s.items, sorted := insertSorted_sorted x s.items s.sorted }`, name: 'Lean example' },
             'There are two ways to get a `SortedList`: start empty, or insert into one you have. Each proves the invariant. So any `SortedList` you are handed is in order, however it was made and whoever made it. A function that needs sorted input, such as the binary search in the next lesson, can ask for one and need no hypothesis.',
             'A type can also carry a number. `Vector Nat n` is an array of exactly `n` numbers, and the length is checked by the type checker.',
             { code: lean`def dot {n : Nat} (a b : Vector Nat n) : Nat :=
-  (a.zipWith (· * ·) b).sum`, name: 'Scratch.lean' },
+  (a.zipWith (· * ·) b).sum`, name: 'Lean example' },
             '`dot #v[1, 2, 3] #v[4, 5, 6]` is 32. Give it vectors of different lengths and it is a type error.',
             { text: lean`Application type mismatch: The argument
   #v[4, 5]
@@ -519,15 +514,12 @@ but is expected to have type
       challenges: [{
         id: 'lab-09-proof-carrying-types', kind: 'lab', level: 'core', title: 'Put facts into types',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('09'),
           'Some holes are values and some are proofs. A proof field is filled like any other field.',
           { code: lean`def Range.lower (r : Range) : Range :=
   sorry` },
           'Exercises 4 to 6 build up a `Range` that can be split at its midpoint, which is the step binary search takes. Prove the theorem about the midpoint first. Its two halves are then exactly the proofs the two smaller ranges need.',
+          'In exercise 7, put each tactic on its own line. Press **Check** and use **Show goals** to compare the goal on `simp` with the one on the next tactic. What happened to the proof field?',
           'The stretch exercise builds a `SortedList` interface from the theorems of lesson 8, which are repeated in the file.',
-          checkLab('09'),
-          solution('09'),
         ],
         hints: [
           'Exercise 2: `if h : a.size > 0 then a[a.size - 1] else fallback`. The name `h` is what makes the index acceptable.',
@@ -535,12 +527,12 @@ but is expected to have type
           'Exercise 6: `simp [Range.lower, Range.upper, Range.width, Range.mid]` unfolds everything, and `omega` finishes once `have h := r.ok` is above the line.',
         ],
         checks: [
-          '`lean Lab09.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'I filled a proof field with a theorem I had just proved.',
           'In exercise 7, I saw the goal after `cases` and `simp`, with the proof field gone.',
         ],
         notes: [
-          { label: 'The goal in exercise 7', placeholder: 'Paste the goal panel after simp [Percent.complement].' },
+          { label: 'The goal in exercise 7', placeholder: 'Copy the goal on the tactic that follows simp [Percent.complement].' },
         ],
       }],
     },
@@ -581,7 +573,7 @@ but is expected to have type
 termination_by hi - lo
 
 def bisectLeft (a : Array Nat) (x : Nat) : Nat :=
-  bisect a x 0 a.size (Nat.le_refl _)`, name: 'Scratch.lean' },
+  bisect a x 0 a.size (Nat.le_refl _)`, name: 'Lean example' },
             'Everything from lesson 9 is at work. The argument `h` promises that `hi` is within the array. The test is named `hlt`. From those two facts Lean proves that `a[mid]` is in range. The second recursive call has a new upper bound, so it owes a new promise, `mid ≤ a.size`, and `by omega` supplies it. `Nat.le_refl _` is the proof that `a.size ≤ a.size`.',
             'The measure `hi - lo` is the width of the range still to be searched. Lean proved, without being asked, that it gets smaller in both recursive calls. Written out as theorems, the facts it used look like this.',
             { code: lean`example (lo hi size : Nat) (hlt : lo < hi) (h : hi ≤ size) : lo + (hi - lo) / 2 < size := by
@@ -608,7 +600,7 @@ h✝ : a[mid] < x
           body: [
             'First, what “sorted” means for an array: an earlier position never holds a larger element.',
             { code: lean`def SortedArray (a : Array Nat) : Prop :=
-  ∀ i j (hi : i < a.size) (hj : j < a.size), i ≤ j → a[i] ≤ a[j]`, name: 'Scratch.lean' },
+  ∀ i j (hi : i < a.size) (hj : j < a.size), i ≤ j → a[i] ≤ a[j]`, name: 'Lean example' },
             'The binders `(hi : i < a.size)` are there because the statement mentions `a[i]`. Even inside a theorem, indexing needs its proof.',
             'Then the documentation’s two sentences, and one more saying that the answer is a valid position.',
             { code: lean`theorem bisectLeft_spec (a : Array Nat) (x : Nat) (hs : SortedArray a) :
@@ -631,7 +623,7 @@ h✝ : a[mid] < x
   | case2 lo hi h hlt mid hmid ih =>
     have h1 := ih (by omega)
     omega
-  | case3 lo hi h hlt => omega`, name: 'Scratch.lean' },
+  | case3 lo hi h hlt => omega`, name: 'Lean example' },
             'Case 1 is the path where `a[mid] < x` and the search moved right. The function has been unfolded, so the goal already talks about the recursive call.',
             { text: lean`mid : Nat := lo + (hi - lo) / 2
 hmid : a[mid] < x
@@ -675,7 +667,7 @@ hle : lo ≤ hi
     constructor
     · exact below
     · intro i hi' hi2
-      exact above i hi' (by omega)`, name: 'Scratch.lean' },
+      exact above i hi' (by omega)`, name: 'Lean example' },
             'It is long, and every line is forced. Take case 1. The search moved right, to the range from `mid + 1` to `hi`. `apply ih` says: the conclusion holds for the smaller range, provided its three hypotheses do. So there are three goals. The bounds are still in order. `above` is unchanged, because `hi` did not move. And `below` must be proved again for the new left edge, `mid + 1`.',
             { text: lean`i : Nat
 hi' : i < a.size
@@ -705,12 +697,12 @@ h1 : a[i] ≤ a[mid]
     · intro i _ hi2
       omega
     · intro i hi' hi2
-      omega`, name: 'Scratch.lean' },
+      omega`, name: 'Lean example' },
             'From here on, nobody needs to read `bisect` again. A caller reasons from the specification alone. For example: if `x` is in the array at position `i`, the search returns a position no later than `i`.',
             { code: lean`theorem bisectLeft_le_of_eq (a : Array Nat) (x : Nat) (hs : SortedArray a)
     (i : Nat) (hi : i < a.size) (hx : a[i] = x) : bisectLeft a x ≤ i := by
   have h1 := (bisectLeft_spec a x hs).2.1 i hi
-  omega`, name: 'Scratch.lean' },
+  omega`, name: 'Lean example' },
             'Be exact about what has been established. For every sorted array and every `x`, the function returns the dividing point. It has not been shown to run in logarithmic time: nothing here counts steps. And for an array that is not sorted the theorem is silent, because its hypothesis cannot be supplied.',
             { compare: 'The Python version has the same invariant. It lives in the programmer’s head, or in a comment, and nothing checks that the loop maintains it. The Lean version states it as `below` and `above`, and the proof is the check. If you change `mid + 1` to `mid`, or `<` to `≤`, some line of the proof stops working, and the goal it leaves tells you which case you broke.' },
           ],
@@ -791,8 +783,6 @@ hi2 : i < mid + 1
       challenges: [{
         id: 'lab-10-binary-search', kind: 'lab', level: 'core', title: 'Verify bisect_right',
         prompt: [
-          'Put the lab file in your project folder and open it.',
-          ...fetchLab('10'),
           'The lesson verified `bisect_left`. In this lab you verify its sibling, which returns the first position whose element is **greater** than `x`. The function is given.',
           { code: lean`def upper (a : Array Nat) (x lo hi : Nat) (h : hi ≤ a.size) : Nat :=
   if hlt : lo < hi then
@@ -801,10 +791,8 @@ hi2 : i < mid + 1
     else upper a x (mid + 1) hi h
   else lo
 termination_by hi - lo` },
-          'Its proofs have the shape of the lesson’s. The difference is that the two branches have changed places: here the first case moves `hi`, and the second moves `lo`. Keep the lesson open and adapt each step. When you are unsure, read the goal: it says which bound moved.',
+          'Adapt the proofs from **Learn**. Here the first case moves `hi` and the second moves `lo`. Press **Check** after each case, then **Show goals**. In exercise 3, compare the goal on `have h1 := hs …` with the one on the next tactic. What new fact does sortedness give you?',
           'Exercise 5 uses the finished specification without looking inside the function. Exercise 6 combines the two searches.',
-          checkLab('10'),
-          solution('10'),
         ],
         hints: [
           'Exercise 2: both recursive cases are `have h1 := ih (by omega)` followed by `omega`.',
@@ -812,7 +800,7 @@ termination_by hi - lo` },
           'Exercise 6: after `by_cases c : bisectRight a x < bisectLeft a x`, apply the second line of `bisectLeft_spec` and the third line of `bisectRight_spec` to the position `bisectRight a x`. One says the element there is less than `x`, and the other says it is greater.',
         ],
         checks: [
-          '`lean Lab10.lean` prints nothing: no errors and no `sorry` warnings.',
+          'I pressed **Check** and Lean accepted the whole lab with no holes left.',
           'In exercise 3, I can point to the one line in each case that uses the fact that the array is sorted.',
           'In exercise 5, I proved a fact about the search from its specification alone.',
         ],

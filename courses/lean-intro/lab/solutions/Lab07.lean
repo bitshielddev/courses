@@ -1,13 +1,8 @@
 /-!
 # Lab 07 · Automation
 
-Replace every `sorry`. You are done when this command prints nothing:
-
-    lean Lab07.lean
-
-The first six can each be closed by one tactic, sometimes after unfolding a definition.
-Choosing it is the exercise: `decide`, `omega`, `simp` or `grind`. Try the wrong ones too, and
-read what they say. The rest need a first step from you before automation can finish.
+For the first six, choose among `decide`, `omega`, `simp` and `grind`. Try a wrong
+tactic, press Check and inspect its error. You may need more than one tactic.
 -/
 
 def distance (a b : Nat) : Nat :=
@@ -91,8 +86,8 @@ theorem countTrue_le (bs : List Bool) : countTrue bs ≤ bs.length := by
 
 /-! ## 10. Stretch: a false claim
 
-`omega` rejects this, because it is false. Find numbers that break it with `#eval`. Then add
-the weakest hypothesis that makes the claim true, and prove it. -/
+`omega` rejects the original claim. Find numbers that break it with `#eval`. Then add
+a hypothesis about `b` and `c` that makes the claim true, and prove it. -/
 
 theorem ex10 (a b c : Nat) (h : c ≤ b) : a + (b - c) = a + b - c := by
   omega

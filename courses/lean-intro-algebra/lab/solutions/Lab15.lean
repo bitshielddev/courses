@@ -5,11 +5,9 @@ public import Mathlib
 /-!
 # Lab 15 · Linear steps, all at once
 
-Two sections: Again and Prove. Check the file from the `maths_workbook` folder with
-
-    lake lean Lab15.lean
-
-You are done when it prints nothing at all: no errors, and no warning about `sorry`.
+Write the answers into the statements before the proofs. After Check, use Show goals to
+compare each target with its hypothesis.
+Finish with no errors and no holes left.
 -/
 
 public section

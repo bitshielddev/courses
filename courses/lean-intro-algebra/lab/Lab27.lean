@@ -5,9 +5,9 @@ public import Mathlib
 /-!
 # Lab 27 · Equations with fractions
 
-Check this file with `lake lean Lab27.lean` in your maths_workbook folder.
-Finish the numbered exercises and record the requested observations in the workbook tab.
-Only the optional Stretch section may still have a warning about `sorry`.
+Record the excluded values first. Check both directions, then compare the cleared equation
+with the original domain in the notebook.
+Finish with no errors. Only the optional Stretch section may still use `sorry`.
 -/
 
 public section

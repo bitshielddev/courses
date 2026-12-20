@@ -1,7 +1,7 @@
 // Lesson 19 · Less than, on the number line
 (() => {
   const lean = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "order",
@@ -21,16 +21,16 @@
         body: [
           "In lesson 18 you found a number that made a bill come to an exact total. A different customer sets a limit on the bill. Many totals can fit under a limit. We need a way to describe all of them and to say what happens exactly at the limit.",
           "Start with a smaller comparison. A third and a quarter are easy to picture, but which is farther along the number line, $3/7$ or $4/9$? Their numerators and denominators both increase. Guess an order, then ask Lean about it over the rationals.",
-          { code: lean`#eval (3 / 7 : ℚ) < 4 / 9`, name: "Scratch.lean" },
+          { code: lean`#eval (3 / 7 : ℚ) < 4 / 9`, name: "Lean example" },
           { text: lean`true` },
           "Lean returns a truth value for this particular comparison. To see the arithmetic behind it, give both fractions the same unit. A seventh is nine sixty-thirds, and a ninth is seven sixty-thirds. Count those units on each side.",
-          { code: lean`#eval [(3 * 9 : ℚ), 4 * 7]`, name: "Scratch.lean" },
+          { code: lean`#eval [(3 * 9 : ℚ), 4 * 7]`, name: "Lean example" },
           { text: lean`[27, 28]` },
           "You have 27 units on the left and 28 on the right. The gap is exactly one sixty-third. This argument also works for the same two fractions as real numbers. State the comparison there as a theorem, and let the command for numerical facts check it.",
           {
             code: lean`theorem compare_fractions : (3 / 7 : ℝ) < 4 / 9 := by
   norm_num`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
         ],
       },
@@ -51,9 +51,9 @@
             caption: 'Both rays continue left. The upper ray leaves 3 out (open circle). The lower ray includes 3 (filled dot).',
           },
           "Try the boundary itself in Lean. Predict the second result before you run the second line.",
-          { code: lean`#eval (3 : ℚ) < 3`, name: "Scratch.lean" },
+          { code: lean`#eval (3 : ℚ) < 3`, name: "Lean example" },
           { text: lean`false` },
-          { code: lean`#eval (3 : ℚ) ≤ 3`, name: "Scratch.lean" },
+          { code: lean`#eval (3 : ℚ) ≤ 3`, name: "Lean example" },
           { text: lean`true` },
           "You can also read a comparison starting at the other end. Saying $x>3$ puts $x$ to the right of 3, exactly as $3<x$ does. The same switch works for $x\\ge 3$ and $3\\le x$. Try reading each from its smaller end first.",
           { compare: "Python writes a weak comparison as <= or >=. In a Lean file, type `\\le` or `\\ge` followed by a space to enter the corresponding symbol." },
@@ -66,7 +66,7 @@
           {
             code: lean`theorem shift_right (a b : ℝ) (h : a < b) : a + 5 < b + 5 := by
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "The hypothesis gives the order before the move. The goal asks for the order afterwards. If you subtract the left side from the right side on paper, both copies of 5 disappear. The difference is still $b-a$, which was positive. The same calculation works for a move left, or for a weak comparison where the starting gap may be zero.",
           "Lesson 15 used `linarith` to combine linear equations. It can keep track of strict and weak inequalities while doing the same arithmetic. A numerical comparison with no letters can still go straight to `norm_num`.",
@@ -76,7 +76,7 @@
         title: "Solve both directions",
         body: [
           "A meter displays $2x+1$. The safe readings are strictly below 7. Try an input below 3, the boundary input 3, and an input above it. Which displayed readings are safe?",
-          { code: lean`#eval [2 * (2 : ℚ) + 1, 2 * 3 + 1, 2 * 4 + 1]`, name: "Scratch.lean" },
+          { code: lean`#eval [2 * (2 : ℚ) + 1, 2 * 3 + 1, 2 * 4 + 1]`, name: "Lean example" },
           { text: lean`[5, 7, 9]` },
           "Only 5 qualifies in this list. To find every safe input, subtract 1 from both sides of $2x+1<7$. Now $2x<6$. Think of the two sides as two equal copies of $x$ and two copies of 3. Halving these quantities preserves their order and gives $x<3$. Conversely, starting below 3, doubling and adding 1 always produces a reading below 7.",
           { math: "2x+1<7 \\iff x<3", theorem: "solve_below" },
@@ -87,7 +87,7 @@
     linarith
   · intro h
     linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Read the bullets the way you did for equations in lesson 17. The first starts with a safe reading and bounds the input. The second starts with an input inside the proposed range and checks its reading. If you include 3 by mistake, evaluate the reading there before trying to repair the proof.",
         ],
@@ -99,7 +99,7 @@
           {
             code: lean`theorem strict_chain (a b c : ℝ) (hab : a < b) (hbc : b ≤ c) : a < c := by
   linarith`,
-            name: "Scratch.lean",
+            name: "Lean example",
           },
           "Try drawing the limiting case $b=c$. The first move still separates $a$ from $c$. If both hypotheses had allowed equality, all three marks could coincide; the strongest conclusion available then would be a weak comparison. This is a quick check on which sign to put in a statement.",
           "All the moves so far slid marks along the line or scaled them by a positive constant. Lesson 20 tries a negative multiplier. Predict what multiplying by $-1$ does to the marks for 2 and 5.",
@@ -165,9 +165,7 @@
         level: "core",
         title: "Thresholds, boundaries and chains",
         prompt: [
-          "Open Lab19.lean in your maths_workbook project.",
-          ...fetchLab('19'),
-          "Translate the booking story first. In exercises 2 and 3, put the fractions over common denominators. Then use the file to check the comparisons you made on paper.",
+          "Translate the booking story first. In exercises 2 and 3, put the fractions over common denominators. Complete the proofs below and press **Check** to verify the comparisons you made on paper.",
           "In exercises 4 to 7, draw an endpoint or a pair of moving marks before writing a proof. Where the proposition contains a hole, supply the mathematical claim as well as its proof. Test the boundary of your final solution.",
           {
             details: "Compare your explanation",
@@ -175,8 +173,6 @@
               "Exercise 7 has boundary 3. The value on the left is 15 there, so equality must be included. Moving from either side of the equivalence to the other uses only linear steps.",
             ],
           },
-          checkLab('19'),
-          solution('19'),
         ],
         hints: [
           "For exercise 1, separate the fixed fee from the cost per hour and check your answer in the original bill.",

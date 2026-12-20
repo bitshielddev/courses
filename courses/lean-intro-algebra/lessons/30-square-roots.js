@@ -2,7 +2,7 @@
 (() => {
   const lean = String.raw;
   const tex = String.raw;
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: "square-roots",
@@ -16,22 +16,22 @@
         title: "Which square root?",
         body: [
           "Lesson 29 showed why typing a division into an unlabelled exponent can produce an unexpected answer. For a real square root Lean has a separate operation. Start with the two numbers whose square is 9.",
-          { code: lean`#eval [(-3 : ℚ)^2, (3 : ℚ)^2]`, name: "Scratch.lean" },
+          { code: lean`#eval [(-3 : ℚ)^2, (3 : ℚ)^2]`, name: "Lean example" },
           { text: lean`[9, 9]` },
           "Both $3$ and $-3$ answer “which numbers square to 9?” A function must return one value for one input. The **principal square root** chooses the nonnegative answer. The mark $\\sqrt{9}$ means that particular number. To type `√` in the Lean editor, enter `\\sqrt` followed by a space.",
           { code: lean`theorem root_nine : √(9 : ℝ) = 3 := by
-  norm_num`, name: "Scratch.lean" },
+  norm_num`, name: "Lean example" },
           "Check the statement against the calculation: three is nonnegative and its square is nine. The negative candidate passes the second check but fails the first.",
         ],
       },
       {
         title: "See an approximation and prove an exact value",
         body: [
-          { code: lean`#eval Float.sqrt 2`, name: "Scratch.lean" },
+          { code: lean`#eval Float.sqrt 2`, name: "Lean example" },
           { text: lean`1.414214` },
           "This is a machine calculation on `Float`. Try squaring the printed decimal on paper: any rounded display has lost information. It can locate the square root of 2 near 1.4, but a displayed decimal cannot certify an exact equality in ℝ.",
           { code: lean`example : √(4 : ℝ) = 2 := by
-  norm_num`, name: "Scratch.lean" },
+  norm_num`, name: "Lean example" },
           "Here Lean proves a statement about real numbers. The numeral 4 is exactly the square of the nonnegative integer 2, and `norm_num` knows how to check that. There is no requirement that the real-number square root be an executable algorithm on arbitrary real inputs. The real theorem and the machine calculation do different jobs.",
           { compare: "Python’s math.sqrt returns a floating-point value that you can print immediately. In this workbook choose Float when the task asks for an estimate, and state a real equality when the task asks for a proof." },
         ],
@@ -42,13 +42,13 @@
           "In $(\\sqrt{x})^2$, you first ask for a number whose square is $x$. Squaring it gives back $x$ provided the original question had a nonnegative real input.",
           { math: tex`(\sqrt{x})^2=x\qquad(0\le x)`, theorem: "square_after_root" },
           { code: lean`theorem square_after_root (x : ℝ) (hx : 0 ≤ x) : (√x)^2 = x := by
-  exact Real.sq_sqrt hx`, name: "Scratch.lean" },
+  exact Real.sq_sqrt hx`, name: "Lean example" },
           "In $\\sqrt{x^2}$, you first square $x$. The square is always nonnegative. The sign issue comes **afterwards**. The root chooses the nonnegative number whose square you supplied. For $x=-3$ it therefore returns 3. To claim that it recovers $x$ itself, you need $x$ nonnegative.",
           { math: tex`\sqrt{x^2}=x\qquad(0\le x)`, theorem: "root_after_square" },
           { code: lean`theorem root_after_square (x : ℝ) (hx : 0 ≤ x) : √(x^2) = x := by
-  exact Real.sqrt_sq hx`, name: "Scratch.lean" },
+  exact Real.sqrt_sq hx`, name: "Lean example" },
           { code: lean`example : √((-3 : ℝ)^2) = 3 := by
-  norm_num`, name: "Scratch.lean" },
+  norm_num`, name: "Lean example" },
           "Read Mathlib’s two names from the outside in. `Real.sqrt_sq` has a root on the outside. `Real.sq_sqrt` has a square on the outside. Write the expression before you pick the theorem; the same hypothesis belongs to both statements for different reasons.",
         ],
       },
@@ -57,7 +57,7 @@
         body: [
           "There is no real number with square $-1$: lesson 22 proved that every real square is nonnegative. Lean still needs a value for its real square-root function at every real input. It assigns zero to all nonpositive inputs.",
           { code: lean`theorem root_at_negative : √(-1 : ℝ) = 0 := by
-  exact Real.sqrt_eq_zero_of_nonpos (by norm_num)`, name: "Scratch.lean" },
+  exact Real.sqrt_eq_zero_of_nonpos (by norm_num)`, name: "Lean example" },
           "The last proof supplies the inequality $-1\\le 0$ to the named theorem. Square Lean’s returned value: the result is zero. You cannot now rewrite it to $-1$ with `Real.sq_sqrt`, because that would require $0\\le-1$. This is one more entry for the ledger. In lesson 31 the input is positive, so a real root does exist. The question there is whether a fraction can name it exactly.",
         ],
       },
@@ -117,13 +117,9 @@
     challenges: [{
       id: "lab-30-square-roots", kind: "lab", level: "core", title: "Check which operation comes last",
       prompt: [
-        "Download the lab and open it in your maths_workbook project.",
-        ...fetchLab("30"),
         "Start with the power table, then prove the roots of two particular squares. For exercises 4 and 5 draw a box around the outermost operation before choosing the theorem.",
         "The sixth claim needs repair in the statement as well as a proof. In the last exercise extend your ledger from lesson 29 and record exactly which rewrite is blocked at a negative input.",
         { details: "Compare your explanation", body: ["For a square outside a root you need a nonnegative radicand. For a root outside a square you need a nonnegative original input to get its original sign back. Test each explanation with −4."] },
-        checkLab("30"),
-        solution("30"),
       ],
       hints: [
         "For exercise 3, square the proposed numerator and denominator separately.",

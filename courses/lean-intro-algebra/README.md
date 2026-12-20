@@ -1,14 +1,19 @@
 # Introduction to Algebra with Lean
 
-Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain the pattern in words, and turn the explanation into a proof. The course assumes you know Python and can work with fractions and negative numbers. Lesson 1 sets up Lean on your machine.
+Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain the pattern in words, and turn the explanation into a proof. The course assumes you know Python and can work with fractions and negative numbers.
 
 ## Work through the course
 
-Start with [the first lesson online](https://lean-intro-algebra.courses.bitshield.dev/#setup), or [open it from disk](index.html#setup/learn). Each lesson includes reading, five questions with feedback, and a downloadable lab. Work in the same local Mathlib project throughout. The **Lean workbook** tab holds the starter, hints, solution and notebook. Quiz progress and notes are saved in that browser under `lean-intro-algebra-v1`.
+Start with [One order, two prices](https://lean-intro-algebra.courses.bitshield.dev/). Four cinema tickets and one booking fee give you two calculations. Which one matches the bill? Every lesson has a reading, five questions with feedback and a **Lean workbook** tab.
 
-The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
+1. Make a prediction in the lab notebook. The workspace already contains the exercises.
+2. Press **Check** to send the current lab to the course’s Lean checker. Move the cursor between `#eval` lines to compare the answers. **All messages** shows the full report.
+3. From lesson 4, choose **Show goals** after checking a proof. Move the cursor to an indented tactic or proof hole to see the goal at the start of that step. A warning about `sorry` means you still have a hole to fill. Check again after editing.
+4. Complete the notebook, tick off the results you verified and compare your work with the reference solution. The browser saves your draft, progress and notes under `lean-intro-algebra-v1`.
 
-The 44 lessons include 220 questions and 294 lab exercises. Allow 20–25 minutes per lesson for the reading and questions, 30 minutes for the capstone, and additional time for each lab.
+The new first lesson keeps the original bookmark. Its questions and lab start fresh for returning learners, with previous drafts and notes available below the editor. Progress in the other lessons carries over.
+
+The 44 lessons include 220 questions and 294 lab exercises. Allow 15 minutes for the first lesson, 20–25 minutes for most readings and questions, 30 minutes for the capstone, and additional time for each lab.
 
 | Part | Lessons | What you can do by the end |
 | --- | --- | --- |
@@ -23,45 +28,46 @@ The 44 lessons include 220 questions and 294 lab exercises. Allow 20–25 minute
 
 The [capstone](index.html#capstone/learn) brings the eight parts together on one new quadratic. [Full syllabus and delivery plan](../../docs/lean-intro-algebra-plan.md)
 
-Lesson ids and lab ids are progress keys. Keep them once the course is deployed, and append new questions instead of inserting them. A lab id starts `lab-NN-`, where NN identifies the lesson's reading and lab sources.
+## Maintaining the course
+
+The page names the [checking service](../../docs/lean-check-api.md) with `data-lean-service` and selects its Mathlib profile with `data-lean-profile`.
+
+Lesson ids and lab ids are progress keys. Keep them once the course is deployed, and append new questions instead of inserting them. The first lesson still uses `setup` and `lab-01-setup` to preserve existing bookmarks and saved work. A lab id starts `lab-NN-`, where NN identifies the lesson's reading and lab sources.
 
 ## Files
 
 | Path | Contents | Published |
 | --- | --- | --- |
 | `index.html` | The page. Its `<body>` sets `data-language="lean"`, `data-lab-title="Lean workbook"`, `data-compare-label` and `data-finished-label`. It loads `engine/math/` for formulas. | yes |
-| `lessons/00-shared.js` | The blocks every lab uses: how to fetch the lab file, how to check it, where the solutions are. | yes |
+| `lessons/00-shared.js` | The eight part names used in the contents. | yes |
 | `lessons/NN-*.js` | One file for each lesson, loaded in syllabus order. | yes |
 | `lab/LabNN.lean` | Lab NN as the learner receives it, with holes. **Generated.** | yes |
 | `lab/solutions/LabNN.lean` | The same file with the holes filled. **Generated.** | yes |
-| `lab/starters.js` | Every starter in one script, for the page's workspace. **Generated.** | yes |
+| `lab/starters.js` | Every starter and reference solution for the workspace. **Generated.** | yes |
 | `lean/Reading/LNN.lean` | Every piece of Lean that lesson NN quotes, and every output, message and goal, pinned with `#guard_msgs`. | no |
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
-| `lean/lakefile.toml` | The checking project: Mathlib `v4.36.0`, and the same `[leanOptions]` as a learner's project. | no |
+| `lean/lakefile.toml` | The checking project: Mathlib `v4.36.0`, matching the hosted checker’s `[leanOptions]`. | no |
 | `checks.cjs` | This course's settings for `tools/lean/checks.cjs`, and five checks on the algebra lessons. | no |
 
 `lean/.lake/` holds Mathlib's build, about 7.3 GB, and is ignored by git. On a new machine run `lake update` once in `lean/` before the first check.
 
-## The learner's project
+## Checking project
 
-Measured on this machine on 2026-12-01, in a project made exactly as lesson 1 makes it.
+The verification project pins Lean 4.36.0 and Mathlib `v4.36.0`. Its `lakefile.toml` sets the options used by the hosted checker, including Mathlib’s style checks. The verification tools use `lake lean` to apply those options to each individual lab. Keep the [service profile](../../services/lean-check/profiles/lean-intro-algebra/) in sync with this project.
 
-- `lake +leanprover/lean4:v4.36.0 new maths_workbook math` creates the project, pins Mathlib to `v4.36.0` by itself, and downloads Mathlib's prebuilt files: 9,117 files, 7.3 GB in the project's `.lake`. The Lean toolchain is 3.0 GB more (shared with `lean-intro`), and `~/.cache/mathlib` keeps about 0.5 GB of downloads that can be deleted afterwards. A fresh download took 79 s on this connection.
-- The template's `lakefile.toml` sets `[leanOptions]`: `pp.unicode.fun` (goals print `fun x ↦ …`), `relaxedAutoImplicit = false`, `weak.linter.mathlibStandardSet = true` (Mathlib's style linters: a line over 100 characters, a blank line inside a declaration, missing spaces in the part of a declaration before its colon) and `maxSynthPendingDepth = 3`. `lean/lakefile.toml` copies them, so the course sees what the learner sees.
-- **Check a file with `lake lean File.lean`** from the project folder. It applies those options, as VS Code does (`lake setup-file` returns the same four). `lake env lean` skips them, and plain `lean File.lean` fails with `unknown module prefix 'Mathlib'`. The first check takes about 30 s while Mathlib loads; later ones about 6 s.
-- **Every lab and reading file starts with three lines:**
+Every lab and reading file begins with the same three lines.
 
-  ```lean
-  module
+```lean
+module
 
-  public import Mathlib
-  ```
+public import Mathlib
+```
 
-  followed later by `public section`. Without `module`, Lake prints `imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file` on every check. For a file outside any library, as a lab is, no lakefile setting turns that off (`allowNonModules` is not consulted on that path in Lake 4.36). With a plain `import`, public statements cannot mention `ℝ` ("imported privately"). A module docstring (`/-! … -/`) goes between the import and `public section`.
+The checker requires that header. A module docstring (`/-! … -/`) goes between the import and `public section`, which lets public statements use Mathlib types such as ℝ.
 
 ## What Lean checks
 
-`checks.cjs` enforces the five shared rules of `tools/lean/checks.cjs` (the reading files and lab sources build with `lake build --wfail`; `lab/` is exactly what `tools/lean/labs.cjs` produces; each starter reports only its holes; every quoted `code` and `text` block comes from the lesson's sources; each lesson links its own lab files), checks every published solution with `lake lean` and requires it to report nothing but `#eval` output, and adds:
+`checks.cjs` enforces the five shared rules of `tools/lean/checks.cjs` (the reading files and lab sources build with `lake build --wfail`; `lab/` is exactly what `tools/lean/labs.cjs` produces; each starter reports only its holes; every quoted `code` and `text` block comes from the lesson's sources; the workspace loads the matching starter and solution), checks every published solution with `lake lean` and requires it to report only informational messages, and adds:
 
 6. A lab file starts with the header above, imports nothing else, opens `public section` and declares no axiom.
 7. A lab uses only the Lean its lesson or an earlier one introduced. The tables are in `checks.cjs`, in the order of section 4 of the plan.
@@ -71,7 +77,7 @@ Measured on this machine on 2026-12-01, in a project made exactly as lesson 1 ma
 
 The page's formulas are typeset by the verifier too, with the page's KaTeX settings (see "Typeset mathematics" in `.claude/skills/create-course/references/lesson-format.md`).
 
-Two fields on a block opt out of the quote check: `lang: 'python'` (Python must at least parse), and `unchecked: true`, for terminal output that is not Lean's, such as Lake's.
+Use `lang: 'python'` for comparison snippets. These must parse as Python. Keep all Lean exercises in the workspace and omit shell, setup and download blocks.
 
 ## Writing or changing a lesson
 
@@ -85,7 +91,7 @@ Write the Lean first.
 Conventions the checks enforce or Mathlib's linters warn about:
 
 - Mathlib style. The whitespace linter checks the part of a declaration before its colon, so a hypothesis there must read `(h : y = 2 * x)` and `(h : x ^ 2 = 4)`; `2*x` or `x^2` in a binder gets a "missing space" warning. After the colon both spellings pass. The course writes `2 * x` everywhere and `x^2` after the colon. Lean prints `x ^ 2`. Lines at most 100 characters, and no blank lines inside a declaration.
-- `#check name` inside `namespace LNN` prints `LNN.name`, which a learner without the namespace never sees. Quote `#check @name` or an applied form instead. A rational inside a tuple prints as `(7 : Rat)/2`; put rationals in lists to get `7 / 2`.
+- `#check name` inside `namespace LNN` prints `LNN.name`, while the lab uses `LabNN.name`. Quote `#check @name` or an applied form instead. A rational inside a tuple prints as `(7 : Rat)/2`; put rationals in lists to get `7 / 2`.
 - Run on ℚ, prove on ℝ. `#eval` works on ℚ and fails on ℝ. A definition that divides real numbers needs `noncomputable`.
 - Mathlib already has global names that a lesson may want: `slope` is one. Use namespaces, and pick distinct names (`averageSlope`, `realSlope`).
 - `plausible` searches at random. Quote its output only from a run with a fixed seed, `plausible (config := { randomSeed := some 42 })`, or describe it without quoting.
@@ -93,7 +99,7 @@ Conventions the checks enforce or Mathlib's linters warn about:
 
 ## Things that will need attention
 
-- **Quoted output is pinned to Lean 4.36.0 and Mathlib `v4.36.0`.** Moving to a newer release means changing `lean/lean-toolchain` and the Mathlib tag, running `lake update`, and running the check: `lake build --wfail` reports every quoted message that changed. The learner's project is pinned by lesson 1's command, so learners who started earlier are not affected.
+- **Quoted output is pinned to Lean 4.36.0 and Mathlib `v4.36.0`.** Moving to a newer release means changing `lean/lean-toolchain` and the Mathlib tag, running `lake update`, and running the check: `lake build --wfail` reports every quoted message that changed. Update and deploy the matching checker profile before publishing lessons that rely on a new version.
 - **The three header lines are a workaround.** If a later Lake consults `allowNonModules` for files outside a library, the three header lines could shrink to `import Mathlib`.
 
 ## Checking and deploying
@@ -106,7 +112,7 @@ npm run deploy:dry-run -- lean-intro-algebra
 npm run deploy -- lean-intro-algebra
 ```
 
-For LAN review, open the host computer’s LAN address on port 8788. Wrangler serves the build in `dist/lean-intro-algebra/`, including the shared engine, fonts and labs. Both the download links and the equivalent terminal commands fetch the copy you are reading.
+For LAN review, open the host computer’s LAN address on port 8788. Wrangler serves the build in `dist/lean-intro-algebra/`, including the shared engine, fonts and labs.
 
 ## Deployment history
 

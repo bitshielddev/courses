@@ -2,7 +2,7 @@
 // facts about one. The course's rule, run on ℚ and prove on ℝ, and the end of Part 1.
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'real-numbers',
@@ -17,12 +17,12 @@
         body: [
           'Lesson 3 introduced three kinds of number by what each one allows: ℕ for counting, ℤ for owing and ℚ for sharing. It pictured them as the rungs of a ladder, and said a fourth rung was waiting for this lesson. Lessons 4 and 5 proved claims on the first three, and repaired some. The fourth is the one most of mathematics is about.',
           'Picture the **number line**: a straight line with 0 marked on it and 1 marked to its right, so that every number has a place. The whole numbers are evenly spaced points. The fractions go between them, and they are packed closely. Between any two fractions there is another, for instance the one halfway:',
-          { code: lean`#eval ((1 / 3 + 1 / 2) / 2 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval ((1 / 3 + 1 / 2) / 2 : ℚ)`, name: 'Lean example' },
           { text: lean`5 / 12` },
           'Halfway between $\\tfrac{1}{3}$ and $\\tfrac{1}{2}$ is $\\tfrac{5}{12}$. Halfway between $\\tfrac{1}{3}$ and $\\tfrac{5}{12}$ is another fraction, and so on without end. It looks as if the fractions must be every point on the line.',
           'They are not. Draw a square with sides of length 1, and lay its diagonal along the number line, starting at 0. The far end of the diagonal is a point on the line, and no fraction is at that point. Fractions come as close to it as you like. None lands on it.',
           'This course does not ask you to take a claim like that on trust, and it cannot show it yet. So treat it as a **promise**. Lesson 31 returns to the diagonal. For now, picture a point that fractions approach from either side without landing on it.',
-          'The **real numbers** are all the points of the number line: the fractions, and every point between them. Their type is ℝ, typed `\\R`. They are the numbers for measuring. A length such as the diagonal of that square can be a real number even when no fraction measures it exactly. From lesson 8, the identities in this course will use “for every number” to mean every real number.',
+          'The **real numbers** are all the points of the number line: the fractions, and every point between them. Their type is ℝ, typed with `\\R` then Space. They are the numbers for measuring. A length such as the diagonal of that square can be a real number even when no fraction measures it exactly. From lesson 8, the identities in this course will use “for every number” to mean every real number.',
           { table: { head: ['Type', 'Holds', 'Made for'], rows: [
             ['ℕ', '0, 1, 2, 3, and so on', 'counting'],
             ['ℤ', 'the natural numbers and their negatives', 'owing'],
@@ -36,14 +36,14 @@
         title: 'Why real division will not run',
         body: [
           'Lean knows the type. Ask with `#check`, as in lesson 3:',
-          { code: lean`#check (1 / 3 : ℝ)`, name: 'Scratch.lean' },
+          { code: lean`#check (1 / 3 : ℝ)`, name: 'Lean example' },
           { text: lean`1 / 3 : ℝ` },
           'Now ask for the value.',
-          { code: lean`#eval (1 / 3 : ℝ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (1 / 3 : ℝ)`, name: 'Lean example' },
           { text: lean`error: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'` },
           'Read the message from its end. `Real.instDivInvMonoid` is Lean’s name for division of real numbers, and it is **noncomputable**: Lean knows what it means, and has no program that carries it out. `#eval` works by turning an expression into a program and running it. With no program for the division, there is nothing to run. The advice in the first half of the message is for people writing definitions, and you can ignore it.',
           'A computer can store a fraction exactly as two integers. A decimal expansion can describe more points on the line, but it can go on forever. There is no finite decimal display that gives the exact value of every real number. For a fraction you want to evaluate, choose ℚ. After trying the error above, remove that line before checking the next example.',
-          { aside: ['Without a division, `#eval` gets a little further, and still not to a number:', { code: lean`#eval (2 : ℝ) + 2`, name: 'Scratch.lean' }, { text: lean`Real.ofCauchy (sorry /- 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, ... -/)` }, 'The comment lists the start of an endless sequence of fractions. That is how Mathlib builds a real number underneath: out of fractions that close in on it. The `sorry` stands where the whole sequence would have to go, which no output can show. It is a glimpse of the machinery, and not a result you can use.'] },
+          { aside: ['Without a division, `#eval` gets a little further, and still not to a number:', { code: lean`#eval (2 : ℝ) + 2`, name: 'Lean example' }, { text: lean`Real.ofCauchy (sorry /- 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, ... -/)` }, 'The comment lists the start of an endless sequence of fractions. That is how Mathlib builds a real number underneath: out of fractions that close in on it. The `sorry` stands where the whole sequence would have to go, which no output can show. It is a glimpse of the machinery, and not a result you can use.'] },
         ],
       },
       {
@@ -51,7 +51,7 @@
         body: [
           'If Lean cannot compute $\\tfrac{1}{3}$ as a real number, can it say anything about it? Take lesson 4’s first claim and change one letter, so that ℚ becomes ℝ.',
           { code: lean`example : (1 / 3 + 1 / 6 : ℝ) = 1 / 2 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'Lean says nothing. The claim is proved.',
           'Lean can check the arithmetic by rules. `norm_num` does not turn $\\tfrac{1}{3}$ into digits. It uses rules: how to put two fractions over a common denominator, how to add them, how to cancel. Those rules hold for real numbers exactly as they hold for rationals, and Lean checks every use of them. Showing that two real numbers are equal never needs either one printed.',
           'Everything lesson 4 said about `norm_num` carries over to ℝ.',
@@ -62,11 +62,11 @@ example : (1 / 3 : ℝ) ≠ 3 / 10 := by
   norm_num
 
 example : (7 : ℝ) / 2 * 2 = 7 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'The last one is lesson 5’s claim, which was false in ℕ and in ℤ. In ℝ, as in ℚ, division is exact, so it is true.',
           'A false claim about real numbers is refused in the words lesson 5 read:',
           { code: lean`example : (2 : ℝ) + 2 = 5 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 ⊢ False` },
           { compare: 'Python has no type like ℝ. A `float` is an approximation, and `Fraction` is ℚ. A program can only test a claim on values it can hold, and it cannot hold most real numbers. That is one reason a claim about real numbers takes a proof.' },
@@ -79,13 +79,13 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
           '**Run on ℚ.** Experiments, tables and checks of a value use `#eval` with `( … : ℚ)`. Arithmetic there is exact, and Lean can carry it out.',
           '**Prove on ℝ.** Claims are stated about real numbers, because those are the numbers a claim is meant for.',
           'The two halves fit together because every rational number is also a real number. So a result computed in ℚ tells you what to claim in ℝ. Here is the rule at work on one fact. Compute in ℚ:',
-          { code: lean`#eval (1 / 2 + 1 / 3 + 1 / 7 : ℚ)`, name: 'Scratch.lean' },
+          { code: lean`#eval (1 / 2 + 1 / 3 + 1 / 7 : ℚ)`, name: 'Lean example' },
           { text: lean`41 / 42` },
           'Then state the result as a claim about real numbers, and prove it:',
           { code: lean`example : (1 / 2 + 1 / 3 + 1 / 7 : ℝ) = 41 / 42 := by
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           'That leaves `Float`, which lesson 2 set beside ℚ. It has one use in this course: **looking**. The fraction $\\tfrac{41}{42}$ is exact, and it does not show at a glance how big it is. A `Float` does, and an annotation can ask for one:',
-          { code: lean`#eval (1 / 2 + 1 / 3 + 1 / 7 : Float)`, name: 'Scratch.lean' },
+          { code: lean`#eval (1 / 2 + 1 / 3 + 1 / 7 : Float)`, name: 'Lean example' },
           { text: lean`0.976190` },
           'A little less than 1. That is a look, and a useful one. It is not evidence for anything. Lesson 2 showed a `Float` sum that printed as `0.300000` and was not three tenths, and another that printed 0 where the answer was 1. A `Float` rounds, and the display hides it.',
           { table: { head: ['Type', 'Use it to', 'Because'], rows: [
@@ -135,7 +135,7 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
         q: '`#eval` cannot compute `(1 / 3 + 1 / 6 : ℝ)`. Can `norm_num` prove that `(1 / 3 + 1 / 6 : ℝ) = 1 / 2`?',
         options: [
           { t: 'Yes, but only after the numbers are turned into `Float` values.', why: 'A `Float` rounds, and a rounded value proves nothing. `norm_num` works with the exact numbers, by rules.' },
-          { t: 'No. What cannot be computed cannot be proved.', why: 'Computing and proving are different jobs. The lesson’s `example` in ℝ is accepted in silence.' },
+          { t: 'No. What cannot be computed cannot be proved.', why: 'Computing and proving are different jobs. Lean accepts the proof of the `example` in ℝ.' },
           { t: 'Yes. The rules for adding fractions hold in ℝ, so Lean can check a proof using those rules.', ok: true, why: '`norm_num` never needs the value printed. It puts the fractions over a common denominator by rules that are as true in ℝ as in ℚ.' },
           { t: 'Yes, because Lean quietly proves it about ℚ and reports that.', why: 'The claim names ℝ, and the proof Lean checks is about real numbers. Nothing is swapped behind your back.' },
         ],
@@ -162,8 +162,6 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
     challenges: [{
       id: 'lab-06-real-numbers', kind: 'lab', level: 'core', title: 'Run on ℚ, prove on ℝ',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('06'),
         'The file has three sections. **Again** is one repair of lesson 5’s kind: judge the claim with `norm_num`, look at its left side with `#eval`, repair the statement and prove it. **Prove** is this lesson’s rule, three times over: an `#eval` line that computes in ℚ, and under it the same fact as a claim about real numbers. **Stretch** is a claim that is true in ℝ and false in ℕ.',
         'In exercises 2 and 3 the claim is written out. In exercise 4 its right-hand side is a `sorry`: predict the result of the `#eval` line, run it, write the value into the statement, and then prove the claim.',
         'Exercise 5 has nothing to prove. In the notebook, write the course’s rule in your own words, in two or three sentences. Then compare what you wrote with this rubric.',
@@ -175,9 +173,7 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
             'That a `Float` shows roughly how big a number is, and is never evidence, because it rounds.',
           ] },
         ] },
-        checkLab('06'),
-        'You are done when the command prints the results of the three `#eval` lines and no errors, and any warning that a declaration uses `sorry` is in the Stretch section.',
-        solution('06'),
+        'Use **Check** to compare your three rational calculations with the values in the real claims. Finish all required proofs.',
       ],
       hints: [
         'Exercise 1: add an `#eval` line for the left side, in ℤ. There `6 / 4` is 1, so a half is lost before the multiplication. The sentence is about a division that loses nothing, and ℤ has no such division.',
@@ -186,7 +182,7 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
         'Exercise 6: you cannot `#eval` the left side in ℝ, so look at it in ℕ and in ℚ. In ℕ, `1 / 3` is 0. The first claim is the same statement with ℝ in place of ℕ. The second keeps ℕ, and its right-hand side is what the `#eval` in ℕ printed.',
       ],
       checks: [
-        '`lake lean Lab06.lean` prints the results of the three `#eval` lines and no errors, and any `sorry` warnings are in the Stretch section.',
+        'I checked the three results in ℚ and the proofs in ℝ. Only Stretch may still have holes.',
         'In exercise 1, `norm_num` left `⊢ False` on the claim as it was first written, before I repaired it.',
         'In exercises 2 to 4, I read the result in ℚ before I proved the claim in ℝ.',
         'I compared my statement of the rule with the rubric.',

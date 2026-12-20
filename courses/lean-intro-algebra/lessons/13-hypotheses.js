@@ -3,7 +3,7 @@
 (() => {
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
-  const { parts, fetchLab, checkLab, solution } = window.ALGEBRA;
+  const { parts } = window.ALGEBRA;
 
   (window.C_LESSONS ||= []).push({
     id: 'hypotheses',
@@ -18,12 +18,12 @@
         body: [
           'Parts 1 and 2 proved two kinds of claim. Lesson 4 proved facts about particular numbers, such as $\\tfrac{1}{3} + \\tfrac{1}{6} = \\tfrac{1}{2}$, with `norm_num`. Lesson 8 proved identities, which hold for every number, with `ring`, and lesson 12 ended Part 2 with an identity you found yourself. This lesson builds on both, and adds the one thing neither has: a fact you are **given**.',
           'Here is a claim of the new kind: if $x = 3$, then $2x + 1 = 7$. It is not about particular numbers, because it has a letter in it. It is not an identity either. Compute $2x + 1$ at 3, at 0 and at 5:',
-          { code: lean`#eval [(2 * 3 + 1 : ℚ), 2 * 0 + 1, 2 * 5 + 1]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(2 * 3 + 1 : ℚ), 2 * 0 + 1, 2 * 5 + 1]`, name: 'Lean example' },
           { text: lean`[7, 1, 11]` },
           'The value is 7 at 3, and something else at the other two. So $2x + 1 = 7$ is false for most numbers, and `ring` could never prove it. The claim says less than that. It says: **if** x is 3, **then** $2x + 1$ is 7. The part after “if” is the given fact, and mathematics calls it a **hypothesis**.',
           'Part 3 asks what follows when a number satisfies an equation. Start by telling Lean what you may assume. Put the given fact in brackets before the colon, next to the variable, with a name of its own:',
           { code: lean`example (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
-  sorry`, name: 'Scratch.lean' },
+  sorry`, name: 'Lean example' },
           'Read it aloud from the left. `(x : ℝ)`: for every real number x. `(h : x = 3)`: given that x is 3, a fact this proof will call `h`. After the colon comes the claim, `2 * x + 1 = 7`. The `sorry` is the hole from lesson 4, so Lean accepts the statement for now and warns that the declaration uses `sorry`. The next two sections fill the hole.',
           'The two brackets have the same form: a name, a colon, and what the name stands for. `x` is the name of a real number. `h` is the name of a fact about it. You choose both names, and `h`, for hypothesis, is the usual choice when there is only one fact.',
           { compare: ['A hypothesis is a precondition. In Python you might write one as an `assert` at the top of a function, to be checked each time the function runs:', { code: `def check(x):
@@ -34,7 +34,7 @@
       {
         title: 'The goal panel: what you have and what you must show',
         body: [
-          'Put the cursor just before the `sorry` and look at the goal panel. For an identity such as lesson 8’s $a + b = b + a$, the panel at the start of the proof lists the variables, and then the claim on a line that starts with `⊢`:',
+          'Copy the example with `h` into the workspace, press **Check**, then choose **Show goals** and put the cursor on the indented `sorry`. Compare what you see with the goal for an identity such as lesson 8’s $a + b = b + a$. In the identity, only the variables come before the claim.',
           { text: lean`a b : ℝ
 ⊢ a + b = b + a` },
           'For the claim with a hypothesis it shows one line more:',
@@ -49,7 +49,7 @@ h : x = 3
           ] } },
           'Nothing above the line needs proving. `h` is given: anyone who wants to use this claim has to supply the fact that x is 3. Your job is the goal alone, and you may use everything above the line to reach it.',
           'Until now the only things above the line were variables, and a variable gives a proof nothing to work with: `x : ℝ` says what kind of thing x is, and no more. A hypothesis says something about x. It is the first thing above the line that a proof can **use**.',
-          { native: 'The panel follows the cursor. Click at the end of a line of a proof and it shows the goal state after that line. Click just after `by` and it shows the state before the first command. When a proof is finished, the panel reports that there are no goals. The terminal check, `lake lean`, prints messages only, and not the states in between.' },
+          { tip: 'Each tactic line shows the state **before** its first tactic. To see the effect of a step, move to the next tactic. While writing a proof, leave an indented `sorry` on that next line so that you can inspect what is left. After editing, press **Check** and choose **Show goals** again.' },
         ],
       },
       {
@@ -64,12 +64,12 @@ h : x = 3
           'Lean has one command for each step. The first is new: `rw [h]`, short for **rewrite**. It replaces x in the goal by 3, using the hypothesis named in the square brackets.',
           { code: lean`theorem seven_at_three (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
   rw [h]
-  norm_num`, name: 'Scratch.lean' },
-          'With the cursor at the end of the `rw [h]` line, the panel shows:',
+  norm_num`, name: 'Lean example' },
+          'Inspect the `norm_num` line. Its starting goal shows the effect of `rw [h]`.',
           { text: lean`x : ℝ
 h : x = 3
 ⊢ 2 * 3 + 1 = 7` },
-          'Compare it with the state before. Above the line nothing has changed: `h` is still there. On the line, the x has gone, and what is left is a fact about particular numbers. That is lesson 4’s kind of claim, and `norm_num` proves it. After `norm_num` the panel reports no goals, and the proof is finished.',
+          'Compare it with the state before. Above the line nothing has changed: `h` is still there. On the line, the x has gone, and what is left is a fact about particular numbers. That is lesson 4’s kind of claim, and `norm_num` proves it. The check confirms that the proof is complete.',
           'The paper proof and the Lean proof have the same two steps in the same order.',
           { table: { head: ['Step', 'On paper', 'In Lean'], rows: [
             ['Use the given fact', '$2x + 1 = 2 \\cdot 3 + 1$', '`rw [h]`'],
@@ -78,14 +78,14 @@ h : x = 3
           'Now exactly what `rw [h]` does. It reads `h` from left to right, as an instruction: “x is to be replaced by 3”. It finds the left side of `h` in the goal, in **every** place it appears, and writes the right side there. It does no arithmetic. In the next claim x appears twice. On paper, $3^2 + 3 = 12$.',
           { code: lean`theorem twelve_at_three (x : ℝ) (h : x = 3) : x^2 + x = 12 := by
   rw [h]
-  norm_num`, name: 'Scratch.lean' },
+  norm_num`, name: 'Lean example' },
           { text: lean`x : ℝ
 h : x = 3
 ⊢ 3 ^ 2 + 3 = 12` },
           'One `rw [h]` replaced both, and it left `3 ^ 2 + 3` for `norm_num` to work out.',
           { pitfall: ['If the left side of `h` is nowhere in the goal, `rw` has nothing to replace, and it says so. The usual cause is writing `rw [h]` twice:', { code: lean`example (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
   rw [h]
-  rw [h]`, name: 'Scratch.lean' }, { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
+  rw [h]`, name: 'Lean example' }, { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
   x
 in the target expression
   2 * 3 + 1 = 7
@@ -100,7 +100,7 @@ h : x = 3
         body: [
           'A fair question: lesson 8’s `ring` proves equations, and $2x + 1 = 7$ is an equation. Why not use `ring`, and skip the `rw`? Try it.',
           { code: lean`example (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
-  ring`, name: 'Scratch.lean' },
+  ring`, name: 'Lean example' },
           { text: lean`error: unsolved goals
 x : ℝ
 h : x = 3
@@ -108,10 +108,10 @@ h : x = 3
           'Look at what the message shows. The hypothesis is there above the line, and `ring` has not touched it. `ring` rearranged the left side into its own order and stopped, because what is left is not true for every number: at $x = 0$ it says $1 = 7$. `ring` proves identities, and an identity needs no given fact, so `ring` never looks above the line. As in lesson 9, ignore the suggestion to try `ring_nf` that Lean prints with the error.',
           '`norm_num` alone fails here too: it works on particular numbers, and x is not one until `h` has been used. Of the commands you have, only `rw` uses a hypothesis. The others finish the proof once it has.',
           'Which command finishes depends on what `rw [h]` leaves. In both proofs so far it left numbers only. When the given fact relates two letters, a letter is still there afterwards. Take this claim: if $a = 2b$, then $a^2 = 4b^2$. Compute first. Each inner list holds $a^2$ and $4b^2$ for a pair with $a = 2b$: 2 and 1, then 6 and 3, then $-4$ and $-2$.',
-          { code: lean`#eval [[(2 : ℚ)^2, 4 * 1^2], [(6 : ℚ)^2, 4 * 3^2], [(-4 : ℚ)^2, 4 * (-2)^2]]`, name: 'Scratch.lean' },
+          { code: lean`#eval [[(2 : ℚ)^2, 4 * 1^2], [(6 : ℚ)^2, 4 * 3^2], [(-4 : ℚ)^2, 4 * (-2)^2]]`, name: 'Lean example' },
           { text: lean`[[4, 4], [36, 36], [16, 16]]` },
           'The two agree each time. For a pair that does not satisfy the hypothesis, such as $a = 1$ and $b = 1$, they need not:',
-          { code: lean`#eval [(1 : ℚ)^2, 4 * 1^2]`, name: 'Scratch.lean' },
+          { code: lean`#eval [(1 : ℚ)^2, 4 * 1^2]`, name: 'Lean example' },
           { text: lean`[1, 4]` },
           'So the claim depends on the given fact, and its proof has to use it. On paper:',
           { math: tex`a^2 = (2b)^2 = 4b^2`, caption: 'Given that a = 2b.', theorem: 'square_of_double' },
@@ -121,8 +121,8 @@ h : x = 3
           ] },
           { code: lean`theorem square_of_double (a b : ℝ) (h : a = 2 * b) : a^2 = 4 * b^2 := by
   rw [h]
-  ring`, name: 'Scratch.lean' },
-          'After `rw [h]` the panel shows:',
+  ring`, name: 'Lean example' },
+          'Move to the `ring` line to see what `rw [h]` left.',
           { text: lean`a b : ℝ
 h : a = 2 * b
 ⊢ (2 * b) ^ 2 = 4 * b ^ 2` },
@@ -150,7 +150,7 @@ h : s = t + 1
 ⊢ 2 * s = 2 * t + 2`,
         options: [
           { t: 'You must show both `s = t + 1` and `2 * s = 2 * t + 2`.', why: '`h` is above the line, so it is given, not owed. Only the goal has to be shown.' },
-          { t: 'Lean has proved `2 * s = 2 * t + 2` from `h`.', why: 'A goal state lists what is still to be done. When a proof is finished, the panel reports that there are no goals.' },
+          { t: 'Lean has proved `2 * s = 2 * t + 2` from `h`.', why: 'A goal state describes what needs proving at this point. It is visible even when the rest of the proof succeeds.' },
           { t: 'You may use `h`, and you must show `2 * s = 2 * t + 2`.', ok: true, why: 'Everything above the `⊢` line is what you have: two real numbers and the fact `h`. The line that starts with `⊢` is the goal, the one thing left to show.' },
           { t: 'Nothing can be shown until s and t are given values.', why: '`s t : ℝ` says they stand for any real numbers. The proof has to work for every pair that satisfies `h`, and `rw [h]` followed by `ring` is such a proof.' },
         ],
@@ -203,14 +203,10 @@ h : x = 5
     challenges: [{
       id: 'lab-13-hypotheses', kind: 'lab', level: 'core', title: 'Use the given fact',
       prompt: [
-        'Put the lab file in your `maths_workbook` folder and open it in VS Code.',
-        ...fetchLab('13'),
         'The file has three sections. **Again** is the conjecture of lab 12, the gap between consecutive squares, to prove once more. **Prove** is the work of this lesson: five claims, each with a hypothesis `h`. **Stretch** is a claim with two hypotheses.',
-        'Keep the goal panel open while you work. Before each proof, read what is above the line. After each `rw [h]`, read the goal again and decide which command finishes: `norm_num` if only numbers are left, `ring` if a letter is.',
+        'Press **Check** and choose **Show goals**. In exercise 2, compare the state on `rw [h]` with the state on the `sorry` below it. Repeat this pattern in exercises 3 to 6. Decide which command finishes each proof. Use `norm_num` for numbers alone and `ring` for an identity that still has a letter.',
         'In exercises 4 and 5 the right-hand side of the statement is a `sorry`. Work out the number on paper first, and put it in the statement. Then write the proof. If your number is wrong, `norm_num` fails after `rw [h]` and leaves the goal `False`, as it did for the false claims of lesson 5. Correct the statement, not the proof.',
-        checkLab('13'),
-        'You are done when the command prints no errors, and any warning that a declaration uses `sorry` is in the Stretch section.',
-        solution('13'),
+        'Check again once you have filled the proofs. Only the optional Stretch section may still use `sorry`.',
       ],
       hints: [
         'Exercise 1 is an identity: there is no hypothesis, and one command from lesson 8 proves it. Exercises 2 and 3: after `rw [h]` the goal is about numbers only.',
@@ -219,13 +215,13 @@ h : x = 5
         'Exercise 7: `rw [h2]` first turns y into `2 * x`, so that the goal has only x in it, and `rw [h1]` then replaces both. If you start with `rw [h1]`, the goal after `rw [h2]` has an x in it again, and needs `rw [h1]` once more.',
       ],
       checks: [
-        '`lake lean Lab13.lean` prints no errors, and any `sorry` warnings are in the Stretch section.',
-        'Before each proof in exercises 2 to 6, I read the goal panel and could say what was above the line.',
+        'Lean accepted each required proof. Any remaining holes are in Stretch.',
+        'For each proof in exercises 2 to 6, I could identify the hypothesis above `⊢`.',
         'In exercises 4 and 5, I worked out the number on paper before I typed it into the statement.',
         'In exercise 6, I saw a letter left in the goal after `rw [h]`, and chose the command to finish for that reason.',
       ],
       notes: [
-        { label: 'Exercises 2 to 5: the goal after rw', placeholder: 'For each exercise, the goal the panel showed after rw [h], copied from the panel.' },
+        { label: 'Exercises 2 to 5: the goal after rw', placeholder: 'The goal at the start of the tactic following each rw [h].' },
         { label: 'Exercise 6: the command that finished', placeholder: 'The goal after rw [h], the command that finished the proof, and a sentence on why norm_num is the wrong one here.' },
       ],
     }],
