@@ -6,6 +6,8 @@ Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain
 
 Start with [the first lesson online](https://lean-intro-algebra.courses.bitshield.dev/#setup), or [open it from disk](index.html#setup/learn). Each lesson includes reading, five questions with feedback, and a downloadable lab. Work in the same local Mathlib project throughout. The **Lean workbook** tab holds the starter, hints, solution and notebook. Quiz progress and notes are saved in that browser under `lean-intro-algebra-v1`.
 
+The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
+
 The 44 lessons include 220 questions and 294 lab exercises. Allow 20–25 minutes per lesson for the reading and questions, 30 minutes for the capstone, and additional time for each lab.
 
 | Part | Lessons | What you can do by the end |

@@ -3,6 +3,7 @@
 An interactive Lean 4 course for programmers who know Python. Write programs, state what correct means as a theorem, and prove it.
 
 - Mode: **lab** (lessons and questions in the browser; the practical work is done in Lean on the learner's machine, with a notebook)
+  - The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
 - Lean version: **4.36.0**, pinned in `lean/lean-toolchain` and in the project each learner creates in lesson 1
 - Live: https://lean-intro.courses.bitshield.dev/ (checking copy: https://lean-intro.nixprivacy.workers.dev)
 - Local: open [index.html](index.html) straight from this folder.
