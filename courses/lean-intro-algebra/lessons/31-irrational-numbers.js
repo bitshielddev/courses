@@ -2,6 +2,7 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const closer = lean`def closer (q : ℚ) : ℚ := (q + 2 / q) / 2`;
 
   (window.C_LESSONS ||= []).push({
     id: "irrational-numbers",
@@ -16,8 +17,8 @@
         body: [
           "Lesson 30 placed the square root of 2 between 1 and 2. Lesson 6 promised a reason why the real numbers were worth introducing. Can a fraction give the exact answer if you choose its denominator carefully enough?",
           "Start with a positive guess $q$. If $q$ were exact, $2/q$ would equal $q$. When $q$ is too small, $2/q$ is too large. Average the two to try another fraction. At $q=1$ the partners are 1 and 2, so the average is $3/2$.",
-          { code: lean`def closer (q : ℚ) : ℚ := (q + 2 / q) / 2`, name: "Lean example" },
-          { code: lean`#eval [closer 1, closer (3 / 2), closer (17 / 12)]`, name: "Lean example" },
+          { code: closer, name: "Lean example" },
+          { code: lean`#eval [closer 1, closer (3 / 2), closer (17 / 12)]`, name: "Lean example", leanBefore: closer },
           { text: lean`[3 / 2, 17 / 12, 577 / 408]` },
           { code: lean`#eval [(1 : ℚ)^2, (3 / 2)^2, (17 / 12)^2, (577 / 408)^2]`, name: "Lean example" },
           { text: lean`[1, 9 / 4, 289 / 144, 332929 / 166464]` },

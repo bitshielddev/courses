@@ -2,6 +2,7 @@
 
 An interactive Lean 4 course for programmers who know Python. Write programs, state what correct means as a theorem, and prove it.
 
+- Edit any Lean example in **Learn** and press **Check**. **Included code** reveals any definitions or proof steps supplied for the example. Edits stay separate from other examples and the lab and last until you reload the page.
 - Each **Lean lab** opens with the exercises ready to edit. Press **Check** and move the cursor to inspect a result. Choose **All messages** to review the file or **Show goals** to follow a proof. Drafts, notes and progress stay in this browser.
 - Both **Check** and **Show goals** use the course's [Lean checking service](../../docs/lean-check-api.md). The page names its endpoint and course profile with `data-lean-service` and `data-lean-profile` on `<body>`. Moving the cursor reads results already in the page.
 - The checker uses **Lean 4.36.0**, pinned in `lean/lean-toolchain`.
@@ -42,7 +43,7 @@ Lesson ids and lab ids (`lab-NN-…`) are progress keys. Keep them once the cour
 
 The tools are shared with `lean-intro-algebra`: `tools/lean/labs.cjs` writes `lab/` from `lean/Labs/`, and `tools/lean/fill-guards.cjs` fills `/-- ?? -/` placeholders in a reading file with what Lean prints.
 
-## Nothing reaches a learner unless Lean accepted it
+## How the examples and labs are verified
 
 The lessons quote Lean code, messages and proof goals. The shared checks in `tools/lean/checks.cjs` verify the following.
 
@@ -50,7 +51,7 @@ The lessons quote Lean code, messages and proof goals. The shared checks in `too
 2. `lab/` is exactly what `tools/lean/labs.cjs` produces.
 3. A starter can report warnings for `sorry` and errors from tests that need an unfinished definition. Lab 14 also includes a deliberately failing test, listed in `planted`. Solutions must run cleanly. Their axiom reports may include the three standard axioms and the native certificate check discussed in Lab 13.
 4. Every `code` and `text` block in lesson NN, and every question's `code`, is found in `Reading/LNN.lean` or that lesson's lab files. Code is compared a paragraph at a time, ignoring comments and spacing. A `text` block (a message or a goal) must appear whole.
-5. The page loads the correct starter and solution for each lab, and the workspace handles a check and line navigation.
+5. The page loads the correct starter and solution for each lab. Each [reading example](../../docs/lean-check-api.md#reading-examples) is checked with its own context. Examples marked `expectError` must produce an error in the displayed code.
 
 Python comparison blocks must parse. Inline code in prose is not checked by a tool, so check any such claim by adding it to the reading file.
 

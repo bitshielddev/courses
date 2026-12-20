@@ -70,7 +70,8 @@ Fixed by the plan, and checked:
 
 ## Conventions every lesson keeps
 
-- **The Lean workbook** opens the exercise in the page. Give examples a descriptive name or `name: 'Lean example'`. Explain where they fit before `end LabNN` and how to avoid duplicate definitions. Keep the Mathlib header in place.
+- **Reading examples** run independently in **Learn**. Give each a descriptive name or `name: 'Lean example'`. The page supplies the Mathlib header. Use `leanBefore` for any earlier definitions the example needs. Mark a deliberate failure with `expectError: true`. See [reading examples](lean-check-api.md#reading-examples).
+- **The Lean workbook** opens the lab in the page. Keep its Mathlib header in place.
 - **Check** checks the entire draft. Have the learner put the cursor on a command for its result or open **All messages**. A quiet line alone says nothing about the rest of the file. Check again after every edit.
 - **Show goals** asks Lean for the state before the first tactic on each line. To see the effect of a step, inspect the next tactic. Use `trace_state` to request a message at a particular point. **Lean symbols** offers both click-to-insert and backslash shortcuts followed by Space.
 - **A lab file** has up to four sections, in this order: `## Again · from lesson N`, `## Compute`, `## Prove`, `## Stretch`. Leave out a section the plan gives no exercise to. Exercises are numbered through the file. Its opening comment says how to check it and when it is done, in the exemplar's words. A written exercise (kind X) is a numbered heading with instructions and no Lean, and its answer goes in a notebook field.

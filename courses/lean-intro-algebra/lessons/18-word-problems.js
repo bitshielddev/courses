@@ -4,6 +4,7 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const bill = lean`def bill (t : ℚ) : ℚ := 20 + 3 * t`;
 
   (window.C_LESSONS ||= []).push({
     id: 'word-problems',
@@ -19,7 +20,7 @@
           'Lesson 17 ended with a routine: to solve an equation, state its solutions as an `↔` and prove both directions. Every equation so far has arrived ready-made. Outside a textbook they arrive as words, and the first job is to find the equation. Here is a problem of a kind you might meet at work.',
           '**The problem.** Your team’s build service charges a fixed 20 a month, plus 3 for every hour of build time. Last month’s bill was 95. How many hours of builds were there?',
           'A story like this describes a rule, in lesson 7’s sense: put in the hours, and out comes the bill. So before any algebra, write the rule down and run it. That is the **compute** step, and it shows whether you have understood the story.',
-          { code: lean`def bill (t : ℚ) : ℚ := 20 + 3 * t
+          { code: lean`${bill}
 
 #eval [bill 10, bill 20, bill 30]`, name: 'Lean example' },
           { text: lean`[50, 80, 110]` },
@@ -71,7 +72,7 @@
           ] } },
           'Every proof command of Part 3 is in this proof but one. Lesson 15’s `linarith` would do the work of the three lines of the chain, and the rest of this lesson uses it, because you have now seen steps of this kind many times.',
           'Last, run the rule at the answer. This check uses none of the algebra:',
-          { code: lean`#eval bill 25`, name: 'Lean example' },
+          { code: lean`#eval bill 25`, name: 'Lean example', leanBefore: bill },
           { text: lean`95` },
           'Then answer the question that was asked, in a sentence, with its unit: **there were 25 hours of builds last month.** And 25 lies between 20 and 30, where the table said the answer would be.',
         ],
@@ -99,7 +100,7 @@
           'The equation tells you how much capacity 175 people use, measured in busloads. Hiring buses adds two conditions. You hire a whole number of buses, and empty seats are allowed. Four is the smallest count that gives everyone a seat.',
           { pitfall: ['Do not let Lean’s types do the rounding for you. With no annotation these are natural numbers, and lesson 3 showed what division does there:', { code: lean`#eval 175 / 50`, name: 'Lean example' }, { text: lean`3` }, 'The remainder has gone without a word, and nothing on the screen says that 25 people are still at the hotel. Compute in ℚ, see the $\\tfrac{7}{2}$, and decide for yourself what the story needs.'] },
           '**Does the equation say what the story says?** Suppose you had read the build service’s price list the wrong way round: 20 for every hour, and a fixed 3. The equation would be $20t + 3 = 95$, and Lean will prove that its solutions are exactly $\\tfrac{23}{5}$, without complaint, because that is true of that equation. Substituting $\\tfrac{23}{5}$ into your own equation would pass too, since the mistake is in the equation. What catches it is a check against the story. Run the rule from section 1:',
-          { code: lean`#eval bill (23 / 5)`, name: 'Lean example' },
+          { code: lean`#eval bill (23 / 5)`, name: 'Lean example', leanBefore: bill },
           { text: lean`169 / 5` },
           'That is not the 95 of the story. So the last step of every word problem is to read the story again with the answer in your hand.',
         ],

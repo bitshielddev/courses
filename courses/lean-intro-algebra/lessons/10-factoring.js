@@ -4,6 +4,9 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const quadratics = lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3
+
+def factored (x : ℚ) : ℚ := (x - 1) * (x - 3)`;
 
   (window.C_LESSONS ||= []).push({
     id: 'factoring',
@@ -106,16 +109,14 @@ theorem four_x_squared_minus_25 (x : ℝ) : 4 * x^2 - 25 = (2 * x - 5) * (2 * x 
             ['$-1$ and $-3$', '3', '$-4$'],
           ] } },
           'The second pair has the sum that is wanted. The two numbers are $-1$ and $-3$, so the factors are $x - 1$ and $x - 3$.',
-          '**Compute.** Check the guess with two rules and their tables. In the Lean workbook tab, open **Read earlier observations** to find “The table of x² − 4x + 3” from lab 7. To try the two rules, put both definitions in the workspace above the lines that use them.',
-          { code: lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3
-
-def factored (x : ℚ) : ℚ := (x - 1) * (x - 3)`, name: 'Lean example' },
-          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Lean example' },
+          '**Compute.** In the Lean workbook tab, open **Read earlier observations** to find “The table of x² − 4x + 3” from lab 7. Check the two tables below and compare the rows. You can inspect both rules under **Included code**.',
+          { code: quadratics, name: 'Lean example' },
+          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: 'Lean example', leanBefore: quadratics },
           { text: lean`[3, 0, -1, 0, 3]` },
-          { code: lean`#eval [factored 0, factored 1, factored 2, factored 3, factored 4]`, name: 'Lean example' },
+          { code: lean`#eval [factored 0, factored 1, factored 2, factored 3, factored 4]`, name: 'Lean example', leanBefore: quadratics },
           { text: lean`[3, 0, -1, 0, 3]` },
           'The two lists match the middle five entries in your notebook. Try three inputs outside that table:',
-          { code: lean`#eval [[quad (-2), factored (-2)], [quad (5 / 2), factored (5 / 2)], [quad 10, factored 10]]`, name: 'Lean example' },
+          { code: lean`#eval [[quad (-2), factored (-2)], [quad (5 / 2), factored (5 / 2)], [quad 10, factored 10]]`, name: 'Lean example', leanBefore: quadratics },
           { text: lean`[[15, 15], [-3 / 4, -3 / 4], [63, 63]]` },
           '**Prove.** Two rules with the same table are evidence, and since lesson 8 you know what turns evidence into a proof.',
           { math: tex`x^2 - 4x + 3 = (x - 1)(x - 3)`, theorem: 'quad_factored' },
@@ -138,14 +139,14 @@ def factored (x : ℚ) : ℚ := (x - 1) * (x - 3)`, name: 'Lean example' },
           'Every factorization in this lesson was proved by one `ring`. Lesson 9 said how `ring` works: it multiplies out both sides and compares them. So it checks a sum against a product as readily as a product against a sum. What it cannot do is find the factors. `ring` needs a right-hand side to check, and writing one is your job.',
           'A wrong guess is not wasted, because Lean’s answer says how it is wrong. Suppose you find the pair 1 and 3 for the course’s quadratic, and forget the signs.',
           { code: lean`example (x : ℝ) : x^2 - 4 * x + 3 = (x + 1) * (x + 3) := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 ⊢ 3 - x * 4 + x ^ 2 = 3 + x * 4 + x ^ 2` },
           'This is the message lesson 9 taught you to read. `ring` has multiplied out each side and written the terms in its own order, numbers first. On the left is the sum you are factoring. On the right is the true expansion of your guess. Compare them term by term. The 3s agree, so the product of your two numbers is right. Then `- x * 4` on the left faces `+ x * 4` on the right: your two numbers add up to 4, and they should add up to −4. The product is right and the sum has the wrong sign, so change the sign of both numbers.',
           'A different wrong guess leaves a different goal. Here it is with $-1$ and 3.',
           { code: lean`example (x : ℝ) : x^2 - 4 * x + 3 = (x - 1) * (x + 3) := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 ⊢ 3 - x * 4 + x ^ 2 = -3 + x * 2 + x ^ 2` },

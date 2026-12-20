@@ -39,10 +39,10 @@
           { code: lean`#check (1 / 3 : ℝ)`, name: 'Lean example' },
           { text: lean`1 / 3 : ℝ` },
           'Now ask for the value.',
-          { code: lean`#eval (1 / 3 : ℝ)`, name: 'Lean example' },
+          { code: lean`#eval (1 / 3 : ℝ)`, name: 'Lean example', expectError: true },
           { text: lean`error: failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'` },
           'Read the message from its end. `Real.instDivInvMonoid` is Lean’s name for division of real numbers, and it is **noncomputable**: Lean knows what it means, and has no program that carries it out. `#eval` works by turning an expression into a program and running it. With no program for the division, there is nothing to run. The advice in the first half of the message is for people writing definitions, and you can ignore it.',
-          'A computer can store a fraction exactly as two integers. A decimal expansion can describe more points on the line, but it can go on forever. There is no finite decimal display that gives the exact value of every real number. For a fraction you want to evaluate, choose ℚ. After trying the error above, remove that line before checking the next example.',
+          'A computer can store a fraction exactly as two integers. A decimal expansion can describe more points on the line, but it can go on forever. There is no finite decimal display that gives the exact value of every real number. Try changing `ℝ` to `ℚ` in the failed `#eval` and check again. Now Lean can compute the fraction exactly.',
           { aside: ['Without a division, `#eval` gets a little further, and still not to a number:', { code: lean`#eval (2 : ℝ) + 2`, name: 'Lean example' }, { text: lean`Real.ofCauchy (sorry /- 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, ... -/)` }, 'The comment lists the start of an endless sequence of fractions. That is how Mathlib builds a real number underneath: out of fractions that close in on it. The `sorry` stands where the whole sequence would have to go, which no output can show. It is a glimpse of the machinery, and not a result you can use.'] },
         ],
       },
@@ -66,7 +66,7 @@ example : (7 : ℝ) / 2 * 2 = 7 := by
           'The last one is lesson 5’s claim, which was false in ℕ and in ℤ. In ℝ, as in ℚ, division is exact, so it is true.',
           'A false claim about real numbers is refused in the words lesson 5 read:',
           { code: lean`example : (2 : ℝ) + 2 = 5 := by
-  norm_num`, name: 'Lean example' },
+  norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 ⊢ False` },
           { compare: 'Python has no type like ℝ. A `float` is an approximation, and `Fraction` is ℚ. A program can only test a claim on values it can hold, and it cannot hold most real numbers. That is one reason a claim about real numbers takes a proof.' },

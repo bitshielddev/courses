@@ -34,7 +34,7 @@
       {
         title: 'The goal panel: what you have and what you must show',
         body: [
-          'Copy the example with `h` into the workspace, press **Check**, then choose **Show goals** and put the cursor on the indented `sorry`. Compare what you see with the goal for an identity such as lesson 8’s $a + b = b + a$. In the identity, only the variables come before the claim.',
+          'In the example with `h` above, press **Check**, choose **Show goals** and put the cursor on the indented `sorry`. Compare what you see with the goal for an identity such as lesson 8’s $a + b = b + a$. In the identity, only the variables come before the claim.',
           { text: lean`a b : ℝ
 ⊢ a + b = b + a` },
           'For the claim with a hypothesis it shows one line more:',
@@ -85,7 +85,7 @@ h : x = 3
           'One `rw [h]` replaced both, and it left `3 ^ 2 + 3` for `norm_num` to work out.',
           { pitfall: ['If the left side of `h` is nowhere in the goal, `rw` has nothing to replace, and it says so. The usual cause is writing `rw [h]` twice:', { code: lean`example (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
   rw [h]
-  rw [h]`, name: 'Lean example' }, { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
+  rw [h]`, name: 'Lean example', expectError: true }, { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
   x
 in the target expression
   2 * 3 + 1 = 7
@@ -100,7 +100,7 @@ h : x = 3
         body: [
           'A fair question: lesson 8’s `ring` proves equations, and $2x + 1 = 7$ is an equation. Why not use `ring`, and skip the `rw`? Try it.',
           { code: lean`example (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 h : x = 3

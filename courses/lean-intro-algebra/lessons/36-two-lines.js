@@ -2,6 +2,8 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const routes = lean`def routeA (x : ℚ) : ℚ := 2 * x + 1
+def routeB (x : ℚ) : ℚ := -x + 7`;
 
   (window.C_LESSONS ||= []).push({
     id: "two-lines",
@@ -15,9 +17,8 @@
         title: "Two requirements for one point",
         body: [
           "In lesson 35 a single line supplied two readings. This time two different rules have to describe the **same** reading. Take $y=2x+1$ and $y=-x+7$. What pair of numbers makes both true at once? Instead of comparing slopes alone, compare the heights at the same input.",
-          { code: lean`def routeA (x : ℚ) : ℚ := 2 * x + 1
-def routeB (x : ℚ) : ℚ := -x + 7`, name: "Lean example" },
-          { code: lean`#eval [[routeA 1, routeB 1], [routeA 2, routeB 2], [routeA 3, routeB 3]]`, name: "Lean example" },
+          { code: routes, name: "Lean example" },
+          { code: lean`#eval [[routeA 1, routeB 1], [routeA 2, routeB 2], [routeA 3, routeB 3]]`, name: "Lean example", leanBefore: routes },
           { text: lean`[[3, 6], [5, 5], [7, 4]]` },
           {
             widget: 'plot', title: 'The common point of the two lines', x: [-1, 5], y: [-1, 10],

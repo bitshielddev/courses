@@ -3,6 +3,9 @@
   const lean = String.raw;
   const tex = String.raw;
   const { parts } = window.ALGEBRA;
+  const volumeQ = lean`def volumeQ (t : ℚ) : ℚ := 3 * t + 4`;
+  const volumeRate = lean`def volumeRate (a b : ℚ) : ℚ := (volumeQ b - volumeQ a) / (b - a)`;
+  const volumeRules = `${volumeQ}\n${volumeRate}`;
 
   (window.C_LESSONS ||= []).push({
     id: "slope",
@@ -16,12 +19,12 @@
         title: "Measure two readings",
         body: [
           "Lesson 34 read the slope from a step of one unit. Suppose a tank begins with 4 litres and gains 3 litres each minute. You might take readings three minutes apart, or half a minute apart. How could someone recover the filling rate from just the two readings and their times?",
-          { code: lean`def volumeQ (t : ℚ) : ℚ := 3 * t + 4`, name: "Lean example" },
-          { code: lean`#eval [volumeQ 0, volumeQ 1, volumeQ 3, volumeQ (1 / 2), volumeQ 2]`, name: "Lean example" },
+          { code: volumeQ, name: "Lean example" },
+          { code: lean`#eval [volumeQ 0, volumeQ 1, volumeQ 3, volumeQ (1 / 2), volumeQ 2]`, name: "Lean example", leanBefore: volumeQ },
           { text: lean`[4, 7, 13, 11 / 2, 10]` },
           "Between minute 1 and minute 3 the readings are 7 and 13. The gain of 6 litres covers 2 minutes, so the gain per minute is $6/2=3$. In the formula use the final reading minus the initial reading and the final time minus the initial time. Reversing both differences preserves the result.",
-          { code: lean`def volumeRate (a b : ℚ) : ℚ := (volumeQ b - volumeQ a) / (b - a)`, name: "Lean example" },
-          { code: lean`#eval [volumeRate 0 1, volumeRate 1 3, volumeRate (1 / 2) 2, volumeRate 3 1]`, name: "Lean example" },
+          { code: volumeRate, name: "Lean example", leanBefore: volumeQ },
+          { code: lean`#eval [volumeRate 0 1, volumeRate 1 3, volumeRate (1 / 2) 2, volumeRate 3 1]`, name: "Lean example", leanBefore: volumeRules },
           { text: lean`[3, 3, 3, 3]` },
         ],
       },
@@ -63,7 +66,7 @@
       {
         title: "A repeated input",
         body: [
-          { code: lean`#eval volumeRate 2 2`, name: "Lean example" },
+          { code: lean`#eval volumeRate 2 2`, name: "Lean example", leanBefore: volumeRules },
           { text: lean`0` },
           { code: lean`example (m c a : ℝ) : ((m * a + c) - (m * a + c)) / (a - a) = 0 := by
   rw [sub_self, zero_div]`, name: "Lean example" },

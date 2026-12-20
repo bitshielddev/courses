@@ -5,6 +5,9 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const rivals = lean`def cubed (x : ℚ) : ℚ := x^3
+
+def rival (x : ℚ) : ℚ := 3 * x^2 - 2 * x`;
 
   (window.C_LESSONS ||= []).push({
     id: 'false-identities',
@@ -43,7 +46,7 @@
         body: [
           'The tests gave two different answers, depending on which numbers were tried. Ask `ring`, which tries no numbers at all. It multiplies out both sides for every $a$ and $b$ at once.',
           { code: lean`example (a b : ℝ) : (a + b)^2 = a^2 + b^2 := by
-  ring`, name: 'Lean example' },
+  ring`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 a b : ℝ
 ⊢ a * b * 2 + a ^ 2 + b ^ 2 = a ^ 2 + b ^ 2` },
@@ -70,7 +73,7 @@ a b : ℝ
         body: [
           '`plausible` is a proof command of a new kind. It does not try to prove the claim. It tests it: it picks values for the variables at random, works out both sides for each choice, and stops at the first choice for which the claim fails. Values that break a claim are called a **counterexample**.',
           { code: lean`example (a b : ℚ) : (a + b)^2 = a^2 + b^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: 'Lean example' },
+  plausible (config := { randomSeed := some 42 })`, name: 'Lean example', expectError: true },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -85,7 +88,7 @@ issue: 0 = 2 does not hold
           { text: lean`[0, 2]` },
           'Two things in that example are new. The first is `(config := { randomSeed := some 42 })`. It fixes where the random search starts, so that your run reports what this page shows. Without it, `plausible` starts somewhere new each time. Here is the same claim with a different seed:',
           { code: lean`example (a b : ℚ) : (a + b)^2 = a^2 + b^2 := by
-  plausible (config := { randomSeed := some 2 })`, name: 'Lean example' },
+  plausible (config := { randomSeed := some 2 })`, name: 'Lean example', expectError: true },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -100,7 +103,7 @@ issue: (9 : Rat)/4 = (17 : Rat)/4 does not hold
           'In the labs you write plain `plausible`, with no `config` part, and your counterexample will probably not be the one in the reference solution or in anyone else’s file.',
           'The second new thing is the type of the variables. We use ℚ because `plausible` can generate rational inputs and check exactly whether the two results agree.',
           { code: lean`example (a b : ℝ) : (a + b)^2 = a^2 + b^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: 'Lean example' },
+  plausible (config := { randomSeed := some 42 })`, name: 'Lean example', expectError: true },
           'Lean answers this with a long error that begins “Failed to create a `testable` instance”. It means that `plausible` has no way to pick a real number to test with. Nothing is lost by testing over ℚ. Every fraction is a real number, so a counterexample found in ℚ refutes the claim over ℝ too.',
           'Now aim `plausible` at the true identity.',
           { code: lean`example (a b : ℚ) : (a + b)^2 = a^2 + 2 * a * b + b^2 := by
@@ -122,17 +125,15 @@ def test_square_of_sum(a, b):
           'The claim says “for every $a$ and $b$”. **One pair that fails settles it**: the claim is false. No number of passing pairs can outvote that pair, and no second counterexample is needed.',
           'A pair that passes says the claim is true of that pair. A thousand passing pairs say it is true of a thousand pairs. There are infinitely many pairs, and the tests say nothing about the next one.',
           'You have met this already. Lab 7’s stretch had two rules, `cubed` and `rival`, that agree at 0, 1 and 2:',
-          { code: lean`def cubed (x : ℚ) : ℚ := x^3
-
-def rival (x : ℚ) : ℚ := 3 * x^2 - 2 * x
+          { code: lean`${rivals}
 
 #eval [[cubed 0, rival 0], [cubed 1, rival 1], [cubed 2, rival 2]]`, name: 'Lean example' },
           { text: lean`[[0, 0], [1, 1], [8, 8]]` },
           'Three tests pass. As a claim, $x^3 = 3x^2 - 2x$ looks fine so far. The next input tells the rules apart:',
-          { code: lean`#eval [cubed 3, rival 3]`, name: 'Lean example' },
+          { code: lean`#eval [cubed 3, rival 3]`, name: 'Lean example', leanBefore: rivals },
           { text: lean`[27, 21]` },
           'So do 4, a half and $-1$:',
-          { code: lean`#eval [[cubed 4, rival 4], [cubed (1 / 2), rival (1 / 2)], [cubed (-1), rival (-1)]]`, name: 'Lean example' },
+          { code: lean`#eval [[cubed 4, rival 4], [cubed (1 / 2), rival (1 / 2)], [cubed (-1), rival (-1)]]`, name: 'Lean example', leanBefore: rivals },
           { text: lean`[[64, 40], [1 / 8, -1 / 4], [-1, 5]]` },
           'Factoring, from lesson 10, shows why the first three inputs agree. The difference between the two rules is a product of three factors:',
           { math: tex`x^3 - (3x^2 - 2x) = x(x - 1)(x - 2)`, theorem: 'rival_gap' },

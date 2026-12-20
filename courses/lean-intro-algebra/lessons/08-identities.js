@@ -5,6 +5,8 @@
   const lean = String.raw; // lean`…` keeps backslashes as written
   const tex = String.raw;  // tex`…` for displayed formulas
   const { parts } = window.ALGEBRA;
+  const doubleBracket = lean`theorem double_bracket (x : ℝ) : 2 * (x + 3) = 2 * x + 6 := by
+  ring`;
 
   (window.C_LESSONS ||= []).push({
     id: 'identities',
@@ -126,14 +128,13 @@ example (a b c : ℝ) : a * (b + c) = a * b + a * c := by
         title: 'A name for a proved claim',
         body: [
           'An `example` is checked and then forgotten. It has no name, so nothing can refer to it afterwards. A result worth keeping gets a name. Write `theorem` and a name where `example` stood:',
-          { code: lean`theorem double_bracket (x : ℝ) : 2 * (x + 3) = 2 * x + 6 := by
-  ring`, name: 'Lean example' },
+          { code: doubleBracket, name: 'Lean example' },
           'Nothing else changes: the same variable before the colon, the same statement, the same proof. The name is yours to choose. This course uses lower-case words joined by underscores, and picks names that say what the claim is about. A file cannot hold two theorems with the same name.',
           'Here is the first claim of this lesson, with a name.',
           { code: lean`theorem add_either_way (a b : ℝ) : a + b = b + a := by
   ring`, name: 'Lean example' },
           'A name lets you ask for the claim again. A theorem about every number can be used like a rule: hand it a number, and you get the claim for that number. `#check`, from lesson 3, shows what you got.',
-          { code: lean`#check double_bracket 4`, name: 'Lean example' },
+          { code: lean`#check double_bracket 4`, name: 'Lean example', leanBefore: doubleBracket },
           { text: lean`double_bracket 4 : 2 * (4 + 3) = 2 * 4 + 6` },
           'That is the row for 4 in lesson 7’s table. Then it was something Lean computed. Now it follows from the theorem, and so does every other row, with nothing run.',
           'From here on the course states its results as theorems. When a formula is set out on a line of its own and states a result that has been proved, the name of the theorem appears under it, like this:',

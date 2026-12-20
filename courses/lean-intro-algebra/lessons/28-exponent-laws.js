@@ -56,7 +56,7 @@
         body: [
           "Read the operation where the two pieces meet. The product rule above groups factors. It gives no reason to split $(a+b)^2$ into two squares. Lesson 9 already drew the two rectangles that would disappear if you did. Here is lesson 11’s search for a failing input, run over the rationals.",
           { code: lean`example (a b : ℚ) : (a + b)^2 = a^2 + b^2 := by
-  plausible (config := { randomSeed := some 42 })`, name: "Lean example" },
+  plausible (config := { randomSeed := some 42 })`, name: "Lean example", expectError: true },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -67,7 +67,7 @@ issue: 0 = 2 does not hold
 -------------------` },
           "A different false move replaces $x^2+x^3$ by $x^5$. The exponents sit on powers with the same base, but the powers are being added. At $x=2$ the sum is 4 plus 8. Five factors of 2 give 32.",
           { code: lean`example (x : ℚ) : x^2 + x^3 = x^5 := by
-  plausible (config := { randomSeed := some 42 })`, name: "Lean example" },
+  plausible (config := { randomSeed := some 42 })`, name: "Lean example", expectError: true },
           { text: lean`error:
 ===================
 Found a counter-example!
@@ -77,7 +77,7 @@ issue: 12 = 32 does not hold
 -------------------` },
           { code: lean`#eval [[(2 + 3 : ℚ)^2, 2^2 + 3^2], [(2 : ℚ)^2 + 2^3, 2^5]]`, name: "Lean example" },
           { text: lean`[[25, 13], [12, 32]]` },
-          "For either claim, one unequal pair settles the question. If you try the examples in the workspace, move between the two messages after **Check**, then remove both failing examples.",
+          "For either claim, one unequal pair settles the question. Check each of the two failed proofs, then compare the counterexamples Lean found with the pairs printed by `#eval`.",
         ],
       },
       {

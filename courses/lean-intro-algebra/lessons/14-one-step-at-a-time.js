@@ -49,7 +49,7 @@ print(solve(Eq(2 * x + 3, 11), x))   # [4]`, lang: 'python' }, 'The answer `[4]`
           'The equation doubles x and then adds 3. The working undoes those two operations in reverse order: it subtracts 3 first, and halves second.',
           'Lesson 13’s `rw [h]` cannot follow this working as it stands. `rw [h]` looks for the left side of `h`, which is `2 * x + 3`, in the goal, and the goal `x = 4` has none:',
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
-  rw [h]`, name: 'Lean example' },
+  rw [h]`, name: 'Lean example', expectError: true },
           { text: `error: Tactic \`rewrite\` failed: Did not find an occurrence of the pattern
   2 * x + 3
 in the target expression
@@ -135,7 +135,7 @@ h : 2 * x + 3 = 11
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 4 := by
   calc x = ((2 * x + 3) - 3) / 2 := by ring
     _ = (11 - 3) / 2 := by ring
-    _ = 4 := by norm_num`, name: 'Lean example' },
+    _ = 4 := by norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 h : 2 * x + 3 = 11
@@ -145,7 +145,7 @@ h : 2 * x + 3 = 11
           { code: lean`example (x : ℝ) (h : 2 * x + 3 = 11) : x = 5 / 2 := by
   calc x = (2 * x + 3) / 2 - 3 := by ring
     _ = 11 / 2 - 3 := by rw [h]
-    _ = 5 / 2 := by norm_num`, name: 'Lean example' },
+    _ = 5 / 2 := by norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 x : ℝ
 h : 2 * x + 3 = 11

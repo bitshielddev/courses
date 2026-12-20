@@ -59,9 +59,9 @@
       {
         title: "When clearing stops",
         body: [
-          "Remove the hypothesis and look at what the same command does. Try this failing example before `end Lab26` and remove it after reading the error. The output tells you which fraction survived.",
+          "Remove the hypothesis and look at what the same command does. Press **Check** on the example below and read the goal left by `field_simp`. The output tells you which fraction survived.",
           { code: lean`example (x : ℝ) : (x^2 + x) / x = x + 1 := by
-  field_simp`, name: 'Lean example' },
+  field_simp`, name: 'Lean example', expectError: true },
           { text: "error: unsolved goals\nx : ℝ\n⊢ x * (x + 1) / x = x + 1" },
           "The numerator has been factored, but Lean is still being asked to erase an x with no evidence that it is nonzero. The failure alone would not prove the goal false. The zero row from the previous section does: the proposed equality says $0=1$. Restore the condition, or give a separate rule for zero if the application needs one.",
           "Lesson 27 uses the same multiplication on a given equation. You will keep its domain on the page until you have checked the candidate back in the original equation.",

@@ -95,6 +95,7 @@
             code: lean`example (x : ℝ) : 0 < x^2 - 4 * x + 5 := by
   positivity`,
             name: "Lean example",
+            expectError: true,
           },
           { text: lean`error: failed to prove positivity/nonnegativity/nonzeroness` },
           "The command could see the square of $x$ in the first term, but the sign of the whole expanded expression does not follow by adding the visible signs. A diagnostic from a tactic is evidence about the attempted proof. To refute the mathematical claim you would need a specific $x$ that made the value zero or negative.",

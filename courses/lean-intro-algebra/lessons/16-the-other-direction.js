@@ -87,7 +87,7 @@ print(all(x == 5 for x in solutions))   # True`, lang: 'python' }, '“Every sol
           'Read it as a sentence: for any real number $x$, if $2x + 1 = 2x + 3$, then `False`. A proof guarantees that whenever the hypothesis holds, the goal holds. This goal never holds. So the guarantee can be kept only if the hypothesis never holds either: **no real number satisfies the equation**.',
           'That is what the paper working found, and `linarith` proves it by the paper step. Subtracting $2x$ from both sides of `h` leaves $1 = 3$, and that contradiction is its proof of `False`.',
           { pitfall: ['Lean has not proved something false. `False` was proved **from** `h`, a supposition that turned out to be impossible. Without the hypothesis, the same command has nothing to work from:', { code: lean`example (x : ℝ) : False := by
-  linarith`, name: 'Lean example' }, { text: lean`error: linarith failed to find a contradiction
+  linarith`, name: 'Lean example', expectError: true }, { text: lean`error: linarith failed to find a contradiction
 x : ℝ
 ⊢ False
 failed` }, 'No command proves `False` outright. If one did, every claim could be proved, and a proof would mean nothing.'] },
@@ -117,7 +117,7 @@ example (x : ℝ) (h : 2 * x + 1 = 2 * x + 3) : x = 5 := by
   ring`, name: 'Lean example' },
           'This is the second gap of section 2. “4 works” is true of this equation, and so is “5 works”: the table above is four passed checks. A check shows that a number is a solution, and cannot show that it is the only one. Here the claim that fails is the first, “any solution is 4”:',
           { code: lean`example (x : ℝ) (h : 3 * x + 6 = 3 * (x + 2)) : x = 4 := by
-  linarith`, name: 'Lean example' },
+  linarith`, name: 'Lean example', expectError: true },
           { text: lean`error: linarith failed to find a contradiction
 case h1
 x : ℝ

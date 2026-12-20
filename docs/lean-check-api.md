@@ -11,6 +11,21 @@ service on this machine; `services/lean-check/` is the hosted implementation.
 
 **Show goals** submits a separate copy through the same endpoint. `engine/lean/goals.js` inserts a Lean command after the imports to read Lean's elaboration information. It emits `lab.goals` before the first tactic on each line and `lab.expected` for the expected type of a term written as `sorry`. The client subtracts the inserted lines and displays only those informational messages. The original response alone determines the file's verdict. This extra request has the same limits as a check. Moving between lines or hiding and revealing the returned goals needs no new requests.
 
+### Reading examples
+
+In **Learn**, each Lean `code` block is an independent editor. Reading and editing make no checker requests. **Check** submits only that example and its supplied context. Opening the lab still warms the service. Edits to examples survive tab and lesson changes within the page and disappear on reload. They never enter the saved lab notebook.
+
+`engine/lean/examples.js` assembles the source for both **Check** and **Show goals**. Algebra examples get the required Mathlib header and `public section` automatically. For a fragment, give the block a `leanBefore` or `leanAfter` string. **Included code** shows those lines. A later example always gets the original definition, regardless of edits elsewhere.
+
+```js
+{
+  code: '#check double 21 = 42',
+  leanBefore: 'def double (n : Nat) : Nat := n * 2',
+}
+```
+
+Results use the displayed line numbers. If an edit breaks the supplied code, the panel reports that error at the nearest boundary. Set `expectError: true` for an example that teaches a specific failure. Its label disappears when the learner edits the code. A `sorry` warning alone does not qualify. The course verifier checks the assembled examples with Lean, including that intentional errors occur in the visible code.
+
 ## Addresses
 
 A service has a base address with no trailing slash, such as `https://lean-check.bitshield.dev`.

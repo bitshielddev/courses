@@ -21,7 +21,7 @@
           { text: lean`4` },
           'Now claim something else.',
           { code: lean`example : (2 : ℚ) + 2 = 5 := by
-  norm_num`, name: 'Lean example' },
+  norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 ⊢ False` },
           'After **Check**, open **All messages** and select the line number for this error. Read the message in two parts.',
@@ -33,11 +33,11 @@
   norm_num
 
 example : (2 : ℚ) / 3 < 3 / 5 := by
-  norm_num`, name: 'Lean example' },
+  norm_num`, name: 'Lean example', expectError: true },
           'Each one reports the same two lines:',
           { text: lean`error: unsolved goals
 ⊢ False` },
-          'If you tried these examples in the workspace, remove them and check again before continuing. The first claim adds the tops and adds the bottoms. The second has its fractions the wrong way round: $\\tfrac{2}{3}$ is $\\tfrac{10}{15}$, and $\\tfrac{3}{5}$ is $\\tfrac{9}{15}$.',
+          'Try correcting both claims in the example above. Press **Check** again to see whether you fixed both errors. The first claim adds the tops and adds the bottoms. The second has its fractions the wrong way round: $\\tfrac{2}{3}$ is $\\tfrac{10}{15}$, and $\\tfrac{3}{5}$ is $\\tfrac{9}{15}$.',
           'Notice what the message leaves out. It does not say what the left side really is, or which number is wrong. Lean has said no, and finding out why is your job. The rest of the lesson is about how.',
           { compare: 'A failing `assert` in Python raises `AssertionError` when the program reaches that line, on that run. Lean refuses a false claim when the file is checked, before anything is run or built on it. A file with a false claim in it never checks cleanly.' },
         ],
@@ -72,7 +72,7 @@ example : (2 : ℚ) / 3 < 3 / 5 := by
           { text: lean`3` },
           'In ℕ the subtraction comes first and stops at 0, by lesson 3’s convention, and then $0 + 5$ is 5. In ℤ the subtraction reaches $-2$, and adding 5 brings it back to 3. So one claim gets two verdicts.',
           { code: lean`example : (3 : ℕ) - 5 + 5 = 3 := by
-  norm_num`, name: 'Lean example' },
+  norm_num`, name: 'Lean example', expectError: true },
           { text: lean`error: unsolved goals
 ⊢ False` },
           { code: lean`example : (3 : ℤ) - 5 + 5 = 3 := by

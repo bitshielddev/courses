@@ -2,6 +2,8 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const quad = lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`;
+  const quadR = lean`def quadR (x : ℝ) : ℝ := x^2 - 4 * x + 3`;
 
   (window.C_LESSONS ||= []).push({
     id: "graphs",
@@ -15,8 +17,8 @@
         title: "Give every input its row",
         body: [
           "In lesson 7 you kept a table for $x^2-4x+3$. Open Read earlier observations in the workbook and find **The table of x² − 4x + 3**. Lesson 32 added a way to prove what a function does beyond the entries you sampled. Here is the original rule and a fresh copy of the table to compare.",
-          { code: lean`def quad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: "Lean example" },
-          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: "Lean example" },
+          { code: quad, name: "Lean example" },
+          { code: lean`#eval [quad 0, quad 1, quad 2, quad 3, quad 4]`, name: "Lean example", leanBefore: quad },
           { text: lean`[3, 0, -1, 0, 3]` },
           "The list gives outputs. Keep the inputs beside them: the second entry, 0, belongs to input 1. A **point** has an ordered pair of coordinates. Move horizontally to the input, then vertically to the output. The pair $(1,0)$ is on the horizontal axis. Reversing the pair gives a different point.",
           {
@@ -31,10 +33,10 @@
       {
         title: "Ask a point an exact question",
         body: [
-          { code: lean`def quadR (x : ℝ) : ℝ := x^2 - 4 * x + 3`, name: "Lean example" },
+          { code: quadR, name: "Lean example" },
           "Does the pair $(3/2,-3/4)$ belong? Substitute in the expression: $9/4-6+3=9/4-12/4=-3/4$. This calculation decides the point even if the display is too small to read its coordinates accurately.",
           { code: lean`example : quadR (3 / 2) = -3 / 4 := by
-  norm_num [quadR]`, name: "Lean example" },
+  norm_num [quadR]`, name: "Lean example", leanBefore: quadR },
           "For an off-graph point use the same test. At the same input $3/2$, a claimed height of $-1$ misses by $1/4$. Each input has exactly one height, so finding one correct height rules out all other heights at that input.",
         ],
       },
@@ -43,15 +45,15 @@
         body: [
           "At the **vertical axis** the input is fixed at zero. Read the height of the curve there. At the **horizontal axis** the height is fixed at zero. Now the input is the unknown. The same word “intercept” can hide this exchange of roles.",
           { code: lean`example : quadR 0 = 3 := by
-  norm_num [quadR]`, name: "Lean example" },
+  norm_num [quadR]`, name: "Lean example", leanBefore: quadR },
           { code: lean`theorem marked_zeros : quadR 1 = 0 ∧ quadR 3 = 0 := by
   constructor
   · norm_num [quadR]
-  · norm_num [quadR]`, name: "Lean example" },
+  · norm_num [quadR]`, name: "Lean example", leanBefore: quadR },
           "The `∧` joins two claims, one about each marked point. Check the reason they both come out zero. In lesson 10 you rewrote the rule as a product. Substituting 1 makes the first factor zero; substituting 3 makes the second factor zero.",
           { code: lean`theorem graph_factors (x : ℝ) : quadR x = (x - 1) * (x - 3) := by
   unfold quadR
-  ring`, name: "Lean example" },
+  ring`, name: "Lean example", leanBefore: quadR },
           "So far you have proved that these two values work. To claim a **complete** solution list you must also show that every zero comes from one of the factors. Lesson 38 will supply that direction. A graph window on its own can never guarantee what happens beyond its edges.",
         ],
       },
@@ -62,9 +64,9 @@
           { code: lean`theorem graph_floor (x : ℝ) : -1 ≤ quadR x := by
   unfold quadR
   have h := sq_nonneg (x - 2)
-  linarith`, name: "Lean example" },
+  linarith`, name: "Lean example", leanBefore: quadR },
           { code: lean`example : quadR 2 = -1 := by
-  norm_num [quadR]`, name: "Lean example" },
+  norm_num [quadR]`, name: "Lean example", leanBefore: quadR },
           "Say exactly what each proof contributes. The first excludes a lower height anywhere, even outside the plotted window. The second puts a point of the graph on the proposed floor. In the lab, compare the graph, lesson 7’s rows and these proofs. Lesson 34 changes the rule to see why a straight graph has one constant step size.",
         ],
       },

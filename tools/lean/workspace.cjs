@@ -3,24 +3,103 @@ module.exports = async function checkWorkspace({ browser, cdp, until, fail, scre
   const expect = (ok, reason) => { if (!ok) fail('Lean workspace', reason); };
   const click = selector => browser(selector => document.querySelector(selector).click(), selector);
   const read = selector => browser(selector => document.querySelector(selector)?.textContent, selector);
-  const check = async () => {
-    await click('.lean-card .button-primary');
-    await until(() => browser(() => !document.querySelector('.lean-card .button-primary').disabled), 'Lean check', 4000);
+  const check = async (scope = '') => {
+    const run = scope + '.lean-card .button-primary';
+    await click(run);
+    await until(() => browser(run => !document.querySelector(run).disabled, run), 'Lean check', 4000);
   };
-  const move = async part => {
-    await browser(part => {
-      const input = document.querySelector('.lean-card textarea');
+  const move = async (part, scope = '') => {
+    await browser((part, scope) => {
+      const input = document.querySelector(scope + '.lean-card textarea');
       const offset = input.value.indexOf(part);
       if (offset < 0) throw new Error('Missing line: ' + part);
       input.focus({ preventScroll: true });
       input.setSelectionRange(offset, offset);
-    }, part);
-    await until(() => browser(() => {
-      const input = document.querySelector('.lean-card textarea');
+    }, part, scope);
+    await until(() => browser(scope => {
+      const input = document.querySelector(scope + '.lean-card textarea');
       const line = input.value.slice(0, input.selectionStart).split('\n').length;
-      return document.querySelector('.lean-modes button[aria-pressed=true]')?.textContent === 'Line ' + line;
-    }), 'line at cursor');
+      return document.querySelector(scope + '.lean-modes button[aria-pressed=true]')?.textContent === 'Line ' + line;
+    }, scope), 'line at cursor');
   };
+
+  const algebra = course.id === 'lean-intro-algebra';
+  // Pick a reading example by its visible source so these checks also exercise real
+  // lesson dependencies, in particular the invisible Mathlib header and theorem setup.
+  async function example(number, part) {
+    const found = await browser((number, part) => {
+      document.querySelectorAll('.chapter-item')[number - 1].click();
+      document.querySelector('#reading-test')?.removeAttribute('id');
+      const block = [...document.querySelectorAll('.lean-example')].find(card => card.querySelector('textarea').value.includes(part));
+      if (!block) return false;
+      block.id = 'reading-test';
+      block.scrollIntoView({ block: 'center' });
+      return true;
+    }, number, part);
+    if (!found) throw new Error('Missing reading example: ' + part);
+  }
+
+  const reading = '#reading-test ';
+  await example(algebra ? 4 : 1, algebra ? 'example : (1 / 3 + 1 / 6 : ℚ) = 1 / 2' : 'theorem double_eq');
+  await screenshot('reading-example');
+  await move(algebra ? 'norm_num' : 'unfold double', reading);
+  await check(reading);
+  expect(await browser(() => !!document.querySelector('#reading-test .lean-panel .is-success')), 'reading proof failed');
+  await click(reading + '.lean-goals button');
+  await until(() => browser(() => !document.querySelector('#reading-test .lean-goals button').disabled), 'reading proof goals', 4000);
+  const goal = await read(reading + '.lean-message-text');
+  expect(goal?.includes(algebra ? '⊢ 1 / 3 + 1 / 6 = 1 / 2' : '⊢ double n = n + n'), 'wrong goal in the excerpt: ' + goal);
+  if (!algebra) {
+    await move('omega', reading);
+    expect((await read(reading + '.lean-message-text'))?.includes('⊢ n * 2 = n + n'), 'goal did not follow cursor after unfold');
+  }
+  await browser(() => document.querySelector('#reading-test').scrollIntoView({ block: 'center' }));
+  await screenshot('reading-goals');
+  await click(reading + '.lean-expand');
+  expect(await browser(() => !!document.querySelector('#reading-test dialog[open] textarea')), 'reading example failed to expand');
+  await click(reading + '.lean-expand');
+  await until(() => browser(() => !!document.querySelector('#reading-test > .lean-card')), 'restore reading example');
+  await click(reading + '.lean-dismiss');
+  expect(await browser(() => document.querySelector('#reading-test .lean-panel').hidden), 'could not close reading results');
+
+  await example(algebra ? 7 : 1, algebra ? '#eval cost 4' : '#check double 21 = 42');
+  await click(reading + '.lean-context summary');
+  expect((await read(reading + '.lean-context')).includes(algebra ? 'def cost' : 'def double'), 'missing included definition');
+  await check(reading);
+  expect(await read(reading + '.lean-message-where') === 'Line 1' &&
+    (await read(reading + '.lean-message-text'))?.includes(algebra ? '11' : 'double 21 = 42 : Prop'), 'dependent example failed or shifted its line numbers');
+  expect(await read(reading + '.lean-total') === '1', 'unexpected diagnostic in a one-line example');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 760, deviceScaleFactor: 1, mobile: true });
+  await browser(() => document.querySelector('#reading-test').scrollIntoView({ block: 'center' }));
+  await screenshot('reading-mobile');
+  expect(await browser(() => {
+    const card = document.querySelector('#reading-test');
+    return document.documentElement.scrollWidth <= 320 &&
+      card.querySelector('.lean-panel').getBoundingClientRect().top >= card.querySelector('textarea').getBoundingClientRect().bottom - 1;
+  }), 'example overflowed on mobile');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 960, deviceScaleFactor: 1, mobile: false });
+
+  await example(algebra ? 5 : 1, algebra ? 'example : (2 : ℚ) + 2 = 5' : 'theorem double_21_wrong');
+  await check(reading);
+  expect(await browser(() => !!document.querySelector('#reading-test .lean-expected:not([hidden])') &&
+    !!document.querySelector('#reading-test .lean-message.is-error') &&
+    document.querySelector('#reading-test .lean-panel .runtime-status').textContent.includes('demonstrates')), 'intentional error not identified');
+  const fixed = await browser(algebra => {
+    const input = document.querySelector('#reading-test textarea');
+    input.value = algebra ? input.value.replace('= 5', '= 4') : input.value.replace('= 43', '= 42');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return input.value;
+  }, algebra);
+  expect(await browser(() => document.querySelector('#reading-test .lean-expected').hidden &&
+    !document.querySelector('#reading-test .lean-message')), 'edited example kept old errors or expected-error label');
+  await check(reading);
+  await click('#tab-quiz');
+  await click('#tab-learn');
+  expect(await browser(fixed => document.querySelector('#reading-test textarea')?.value === fixed &&
+    !!document.querySelector('#reading-test .lean-panel .is-success'), fixed), 'correction or check lost on tab change');
+  await click(reading + '.code-card-actions button');
+  expect(await browser(fixed => document.querySelector('#reading-test textarea').value !== fixed &&
+    !document.querySelector('#reading-test .lean-expected').hidden, fixed), 'reset failed to restore original example');
 
   await click('.chapter-item');
   await click('#tab-challenge');
@@ -35,7 +114,6 @@ module.exports = async function checkWorkspace({ browser, cdp, until, fail, scre
   expect(await browser(() => [...document.querySelectorAll('.lean-solution .source-text')].map(s => s.textContent).join('\n') === window.C_LAB_SOLUTIONS['Lab01.lean']), 'wrong solution shown');
   await click('.lean-solution summary');
 
-  const algebra = course.id === 'lean-intro-algebra';
   await move(algebra ? '#eval 2 + 3 * 4' : '#eval double 21');
   await check();
   const messages = '.lean-messages';

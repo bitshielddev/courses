@@ -17,7 +17,7 @@
         title: 'A sum of two fractions',
         body: [
           'In lesson 1 you used whole numbers to price an order. Now suppose you share a cake. You get a third, then another sixth. How much have you eaten?',
-          'Try this calculation in **Lean workbook**. Copy the line just before `end Lab02`, press **Check**, and put the cursor on the line you added. Remove it again before working through the seven lab calculations.',
+          'Predict the result, then press **Check** on the example below. Try changing the sixth to a twelfth. What fraction of the cake have you eaten now?',
           { code: lean`#eval (1 / 3 + 1 / 6 : ℚ)`, name: 'Lean example' },
           { text: lean`1 / 2` },
           'A third and a sixth make a half, and Lean says so with a fraction, not with 0.5 or with 0.4999. You can check it on paper, over a common denominator:',

@@ -20,6 +20,8 @@
 //      A `text` block (a message or a goal) must appear whole. A block that is not Lean
 //      (`lang: 'python'`) or is marked `unchecked: true` is exempt; Python blocks must parse.
 //   5. The workspace loads the checked starter and reference solution for every lesson.
+//      Each editable example in Learn also checks on its own with the context the page adds.
+//      Only examples teaching an error (expectError: true) should report one.
 //
 // Check published files with the project options used by the workspace's service (see run.cjs).
 //
@@ -172,6 +174,7 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
     // 4 and 5. Check the actual bundle loaded from disk or the served site against both sources.
     const bundle = await browser(() => ({ starters: window.C_LAB_FILES, solutions: window.C_LAB_SOLUTIONS }));
     const python = spawnSync('python3', ['--version']).status === 0;
+    const examples = [];
     let quoted = 0;
     for (const [index, lesson] of all.entries()) {
       const number = lessonNumber(lesson, index);
@@ -187,15 +190,18 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
       const whole = squash(sources);
       const code = squash(bare(sources));
       const quotes = [];
-      const collect = where => block => {
+      const collect = (where, reading = false) => block => {
         if (block.shell !== undefined || block.native !== undefined || block.download !== undefined) {
           fail(lesson.id, `${where}: Lean exercises belong in the workspace, without shell, local setup or download blocks`);
+        }
+        if (reading && block.code !== undefined && (block.lang ?? 'lean') === 'lean') {
+          examples.push({ lesson: lesson.id, where, item: block });
         }
         if (block.unchecked) return;
         if (block.code !== undefined) quotes.push({ where, text: block.code, lang: block.lang ?? 'lean' });
         if (block.text !== undefined) quotes.push({ where, text: block.text, lang: 'message' });
       };
-      lesson.sections.forEach((section, position) => walk(section.body, collect(`section ${position + 1}`)));
+      lesson.sections.forEach((section, position) => walk(section.body, collect(`section ${position + 1}`, true)));
       walk(lesson.challenges[0].prompt, collect('lab'));
       lesson.quiz.forEach((question, position) => {
         if (question.code !== undefined && !question.unchecked) quotes.push({ where: `question ${position + 1}`, text: question.code, lang: question.lang ?? 'lean' });
@@ -218,9 +224,10 @@ function leanChecks({ courseDir, planted = {}, noHoles = [], standardAxioms = /^
       if (bundle.solutions?.[lab] !== generated[`solutions/${lab}`]) fail(lesson.id, `the workspace solution differs from lab/solutions/${lab}`);
       if (lessonCheck) await lessonCheck({ lesson, number, reading, starter: generated[lab], solution: generated[`solutions/${lab}`], fail });
     }
+    await require('./examples.cjs')({ profile: id, examples, browser, fail });
     await require('./workspace.cjs')(context);
     const scope = only ? ` (only lesson ${only.join(', ')})` : '';
-    return `${all.length} lessons, ${quoted} quoted blocks and ${mine.length} labs checked by Lean${scope}`;
+    return `${all.length} lessons, ${quoted} quoted blocks, ${examples.length} reading examples and ${mine.length} labs checked by Lean${scope}`;
   };
 }
 

@@ -608,6 +608,10 @@
       paragraph.append(link);
       return paragraph;
     }
+    if (currentTab === 'learn' && item.code !== undefined && (item.lang ?? document.body.dataset.language) === 'lean'
+        && window.CLeanExamples && window.CLean?.available) {
+      return window.CLeanExamples.create(item, key, lessons[currentIndex]);
+    }
     if (item.shell !== undefined || (labMode && item.code !== undefined && item.name)) {
       const shell = item.shell !== undefined;
       const source = shell ? item.shell : item.code;

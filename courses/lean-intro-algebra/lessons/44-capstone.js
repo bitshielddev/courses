@@ -2,6 +2,8 @@
 (() => {
   const lean = String.raw;
   const { parts } = window.ALGEBRA;
+  const finalTable = lean`def finalTable (x : ℚ) : ℚ := x^2 - 2 * x - 8`;
+  const oldQuad = lean`def oldQuad (x : ℚ) : ℚ := x^2 - 4 * x + 3`;
 
   (window.C_LESSONS ||= []).push({
     id: 'capstone', category: parts[8],
@@ -14,9 +16,9 @@
         body: [
           "Lesson 43 used the discriminant to tell how many real roots a quadratic has. Today you choose the steps. Your subject is $x^2-2x-8$. Give someone who has never seen it a reason to believe where its graph crosses the axis, where it turns and how its output changes. Start with the workbook if you want to try the brief before seeing the sample points.",
           "Choose rational inputs on either side of zero and make a table. Look for outputs that repeat, inputs that give zero and a place where the outputs switch from decreasing to increasing. The next block provides a rule and a set of inputs for comparison.",
-          { code: lean`def finalTable (x : ℚ) : ℚ := x^2 - 2 * x - 8`, name: 'Lean example' },
+          { code: finalTable, name: 'Lean example' },
           { code: lean`#eval [finalTable (-3), finalTable (-2), finalTable 0, finalTable 1, finalTable 2,
-  finalTable 4, finalTable 5]`, name: 'Lean example' },
+  finalTable 4, finalTable 5]`, name: 'Lean example', leanBefore: finalTable },
           { text: "[7, 0, -8, -9, -8, 0, 7]" },
           {
             widget: 'plot', title: 'The capstone quadratic',
@@ -41,8 +43,8 @@
         title: "One more question for the original quadratic",
         body: [
           "Return to $q(x)=x^2-4x+3$, whose first table you saved in lesson 7. What was its average rate of change from 1 to 3? Make a prediction, then change just the right endpoint to 4. The two intervals begin at the same place.",
-          { code: lean`def oldQuad (x : ℚ) : ℚ := x^2 - 4 * x + 3`, name: 'Lean example' },
-          { code: lean`#eval [((oldQuad 3 - oldQuad 1) / (3 - 1)), ((oldQuad 4 - oldQuad 1) / (4 - 1))]`, name: 'Lean example' },
+          { code: oldQuad, name: 'Lean example' },
+          { code: lean`#eval [((oldQuad 3 - oldQuad 1) / (3 - 1)), ((oldQuad 4 - oldQuad 1) / (4 - 1))]`, name: 'Lean example', leanBefore: oldQuad },
           { text: "[0, 1]" },
           "On the first interval both endpoints are roots, so the net change is zero even though the curve goes down and back up between them. On the second interval the output increases by 3 across a width of 3. One curve has two different average rates. For a line, lesson 35 showed that changing endpoints could never change the answer.",
           "Compute the numerator on paper with arbitrary endpoints. The two constant terms cancel. The square terms give $(b-a)(b+a)$, and the linear terms give $-4(b-a)$. Take their common factor.",

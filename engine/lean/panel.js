@@ -26,7 +26,7 @@ window.CLeanPanel = (() => {
     return found;
   }
 
-  function create(editor) {
+  function create(editor, { readGoals = window.CLeanGoals.read, dismiss } = {}) {
     const { input } = editor;
     let line = 1;
     let all = false;
@@ -53,6 +53,13 @@ window.CLeanPanel = (() => {
     const total = element('span', 'lean-total');
     every.append(total);
     modes.append(here, every);
+    const close = dismiss && button('', 'quiet', dismiss, 'cross');
+    if (close) {
+      close.classList.add('lean-dismiss');
+      close.setAttribute('aria-label', 'Close results');
+      close.title = 'Close results';
+      modes.append(close);
+    }
     const status = element('p', 'runtime-status');
     status.setAttribute('role', 'status');
     const body = element('div', 'lean-panel-body');
@@ -72,9 +79,9 @@ window.CLeanPanel = (() => {
     footer.append(toggle, note);
     node.append(modes, status, body, footer);
 
-    function jump(message) {
+    function jump(message, focus = true) {
       const offset = offsetOf(input.value, message);
-      editor.focus();
+      if (focus) editor.focus();
       input.setSelectionRange(offset, offset);
       follow();
       // setSelectionRange alone does not scroll the textarea to the new position.
@@ -82,6 +89,14 @@ window.CLeanPanel = (() => {
       const top = (line - 1) * height;
       if (top < input.scrollTop || top + 2 * height > input.scrollTop + input.clientHeight) {
         input.scrollTop = Math.max(0, top - input.clientHeight / 3);
+      }
+    }
+
+    // A reader checking a fresh example may not have touched the editor. Reveal
+    // the first result without opening the on-screen keyboard or moving a selection.
+    function reveal(messages) {
+      if (dismiss && messages.length && input.selectionEnd === 0 && !messages.some(m => covers(m, line))) {
+        jump(messages[0], false);
       }
     }
 
@@ -122,6 +137,11 @@ window.CLeanPanel = (() => {
       output.hidden = !all || !answer.output;
       hint.hidden = visible.length > 0 || !output.hidden;
       hint.textContent = all ? 'Lean returned no messages.' : 'No message on this line.';
+      if (!all && !entries().length) {
+        if (!footer.hidden) hint.textContent = 'Choose Show goals to follow the proof.';
+        else if (answer.output) hint.textContent = 'Open All messages to read the output.';
+        else if (dismiss && answer.status === 'accepted') hint.textContent = 'Add #eval to print a value or #check to see a type.';
+      }
       next.hidden = all || hint.hidden || !entries().length;
       if (!next.hidden) next.querySelector('.button-label').textContent = `Next message · line ${nextMessage().line} →`;
     }
@@ -161,13 +181,14 @@ window.CLeanPanel = (() => {
         toggle.disabled = true;
         note.textContent = 'Looking up proof goals…';
         try {
-          const response = await window.CLeanGoals.read(input.value);
+          const response = await readGoals(input.value);
           // An edit, reset or a newer check invalidates the old line numbers.
           if (answer !== checked) return;
           // An explicit trace_state can report the same goal during the ordinary check.
           goals = response.goals.filter(goal => !answer.messages.some(message =>
             message.kind === 'trace' && message.line === goal.line && message.text.trim() === goal.text));
           showGoals = true;
+          reveal(goals);
           note.textContent = response.truncated ? 'Some goals were cut off.' : 'Place the cursor on a tactic or hole.';
         } catch (error) {
           if (answer !== checked) return;
@@ -184,6 +205,7 @@ window.CLeanPanel = (() => {
     }
 
     function update(result, kind, text) {
+      if (close) close.hidden = kind === 'running';
       status.className = `runtime-status${kind ? ' is-' + kind : ''}`;
       if (status.textContent !== text) status.textContent = text;
       if (!result) hint.hidden = Boolean(text);
@@ -206,7 +228,10 @@ window.CLeanPanel = (() => {
       toggle.querySelector('.button-label').textContent = 'Show goals';
       note.hidden = false;
       note.textContent = 'Send a copy to Lean to inspect the proof steps.';
-      if (answer) markLines();
+      if (answer) {
+        markLines();
+        reveal(answer.messages);
+      }
       display(false);
     }
 

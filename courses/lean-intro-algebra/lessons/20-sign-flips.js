@@ -106,11 +106,12 @@
         title: "Find the missing assumption",
         body: [
           "Compare “multiply by 3” and “multiply by the current reading”. You already know the sign of 3. You need information about a reading before you can tell what multiplying by it does. If a derivation silently treats every possible reading as positive, one negative input will overturn it.",
-          "Try the positive theorem in a declaration where the only sign fact is negative. The following attempt is meant to fail. Try it just before `end Lab20`. Press **Check**, compare the two types in Lean’s message and remove the failed declaration.",
+          "Try the positive theorem in a declaration where the only sign fact is negative. The following attempt is meant to fail. Press **Check** on the example and compare the two types in Lean’s message.",
           {
             code: lean`example (a b c : ℝ) (h : a < b) (hc : c < 0) : c * a < c * b := by
   exact mul_lt_mul_of_pos_left h hc`,
             name: "Lean example",
+            expectError: true,
           },
           {
             text: lean`error: Application type mismatch: The argument
