@@ -106,3 +106,4 @@ npm run deploy -- lean-intro
 | 2026-12-03 | `54801faf-bd30-42f3-8c90-3bbb6aaeea62` | Added a sidebar link to Introduction to Algebra with Lean and updated the mobile lesson tabs. |
 | 2026-12-12 | `77c5fc63-f3aa-4373-a8cd-b0ae3768aaf5` | Published 16 readable lesson pages with canonical URLs, structured data, a sitemap and opt-in GA4. Existing bookmarks and saved progress still work. |
 | 2026-12-20 | `9a46e13b-beb6-4a1d-be00-4c1d81357b74` | Labs can be edited and checked in the page, through the [Lean checking service](../../services/lean-check/README.md). Saved progress is unchanged. Full suite passed live. |
+| 2026-12-20 | `7f29f9da-b53b-4bf2-a37e-a78fc35daa2d` | Reworked all 16 labs for the in-page workspace, including the final sorting experiment. Added results at the cursor, proof goals and reference solutions. The full suite passed on the live site. The hosted checker returned the expected value and proof goal for Lab 01. |
