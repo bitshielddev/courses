@@ -32,6 +32,7 @@ Lesson ids and lab ids are progress keys. Keep them once the course is deployed,
 | `lessons/NN-*.js` | One file for each lesson, loaded in syllabus order. | yes |
 | `lab/LabNN.lean` | Lab NN as the learner receives it, with holes. **Generated.** | yes |
 | `lab/solutions/LabNN.lean` | The same file with the holes filled. **Generated.** | yes |
+| `lab/starters.js` | Every starter in one script, for the page's workspace. **Generated.** | yes |
 | `lean/Reading/LNN.lean` | Every piece of Lean that lesson NN quotes, and every output, message and goal, pinned with `#guard_msgs`. | no |
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
 | `lean/lakefile.toml` | The checking project: Mathlib `v4.36.0`, and the same `[leanOptions]` as a learner's project. | no |
