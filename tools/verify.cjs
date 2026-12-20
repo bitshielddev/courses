@@ -24,7 +24,10 @@
 //             stand-in for the Rust Playground that uses the rustc on this machine. A Python
 //             course (data-language="python") runs in the page's own Pyodide, and its first
 //             solution in each lesson is run twice to catch state left between runs
-//   lab       lint; answer every question, fill in and tick every lab, reload, narrow layout
+//   lab       lint; answer every question, fill in and tick every lab, reload, narrow layout.
+//             A Lean course that loads engine/lean/ is pointed at tools/lean-local.cjs, a
+//             stand-in for the checking service that uses the Lean on this machine. Checking
+//             never calls the hosted service
 // Both modes check that relative links in the lessons resolve. A course can add browser
 // checks of its own in courses/<course>/checks.cjs.
 //
@@ -727,8 +730,16 @@ async function verifyCourse(course) {
       await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.C_PLAYGROUND_URL = ${JSON.stringify(standIn.url)};` });
       console.log(`Rust runs on this machine: ${standIn.version}.`);
     }
+    if (course.engine.includes('lean')) {
+      // The page's Lean runtime sends files to whatever this names, in place of the hosted service.
+      standIn = await require('./lean-local.cjs').start();
+      await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.C_LEAN_SERVICE_URL = ${JSON.stringify(standIn.url)};` });
+      console.log(`Lean runs on this machine: ${standIn.version}.`);
+    }
     await cdp('Page.reload');
-    await until(() => browser(compiler => Boolean(window.C_LESSONS && (!compiler || (window.CCompiler && window.CTestDriver)) && document.querySelector('.chapter-item')), compiler), 'the course to load');
+    // The app makes the tabs once every lesson has loaded. A published page's lesson list is there
+    // from the start, so it does not show that.
+    await until(() => browser(compiler => Boolean(window.C_LESSONS && (!compiler || (window.CCompiler && window.CTestDriver)) && document.querySelector('.tab-button')), compiler), 'the course to load');
     const all = await browser(() => window.C_LESSONS);
     if (compiler && course.language === 'python') await checkPythonFiles(course);
     // With --only, a compiler course is linted for the chosen lessons alone, so one part can be
@@ -764,6 +775,7 @@ async function verifyCourse(course) {
     }
     if (exceptions.length) fail('page', `uncaught exceptions:\n${[...new Set(exceptions)].join('\n')}`);
     // A Rust course sends code to its Playground: the local stand-in, or with --live the real one.
+    // A Lean course with a workspace talks to its own stand-in.
     const allowed = [new URL(page).origin, standIn && new URL(standIn.url).origin, live && course.language === 'rust' && 'https://play.rust-lang.org'];
     const external = requests.filter(url => /^https?:/.test(url) && !allowed.includes(new URL(url).origin));
     if (external.length) fail('page', `external requests: ${[...new Set(external)].join(', ')}`);

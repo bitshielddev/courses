@@ -1,0 +1,112 @@
+/* The Lean workspace in a lab tab (engine/lean/workspace.js). Colours and type follow .console and
+   .lab-notebook in engine/core/styles.css. */
+
+/* The editor needs the width, so the instructions, the workspace and the notebook stack. */
+.lesson-layout.is-linux-lab.has-lean-workspace { grid-template-columns: minmax(0, 1fr); }
+
+.lean-workspace { min-width: 0; }
+.lean-workspace > .workspace-note { max-width: 48rem; line-height: 1.6; }
+
+.lean-card { margin-top: 14px; }
+.lean-card .code-card-bar { flex-wrap: wrap; justify-content: flex-start; }
+.lean-card .code-card-actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+
+/* Whether the service can check yet, beside the file name. */
+.lean-service {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-left: 4px;
+  color: #e0c693;
+  font: 500 .68rem/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a narrow screen the buttons always have a row of their own, so they stay where they are when
+   the text above them changes. */
+@media (max-width: 560px) {
+  .lean-card .code-card-actions { flex-basis: 100%; }
+}
+
+.lean-results {
+  border-top: 1px solid var(--terminal-border);
+  background: #141d19;
+}
+
+.lean-results .runtime-status {
+  padding: 9px 14px;
+  color: #a8bbae;
+  font-size: .74rem;
+}
+
+.lean-card .runtime-status { align-items: baseline; margin-top: 0; }
+.lean-card .runtime-status::before {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+  transform: translateY(-.15em);
+}
+
+.lean-card .runtime-status:is(.is-running, .is-warning) { color: #e0c693; }
+.lean-card .runtime-status.is-success { color: #aee4b9; }
+.lean-card .runtime-status.is-error { color: #e9b7a4; }
+
+.lean-messages {
+  max-height: 30rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border-top: 1px solid #33443a;
+  list-style: none;
+  scrollbar-color: #52685a #24342b;
+  scrollbar-width: thin;
+}
+
+.lean-message {
+  padding: 9px 14px 11px 11px;
+  border-left: 3px solid #52685a;
+  color: var(--terminal-muted);
+  font: 400 .76rem/1.6 var(--mono);
+}
+
+.lean-message + .lean-message { border-top: 1px solid #26342c; }
+.lean-message.is-error { border-left-color: #d98f76; }
+.lean-message.is-warning { border-left-color: #cfae6d; }
+.lean-message.is-information { border-left-color: #6f9c82; }
+
+.lean-message-where {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a9cfb6;
+  font: 600 .7rem/1.5 var(--mono);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.lean-message.is-error .lean-message-where { color: #f1c7ad; }
+.lean-message.is-warning .lean-message-where { color: #e0c693; }
+.lean-message-where:hover { color: #f1f6f2; }
+.lean-message-where:focus-visible, .lean-output:focus-visible { outline-color: var(--mint); }
+
+.lean-message-text, .lean-output {
+  color: var(--terminal-text);
+  font: 400 .76rem/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lean-message-text { margin-top: 3px; }
+
+.lean-output {
+  max-height: 270px;
+  overflow: auto;
+  padding: 11px 14px 13px;
+  border-top: 1px solid #33443a;
+  scrollbar-color: #52685a #24342b;
+  scrollbar-width: thin;
+}

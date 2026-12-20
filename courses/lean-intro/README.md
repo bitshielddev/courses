@@ -3,6 +3,7 @@
 An interactive Lean 4 course for programmers who know Python. Write programs, state what correct means as a theorem, and prove it.
 
 - Mode: **lab** (lessons and questions in the browser; the practical work is done in Lean on the learner's machine, with a notebook)
+  - The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
 - Lean version: **4.36.0**, pinned in `lean/lean-toolchain` and in the project each learner creates in lesson 1
 - Live: https://lean-intro.courses.bitshield.dev/ (checking copy: https://lean-intro.nixprivacy.workers.dev)
 - Local: open [index.html](index.html) straight from this folder.
@@ -33,6 +34,7 @@ Lesson ids and lab ids (`lab-NN-…`) are progress keys. Keep them once the cour
 | `lessons/01-…js` to `05-…js` | One script per part. | yes |
 | `lab/LabNN.lean` | Lab NN as the learner receives it, with holes. **Generated.** | yes |
 | `lab/solutions/LabNN.lean` | The same file with the holes filled. **Generated.** | yes |
+| `lab/starters.js` | Every starter in one script, for the page's workspace. **Generated.** | yes |
 | `lab/difftest.py` | Lesson 16's comparison of the Lean program with Python. **Generated** (copied). | yes |
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
 | `lean/Labs/static/` | Files published into `lab/` unchanged. | no |

@@ -37,6 +37,7 @@ engine/                the shared lesson engine; each course publishes the modul
   rust/                Rust Playground client and challenge test driver (Rust compiler courses)
   python/              Pyodide in a worker, behave, and the challenge test driver (Python compiler courses)
   lab/                 Linux lab notebook (lab courses)
+  lean/                client and editor for the Lean checking service (Lean lab courses)
   math/                typeset formulas with KaTeX, for pages that load it (lean-intro-algebra)
 public/                404 page, headers, health check and robots.txt, copied into every course
 tools/
@@ -44,17 +45,22 @@ tools/
   new-course.mjs       creates a course folder with a sample lesson that passes the checks
   verify.cjs           checks courses in headless Chrome
   rust-local.cjs       stands in for the Rust Playground during checks, using the local rustc
+  lean-local.cjs       stands in for the Lean checking service during checks, using the local Lean
   python-bundle.mjs    packs Pyodide and pinned wheels into engine/python/pyodide/, and fm.py into fm.js
   python-projects.mjs  packs a Python course's projects/ into its lessons/00-projects.js
   build.mjs            publishes lesson pages and assets into dist/<id>/
   cloudflare.mjs       runs Wrangler for one course: preview, dry run or deploy
   templates/           the sample lessons new-course.mjs starts from
   lean/                lab generator, output filler and shared checks for Lean courses
-docs/                  deployment guide
+services/
+  lean-check/          the hosted Lean checking service: its own package, deployed on its own
+docs/                  deployment guide, and the Lean checking service's interface
 dist/<id>/             build output (not committed)
 ```
 
 The build rewrites `../../engine/` to `engine/` and points cross-course links at their published addresses, so each course deploys on its own. `tools/courses.cjs` stops the build and the checks if two courses share a Worker, domain or storage key. It also stops them if a page loads a missing file or a cross-course link goes to the wrong address.
+
+A Lean course can check a lab file from its page. The page sends the file to a checking service, whose whole interface is [docs/lean-check-api.md](docs/lean-check-api.md). `services/lean-check/` is the [hosted service](services/lean-check/README.md), and the commands below do not touch it.
 
 ## Commands
 

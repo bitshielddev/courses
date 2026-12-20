@@ -6,6 +6,8 @@ Use Lean 4 and Mathlib to investigate algebra. Start with a calculation, explain
 
 Start with [the first lesson online](https://lean-intro-algebra.courses.bitshield.dev/#setup), or [open it from disk](index.html#setup/learn). Each lesson includes reading, five questions with feedback, and a downloadable lab. Work in the same local Mathlib project throughout. The **Lean workbook** tab holds the starter, hints, solution and notebook. Quiz progress and notes are saved in that browser under `lean-intro-algebra-v1`.
 
+The page can also check a lab file: it sends the file to the checking service named by `data-lean-service` on `<body>`, and `data-lean-profile` names this course's profile there. Without `data-lean-service` the page shows no editor. [The service's interface](../../docs/lean-check-api.md)
+
 The 44 lessons include 220 questions and 294 lab exercises. Allow 20–25 minutes per lesson for the reading and questions, 30 minutes for the capstone, and additional time for each lab.
 
 | Part | Lessons | What you can do by the end |
@@ -32,6 +34,7 @@ Lesson ids and lab ids are progress keys. Keep them once the course is deployed,
 | `lessons/NN-*.js` | One file for each lesson, loaded in syllabus order. | yes |
 | `lab/LabNN.lean` | Lab NN as the learner receives it, with holes. **Generated.** | yes |
 | `lab/solutions/LabNN.lean` | The same file with the holes filled. **Generated.** | yes |
+| `lab/starters.js` | Every starter in one script, for the page's workspace. **Generated.** | yes |
 | `lean/Reading/LNN.lean` | Every piece of Lean that lesson NN quotes, and every output, message and goal, pinned with `#guard_msgs`. | no |
 | `lean/Labs/LabNN.lean` | The source of both lab files: the solution, with markers round each part the learner writes. | no |
 | `lean/lakefile.toml` | The checking project: Mathlib `v4.36.0`, and the same `[leanOptions]` as a learner's project. | no |
