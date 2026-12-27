@@ -1,0 +1,33 @@
+{
+  "name": "Bitshield courses",
+  "root": "c/tutorial",
+  "content": {
+    "targets": {
+      "catalog": {
+        "label": "Course catalogue",
+        "cwd": "catalog",
+        "worker": "bitshield-course-catalog",
+        "url": "https://courses.bitshield.dev",
+        "verify_path": "/health",
+        "config": "wrangler.jsonc",
+        "requires": ["node_modules/.bin/wrangler", "node_modules/.bin/astro"],
+        "check": ["fnm", "exec", "--using=24.22.1", "--", "npm", "run", "check"],
+        "dry_run": ["fnm", "exec", "--using=24.22.1", "--", "npm", "run", "deploy:dry-run"],
+        "publish": ["fnm", "exec", "--using=24.22.1", "--", "npm", "run", "deploy"]
+      },
+      "rust-intro": {
+        "label": "Rust for programmers",
+        "cwd": ".",
+        "worker": "rust-intro",
+        "url": "https://rust-intro.courses.bitshield.dev",
+        "verify_path": "/health",
+        "config": "courses/rust-intro/wrangler.jsonc",
+        "requires": ["node_modules/.bin/wrangler", "courses/rust-intro/course.json", "tools/cloudflare.mjs"],
+        "timeout": 900,
+        "check": ["fnm", "exec", "--using=22.16.0", "--", "npm", "run", "check", "--", "rust-intro"],
+        "dry_run": ["fnm", "exec", "--using=22.16.0", "--", "npm", "run", "deploy:dry-run", "--", "rust-intro"],
+        "publish": ["fnm", "exec", "--using=22.16.0", "--", "npm", "run", "deploy", "--", "rust-intro"]
+      }
+    }
+  }
+}
